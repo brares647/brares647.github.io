@@ -31237,11 +31237,11 @@ Two thirds of the gain comes from growth: the case depends on the 8% growth hold
  ideas:`**Solve before you open the solution: qualitative view, sources and uses, five-year debt paydown, returns, attribution, maximum price, sensitivity, recommendation.**
 
 - Carpathia: 10.0x on EBITDA 12, 5.0x debt at 9%, 8% growth, 16% tax, NWC 10% of incremental revenue.
-- Answer key: IRR 18.3%, MoM 2.31x; maximum entry for 20% is about 9.6x; exit at 9.0x gives 15.2%.
-- Lesson: high interest on high leverage starves early debt paydown; growth carries the case.`,
+- Target: a 20% IRR over five years. Work out the IRR and MoM at the asking price, the maximum entry multiple that still reaches the target, and how much a lower exit multiple costs.
+- Then open the model solution and compare your numbers and your recommendation step by step.`,
  traps:[
   "Forgetting the working capital investment that growth requires.",
-  "Accepting the asking price when the base case misses the target return.",
+  "Accepting the asking price without checking the base case against the target return.",
   "Ignoring retailer concentration in a consumer goods company.",
   "Solving for maximum price without keeping fees and debt consistent."
  ],
@@ -32721,11 +32721,11 @@ function modal(o){
        dangerous dialog, which opens on Cancel and confirms only from its own red button */
     const onKey = e=>{
       if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(false); }
-      else if(e.key==='Enter'){ e.stopPropagation(); const f=document.activeElement; if(f && ov.contains(f) && f.tagName==='BUTTON') return; e.preventDefault(); if(!opt.danger) close(true); }
+      else if(e.key==='Enter'){ e.stopPropagation(); const f=document.activeElement; if(f && ov.contains(f) && f.tagName==='BUTTON') return; e.preventDefault(); if(!opt.danger && !opt.guard) close(true); }
     };
     ov.addEventListener('click',e=>{ if(e.target===ov) return close(false); const b=e.target.closest('[data-r]'); if(b) close(b.dataset.go!=null ? {go:+b.dataset.go} : b.dataset.r==='1'); });
     document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
-    document.body.appendChild(ov); $(opt.danger && opt.cancel ? '[data-r="0"]' : '[data-r="1"]',ov).focus();
+    document.body.appendChild(ov); $((opt.danger||opt.guard) && opt.cancel ? '.modal-actions [data-r="0"]' : '.modal-actions [data-r="1"]',ov).focus(); // guard = irreversible but not destructive: opens on Cancel, keeps the normal button colour
   });
 }
 /* Error reports go by email: "Send report" opens the reporter's email app with the report written out to
@@ -32884,6 +32884,9 @@ function applyTheme(){
 function setTheme(t){ DB.settings.theme=t; save(); applyTheme(); paintChrome(); if(S.view==='progress') drawChart(); }
 function setLevel(l){
   if(LV()===l) return;
+  if(S.exam && (S.exam.phase==='running'||S.exam.phase==='break'||S.exam.phase==='grade')){ // a mock in progress belongs to its level
+    toast(`Finish or submit your ${LEVELS[S.exam.level]} mock before switching level.`); return;
+  }
   DB.settings.level = l; save();
   S.pconf=null; S.econf=null; S.review.open=null; S.review.topic=''; S.review.q='';
   S.practice=null; // answers are already saved to history
@@ -33197,6 +33200,7 @@ function renderCR(q, num, state, mode){
   const revealed = mode==='review' || mode==='grade' || (mode==='practice' && state.revealed);
   const grading = mode==='practice' || mode==='grade';
   const checks = state.rubric || q.rubric.map(()=>false);
+  const blankGrade = mode==='grade' && !(state.text && state.text.trim()); // a blank mock answer earns no points
   let h = `<div class="qblock" id="q-${esc(q.qid)}"><div class="qhead"><span class="qnum">Question ${num}</span><span class="tag">${plural(q.points,'point')}</span>${q.calc?`<span class="tag warn">${icon('calc')}Calculation</span>`:''}<span class="grow"></span>${formulaBtn(q,mode,state)}${reportBtn(q.qid,mode)}${bookmarkBtn(q.qid)}</div><div class="stem prose" data-hl="s:${esc(q.qid)}">${md(q.stem)}</div>`;
   if((mode==='review'||mode==='grade') && !state.browse){ h += `<div class="panel-lite"><div class="pl-head"><span>${icon('pen')}Your answer</span></div><div class="pl-body prose">${md(state.text)||'<span class="faint">(blank)</span>'}</div></div>`; }
   else if(mode==='practice'||mode==='exam'){ h += `<textarea data-cr="${q.qid}" placeholder="${mode==='exam'?'Write your answer here.':'Write your answer here (optional), then reveal the model answer and grade yourself.'}">${esc(state.text||'')}</textarea>${mode==='practice'?crTimeHTML(q,state,revealed):''}`; }
@@ -33207,7 +33211,7 @@ function renderCR(q, num, state, mode){
     if(state.browse){
       h += `<div class="panel-lite${anim}"><div class="pl-head"><span>${icon('list')}Grading rubric</span><span class="crscore">${plural(q.points,'point')}</span></div>${q.rubric.map(r=>`<div class="rub"><span class="dot"></span><span class="rtext">${inline(r[0])}</span><span class="tag pts">${r[1]} pt${r[1]>1?'s':''}</span></div>`).join('')}</div>`;
     } else {
-      h += `<div class="panel-lite${anim}"><div class="pl-head"><span>${icon('list')}Grading rubric${grading?' · tick each point you earned':''}</span><span class="crscore"><b data-crscore="${q.qid}">${crEarned(q,checks)}</b> / ${q.points}</span></div>${q.rubric.map((r,i)=>`<label class="rub"><span class="cbx"><input type="checkbox" data-rub="${q.qid}" data-i="${i}" ${checks[i]?'checked':''} ${grading?'':'disabled'}><span class="cbox">${icon('check')}</span></span><span class="rtext">${inline(r[0])}</span><span class="tag pts">${r[1]} pt${r[1]>1?'s':''}</span></label>`).join('')}${grading?crGradeHelp(q,state,checks):''}</div>`;
+      h += `<div class="panel-lite${anim}"><div class="pl-head"><span>${icon('list')}Grading rubric${grading?' · tick each point you earned':''}</span><span class="crscore"><b data-crscore="${q.qid}">${crEarned(q,checks)}</b> / ${q.points}</span></div>${q.rubric.map((r,i)=>`<label class="rub"><span class="cbx"><input type="checkbox" data-rub="${q.qid}" data-i="${i}" ${checks[i]&&!blankGrade?'checked':''} ${grading&&!blankGrade?'':'disabled'}><span class="cbox">${icon('check')}</span></span><span class="rtext">${inline(r[0])}</span><span class="tag pts">${r[1]} pt${r[1]>1?'s':''}</span></label>`).join('')}${blankGrade?`<p class="faint" style="margin:8px 0 0">You left this part blank, so it scores 0 points.</p>`:grading?crGradeHelp(q,state,checks):''}</div>`;
     }
   }
   if(revealed && mode!=='grade') h += learnBox(q);
@@ -33413,8 +33417,12 @@ function planPanel(l, ts){
     status = `<b>Review and mocks</b> until the exam on ${fmtDayNum(exam)}: take timed mocks and clear the questions due for review. <b>${mk.n} of ${mk.target}</b> session-length mocks done.${pace}${avg}${late.length?` ${plural(late.length,'topic')} still under ${PLAN_DONE}% answered.`:''}`;
   }
   else if(t < p.start) status = `<b>The plan starts on ${fmtDayNum(p.start)}.</b>`;
-  else status = `<b>Now: ${esc(cur.topic)}</b>, until ${fmtDayNum(cur.to-1)}. Read it in the curriculum, then practice it here. ${late.length ? `<span class="tag bad">${plural(late.length,'topic')} behind</span>` : '<span class="tag ok">On track</span>'}`;
-  const short = pl.hours < PLAN_HOURS && t < exam ? `<p class="plan-warn">${icon('clock')}At ${p.hours} h a week you have about ${pl.hours} hours. CFA Institute suggests at least ${PLAN_HOURS} hours per level.</p>` : '';
+  else status = `<b>Now: ${esc(cur.topic)}</b>, until ${fmtDayNum(cur.to-1)}. Read it in the curriculum, then practice it here. ${late.length ? `<span class="tag bad">${plural(late.length,'topic')} behind</span>` : pl.hours < PLAN_HOURS ? '<span class="tag warn">On schedule, short on hours</span>' : '<span class="tag ok">On track</span>'}`;
+  const reviewDays = exam - studyEnd;
+  const warns = [];
+  if(pl.hours < PLAN_HOURS) warns.push(`At ${p.hours} h a week you have about ${pl.hours} hours. CFA Institute suggests at least ${PLAN_HOURS} hours per level.`);
+  if(reviewDays < PLAN_REVIEW_DAYS) warns.push(`Only ${spanLabel(reviewDays)} are left for review and mocks; 4 weeks are suggested, so each topic gets very little time.`);
+  const short = warns.length && t < exam ? `<p class="plan-warn">${icon('clock')}${warns.join(' ')}</p>` : '';
   const row = r=>{
     const tag = r.now ? '<span class="tag accent">Now</span>' : r.late ? '<span class="tag bad">Behind</span>' : r.done ? '<span class="tag ok">Covered</span>' : '';
     return `<button class="trow" data-topic="${esc(r.topic)}" title="Practice ${esc(r.topic)}"><div class="tname"><div class="tn"><span>${esc(r.topic)}</span></div><small>${tag}${fmtDayNum(r.from)} – ${fmtDayNum(r.to-1)} · ${spanLabel(r.to-r.from)}</small></div><div class="meter ${r.done?'ok':'acc'}" role="img" aria-label="${r.cov}% answered"><i style="width:${Math.max(r.cov,r.cov?2:0)}%"></i></div><div class="val">${r.cov}%</div>${icon('chevR','chev')}</button>`;
@@ -33990,7 +33998,7 @@ async function askSubmit(){
   const open = all.filter(({q})=>!isAnswered(q,ex.states[q.qid])), flagged = all.filter(({si})=>ex.flags[ex.sets[si]]);
   const body = (un ? `${plural(un,'question')} ${un>1?'are':'is'} still unanswered.` : 'Every question has an answer.') + (fl ? ` ${fl} flagged.` : '') + (more ? ` You cannot return to session ${ex.sess+1} after ending it.` : ' You cannot change answers after submitting.')
     + goList('Unanswered · select a number to go to it', open) + goList('Flagged', flagged);
-  const ok = await modal({title: more ? `End session ${ex.sess+1}?` : 'Submit the exam?', body, ok: more ? 'End session' : 'Submit', cancel:'Keep working'});
+  const ok = await modal({title: more ? `End session ${ex.sess+1}?` : 'Submit the exam?', body, ok: more ? 'End session' : 'Submit', cancel:'Keep working', guard:true});
   if(ok && ok.go!=null){ if(S.exam===ex && ex.phase==='running'){ ex.pos=ok.go; S.vigCollapsed=null; render(true); window.scrollTo(0,0); } return; }
   if(ok && S.exam===ex && ex.phase==='running') (more ? endSession() : submitExam());
 }
@@ -34078,7 +34086,7 @@ function examGrade(app){
 function finalizeExam(){
   const ex = S.exam; if(ex.finalized) return; ex.finalized=true;
   let total=0, correct=0; const byTopic={};
-  ex.sets.forEach(id=>{ const s=SETMAP[id]; s.questions.forEach(q=>{ const st=ex.states[q.qid]||{}; let sc=0; if(q.kind==='cr'){ sc=crEarned(q,st.rubric)/q.points; } else sc = st.choice===q.answer?1:0; total++; correct+=sc; record(q.qid,sc); const t=byTopic[s.topic]=byTopic[s.topic]||{n:0,c:0}; t.n++; t.c+=sc; }); });
+  ex.sets.forEach(id=>{ const s=SETMAP[id]; s.questions.forEach(q=>{ const st=ex.states[q.qid]||{}; let sc=0; if(q.kind==='cr'){ sc=crEarned(q,st.rubric)/q.points; } else sc = st.choice===q.answer?1:0; total++; correct+=sc; if(isAnswered(q,st)) record(q.qid,sc); /* blanks count against the mock score but stay out of your history and review queue */ const t=byTopic[s.topic]=byTopic[s.topic]||{n:0,c:0}; t.n++; t.c+=sc; }); });
   // essays and item sets are scored separately as well, since Level III candidates usually score lower on essays
   const parts = {mc:{c:0,n:0}, cr:{c:0,n:0}};
   ex.sets.forEach(id=>SETMAP[id].questions.forEach(q=>{ const st=ex.states[q.qid]||{}, k=q.kind==='cr'?'cr':'mc'; parts[k].c += q.kind==='cr' ? crEarned(q,st.rubric)/q.points : (st.choice===q.answer?1:0); parts[k].n++; }));
