@@ -31237,7 +31237,7 @@ Two thirds of the gain comes from growth: the case depends on the 8% growth hold
  ideas:`**Solve before you open the solution: qualitative view, sources and uses, five-year debt paydown, returns, attribution, maximum price, sensitivity, recommendation.**
 
 - Carpathia: 10.0x on EBITDA 12, 5.0x debt at 9%, 8% growth, 16% tax, NWC 10% of incremental revenue.
-- Target: a 20% IRR over five years. Work out the IRR and MoM at the asking price, the maximum entry multiple that still reaches the target, and how much a lower exit multiple costs.
+- Target: a 20% IRR over five years. Work out the IRR and MoM at the asking price, the maximum entry multiple that still reaches the target, and the IRR if you exit at 9.0x instead of 10.0x.
 - Then open the model solution and compare your numbers and your recommendation step by step.`,
  traps:[
   "Forgetting the working capital investment that growth requires.",
@@ -32882,10 +32882,18 @@ function applyTheme(){
   document.documentElement.setAttribute('data-theme', dark?'dark':'light');
 }
 function setTheme(t){ DB.settings.theme=t; save(); applyTheme(); paintChrome(); if(S.view==='progress') drawChart(); }
-function setLevel(l){
-  if(LV()===l) return;
-  if(S.exam && (S.exam.phase==='running'||S.exam.phase==='break'||S.exam.phase==='grade')){ // a mock in progress belongs to its level
-    toast(`Finish or submit your ${LEVELS[S.exam.level]} mock before switching level.`); return;
+const mockInProgress = ()=> !!S.exam && ['running','break','grade'].includes(S.exam.phase);
+async function setLevel(l){
+  if(LV()===l || MODAL_OPEN) return;
+  if(mockInProgress()){ // a mock in progress belongs to its level: switching means discarding it
+    const ex = S.exam, grading = ex.phase==='grade';
+    const ok = await modal({title:`Discard your ${LEVELS[ex.level]} mock?`, body: grading
+      ? `You have not finished grading it. If you switch to ${LEVELS[l]} now, this mock is discarded: no result is saved and none of its answers go into your history.`
+      : `It is still in progress. If you switch to ${LEVELS[l]} now, this mock is discarded: no result is saved and none of its answers go into your history. To keep it, stay and submit it first.`,
+      ok:'Discard and switch', cancel:'Keep the mock', danger:true});
+    if(!ok || S.exam!==ex) return;
+    clearInterval(timerHandle); timerHandle=null; S.exam=null;
+    toast('Mock discarded');
   }
   DB.settings.level = l; save();
   S.pconf=null; S.econf=null; S.review.open=null; S.review.topic=''; S.review.q='';
@@ -33211,7 +33219,7 @@ function renderCR(q, num, state, mode){
     if(state.browse){
       h += `<div class="panel-lite${anim}"><div class="pl-head"><span>${icon('list')}Grading rubric</span><span class="crscore">${plural(q.points,'point')}</span></div>${q.rubric.map(r=>`<div class="rub"><span class="dot"></span><span class="rtext">${inline(r[0])}</span><span class="tag pts">${r[1]} pt${r[1]>1?'s':''}</span></div>`).join('')}</div>`;
     } else {
-      h += `<div class="panel-lite${anim}"><div class="pl-head"><span>${icon('list')}Grading rubric${grading?' · tick each point you earned':''}</span><span class="crscore"><b data-crscore="${q.qid}">${crEarned(q,checks)}</b> / ${q.points}</span></div>${q.rubric.map((r,i)=>`<label class="rub"><span class="cbx"><input type="checkbox" data-rub="${q.qid}" data-i="${i}" ${checks[i]&&!blankGrade?'checked':''} ${grading&&!blankGrade?'':'disabled'}><span class="cbox">${icon('check')}</span></span><span class="rtext">${inline(r[0])}</span><span class="tag pts">${r[1]} pt${r[1]>1?'s':''}</span></label>`).join('')}${blankGrade?`<p class="faint" style="margin:8px 0 0">You left this part blank, so it scores 0 points.</p>`:grading?crGradeHelp(q,state,checks):''}</div>`;
+      h += `<div class="panel-lite${anim}"><div class="pl-head"><span>${icon('list')}Grading rubric${grading&&!blankGrade?' · tick each point you earned':''}</span><span class="crscore"><b data-crscore="${q.qid}">${crEarned(q,checks)}</b> / ${q.points}</span></div>${q.rubric.map((r,i)=>`<label class="rub"><span class="cbx"><input type="checkbox" data-rub="${q.qid}" data-i="${i}" ${checks[i]&&!blankGrade?'checked':''} ${grading&&!blankGrade?'':'disabled'}><span class="cbox">${icon('check')}</span></span><span class="rtext">${inline(r[0])}</span><span class="tag pts">${r[1]} pt${r[1]>1?'s':''}</span></label>`).join('')}${blankGrade?`<p class="faint" style="margin:8px 0 0">You left this part blank, so it scores 0 points.</p>`:grading?crGradeHelp(q,state,checks):''}</div>`;
     }
   }
   if(revealed && mode!=='grade') h += learnBox(q);
@@ -33421,7 +33429,7 @@ function planPanel(l, ts){
   const reviewDays = exam - studyEnd;
   const warns = [];
   if(pl.hours < PLAN_HOURS) warns.push(`At ${p.hours} h a week you have about ${pl.hours} hours. CFA Institute suggests at least ${PLAN_HOURS} hours per level.`);
-  if(reviewDays < PLAN_REVIEW_DAYS) warns.push(`Only ${spanLabel(reviewDays)} are left for review and mocks; 4 weeks are suggested, so each topic gets very little time.`);
+  if(reviewDays > 0 && reviewDays < PLAN_REVIEW_DAYS && t < studyEnd) warns.push(`The review and mock period is only ${spanLabel(reviewDays)} long; 4 weeks are suggested, and the topics get less time too.`);
   const short = warns.length && t < exam ? `<p class="plan-warn">${icon('clock')}${warns.join(' ')}</p>` : '';
   const row = r=>{
     const tag = r.now ? '<span class="tag accent">Now</span>' : r.late ? '<span class="tag bad">Behind</span>' : r.done ? '<span class="tag ok">Covered</span>' : '';
@@ -34507,7 +34515,8 @@ function vProgress(app){
       const ok = await modal({title:'Replace your progress?', body:`This browser has ${side(DB)}. The file${saved} has ${side(d)}. Importing replaces everything in this browser with the file and cannot be undone. If you are unsure, export a backup first.`, ok:'Replace with file', cancel:'Cancel', danger:true});
       if(!ok) return;
     }
-    DB = d; save(); applyTheme(); render(); toast('Progress imported');
+    DB = d; if(mockInProgress()) DB.settings.level = S.exam.level; // a mock in progress keeps its level
+    save(); applyTheme(); render(); toast('Progress imported');
   }; rd.readAsText(f); };
   $('#reset').onclick=async()=>{ if(await modal({title:'Reset all progress?', body:'This deletes your history, bookmarks and exam results for every level. It cannot be undone.', ok:'Delete everything', cancel:'Cancel', danger:true})){ DB=blank(DB.settings); save(); render(); toast('Progress reset'); } };
 }
