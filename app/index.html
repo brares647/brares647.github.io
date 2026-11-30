@@ -198,6 +198,33 @@ textarea::placeholder,.search input::placeholder{color:var(--text-3)}
 .home-main,.home-aside,.setup-main,.setup-aside{display:contents}
 .home-hero{order:1}.content.home .tiles{order:2}.hm-notes{order:3;display:flex;flex-direction:column;gap:16px}.hm-notes:empty{display:none}.hm-notes .backup{margin-bottom:0}
 .home-aside > .plan{order:4}.hm-topics{order:5}.hm-mocks{order:6}.hm-keys{order:7}
+/* Home: today's questions against the daily target, the streak and this week (right after the hero on every width) */
+.hm-today{order:1;display:flex;align-items:center;flex-wrap:wrap;gap:16px 28px;padding:16px 20px}
+.hm-today__main{flex:1 1 240px;min-width:0}
+.hm-today__head{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--text-2)}
+.hm-today__head .tile-label{margin-right:4px}
+.hm-today__head b{font-size:22px;font-weight:500;color:var(--text);letter-spacing:-.02em;line-height:1.15}
+.hm-today__head b small{font-size:14px;color:var(--text-3);letter-spacing:0}
+.hm-today .meter{margin:10px 0 8px}
+.hm-today__main > small{display:block;font-size:13px;color:var(--text-2)}
+.hm-streak{display:flex;gap:20px}
+.hm-streak div{display:flex;flex-direction:column}
+.hm-streak b{font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.hm-streak span{font-size:13px;color:var(--text-3)}
+.wk{display:flex;gap:6px}
+.wk-d{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:500;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border)}
+.wk-d.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.wk-d.rest{background:transparent;border-style:dashed;border-color:var(--border-2);color:var(--text-2)}
+.wk-d.now{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
+.wk-d.next{background:transparent;opacity:.6}
+.modal-body .rem-h{font-size:16px;font-weight:500;margin-top:24px}
+/* guided path in Learn: the module's check result, the call to check after the lesson, and the study plan's module line */
+.backup.check-note,.backup.lm-next{margin-bottom:0}
+.backup.check-note .ic{color:var(--text-3)} .backup.check-note.ok .ic{color:var(--ok)} .backup.check-note.bad .ic{color:var(--bad)} .backup.lm-next .ic{color:var(--accent)}
+.page-head .lm-state{margin-top:8px;font-size:15px;color:var(--text-2)} .lm-state .tag{margin-right:8px;vertical-align:1px}
+.plan-mods{margin-top:12px;font-size:14px;color:var(--text-2)}
+.modal-body .rem-row{margin-top:12px}
+@media (max-width:600px){.hm-today{gap:12px 20px;padding:14px 16px}}
 @media (min-width:1440px){
   .content:not(.wide):not(.stage){max-width:1240px}
 }
@@ -32606,8 +32633,9 @@ Object.keys(TOPICS).forEach(l=>{ const order = (D.topics&&D.topics[l])||[]; TOPI
 const setText = s=>s._txt || (s._txt = (s.id+' '+s.topic+' '+(s.vignette||'')+' '+s.questions.map(q=>q.stem+' '+(q.options||[]).join(' ')).join(' ')).toLowerCase());
 
 /* ---------- persistence ---------- */
+const GOAL_DEFAULT = 20, GOAL_MAX = 300; // daily target in questions (see DAILY TARGET); defined here because load() runs now
 let DB = load();
-function blank(settings){ return {history:{},bookmarks:{},exams:[],srs:{},plans:{},cards:{},drill:{},settings:Object.assign({theme:'auto',level:1},settings||{})}; }
+function blank(settings){ return {history:{},bookmarks:{},exams:[],srs:{},plans:{},cards:{},drill:{},days:{},learn:{},settings:Object.assign({theme:'auto',level:1,goal:GOAL_DEFAULT},settings||{})}; }
 /* Progress read from this browser or from an imported file keeps only well-formed parts, so a damaged or edited file
    can neither stop the app from starting nor put markup on the page: every number shown is forced to a number.
    Returns null when the data has no answer history at all. (Helpers are inside: this runs before the consts below.) */
@@ -32624,6 +32652,10 @@ function cleanDB(d){
   out.bookmarks = map(d.bookmarks, v=>v ? true : undefined);
   out.srs = map(d.srs, r=>isObj(r) ? {step:num(r.step,0), due:num(r.due,0)} : undefined);
   out.drill = map(d.drill, v=>isObj(v) ? {k:num(v.k,0)?1:0, t:num(v.t,0)} : undefined);
+  out.learn = map(d.learn, v=>isObj(v) ? {k:num(v.k,0)?1:0, s:num(v.s,0), n:num(v.n,0), t:num(v.t,0)} : undefined);
+  out.days = {}; if(isObj(d.days)) Object.entries(d.days).forEach(([k,v])=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(k) && isObj(v)) out.days[k] = {n:Math.max(0,num(v.n,0)), g:Math.max(0,num(v.g,0))}; });
+  const goal = Math.round(num(out.settings.goal, GOAL_DEFAULT)); out.settings.goal = goal>=1 && goal<=GOAL_MAX ? goal : GOAL_DEFAULT;
+  if(out.settings.remindAt!=null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(out.settings.remindAt)) delete out.settings.remindAt;
   out.cards = map(d.cards, c=>isObj(c) ? {step:num(c.step,0), due:c.due==null?null:num(c.due,0)} : undefined);
   out.plans = map(d.plans, p=>isObj(p) && /^\d{4}-\d{2}-\d{2}$/.test(p.exam) ? {exam:p.exam, hours:num(p.hours,10), start:num(p.start,0), skip:Array.isArray(p.skip)?p.skip.filter(x=>typeof x==='string'):[]} : undefined);
   out.exams = (Array.isArray(d.exams) ? d.exams : []).filter(isObj).map(e=>{
@@ -32653,7 +32685,7 @@ function save(){
 function record(qid, score){ // score 0..1
   const h = DB.history[qid] || {a:0,s:0,last:null,t:0};
   h.a++; h.s += score; h.last = score; h.t = Date.now();
-  DB.history[qid] = h; srsUpdate(qid, score); save();
+  DB.history[qid] = h; srsUpdate(qid, score); countDay(); save();
 }
 const missScore = (q,score)=> q.kind==='cr' ? score<0.5 : score<1;
 const isMissed = q=>{ const h=DB.history[q.qid]; if(!h||h.last==null) return false; return missScore(q,h.last); };
@@ -33294,6 +33326,7 @@ function vHome(app){
         </div>
       </div></div>
     </div>
+    ${todayPanel()}
     <div class="tiles">
       ${tile('Attempted','list',`${st.attempted}<small> / ${st.total}</small>`,'questions')}
       ${tile('Accuracy','target',st.attempted?st.acc+'%':'–',accSub(l))}
@@ -33331,6 +33364,8 @@ function vHome(app){
   $$('[data-topic]',app).forEach(b=>b.onclick=()=>startQuick([b.dataset.topic]));
   $$('[data-goto]',app).forEach(b=>b.onclick=()=>go(b.dataset.goto));
   $$('[data-plan]',app).forEach(b=>b.onclick=()=>editPlan(l));
+  $$('[data-goal]',app).forEach(b=>b.onclick=editGoal);
+  $$('[data-mod]',app).forEach(b=>b.onclick=()=>{ S.learn.open=b.dataset.mod; S.learn.topic=null; go('learn'); }); // the study plan's next module
   $$('[data-backup]',app).forEach(b=>b.onclick=exportProgress);
   $$('[data-topics]',app).forEach(b=>b.onclick=()=>startQuick(b.dataset.topics.split('|')));
 }
@@ -33425,12 +33460,15 @@ function planPanel(l, ts){
     status = `<b>Review and mocks</b> until the exam on ${fmtDayNum(exam)}: take timed mocks and clear the questions due for review. <b>${mk.n} of ${mk.target}</b> session-length mocks done.${pace}${avg}${late.length?` ${plural(late.length,'topic')} still under ${PLAN_DONE}% answered.`:''}`;
   }
   else if(t < p.start) status = `<b>The plan starts on ${fmtDayNum(p.start)}.</b>`;
-  else status = `<b>Now: ${esc(cur.topic)}</b>, until ${fmtDayNum(cur.to-1)}. Read it in the curriculum, then practice it here. ${late.length ? `<span class="tag bad">${plural(late.length,'topic')} behind</span>` : pl.hours < PLAN_HOURS ? '<span class="tag warn">On schedule, short on hours</span>' : '<span class="tag ok">On track</span>'}`;
+  else status = `<b>Now: ${esc(cur.topic)}</b>, until ${fmtDayNum(cur.to-1)}. ${l===1?'Work through its modules in Learn, then practice it here.':'Read it in the curriculum, then practice it here.'} ${late.length ? `<span class="tag bad">${plural(late.length,'topic')} behind</span>` : pl.hours < PLAN_HOURS ? '<span class="tag warn">On schedule, short on hours</span>' : '<span class="tag ok">On track</span>'}`;
   const reviewDays = exam - studyEnd;
   const warns = [];
   if(pl.hours < PLAN_HOURS) warns.push(`At ${p.hours} h a week you have about ${pl.hours} hours. CFA Institute suggests at least ${PLAN_HOURS} hours per level.`);
   if(reviewDays > 0 && reviewDays < PLAN_REVIEW_DAYS && t < studyEnd) warns.push(`The review and mock period is only ${spanLabel(reviewDays)} long; 4 weeks are suggested, and the topics get less time too.`);
   const short = warns.length && t < exam ? `<p class="plan-warn">${icon('clock')}${warns.join(' ')}</p>` : '';
+  // Level I: this week's topic on the guided path in Learn, and the first of its modules still open
+  const tm = l===1 && cur && t>=p.start && t<studyEnd ? topicModules(cur.topic) : null;
+  const modLine = tm && tm.ms.length ? `<div class="row plan-mods"><span class="grow">${tm.learned} of ${plural(tm.ms.length,'module')} learned${tm.due?` · ${tm.due} to re-check`:''}</span>${tm.next?`<button class="btn sm" type="button" data-mod="${tm.next.id}" title="${esc(tm.next.name)}">${icon('map')}Next module</button>`:''}</div>` : '';
   const row = r=>{
     const tag = r.now ? '<span class="tag accent">Now</span>' : r.late ? '<span class="tag bad">Behind</span>' : r.done ? '<span class="tag ok">Covered</span>' : '';
     return `<button class="trow" data-topic="${esc(r.topic)}" title="Practice ${esc(r.topic)}"><div class="tname"><div class="tn"><span>${esc(r.topic)}</span></div><small>${tag}${fmtDayNum(r.from)} – ${fmtDayNum(r.to-1)} · ${spanLabel(r.to-r.from)}</small></div><div class="meter ${r.done?'ok':'acc'}" role="img" aria-label="${r.cov}% answered"><i style="width:${Math.max(r.cov,r.cov?2:0)}%"></i></div><div class="val">${r.cov}%</div>${icon('chevR','chev')}</button>`;
@@ -33439,7 +33477,7 @@ function planPanel(l, ts){
   const tail = exam>studyEnd ? `<button class="trow" data-goto="exam" title="Set up a mock exam"><div class="tname"><div class="tn"><span>Review and mocks</span></div><small>${t>=studyEnd&&t<exam?'<span class="tag accent">Now</span>':''}${fmtDayNum(studyEnd)} – ${fmtDayNum(exam-1)} · ${spanLabel(exam-studyEnd)} · target ${mk.target} mocks</small></div><div class="meter ${mk.n>=mk.target?'ok':'acc'}" role="img" aria-label="${mk.n} of ${mk.target} mocks done"><i style="width:${mk.n?Math.max(mp,2):0}%"></i></div><div class="val">${mk.n}/${mk.target}</div>${icon('chevR','chev')}</button>` : '';
   return `<div class="panel plan">
     <div class="panel-head"><div><h2>Study plan</h2><p>Exam on ${fmtDayNum(exam)}${t<exam?` · ${spanLabel(exam-t)} left`:''} · ${p.hours} h a week</p></div><button class="btn ghost sm" data-plan>${icon('pen')}Edit</button></div>
-    <div class="panel-body plan-status"><p>${status}</p>${short}</div>
+    <div class="panel-body plan-status"><p>${status}</p>${short}${modLine}</div>
     <div>${rows.map(row).join('')}${tail}</div>
   </div>`;
 }
@@ -33475,6 +33513,131 @@ function startQuick(topics){
   const c = {level:l, topics:topics||TOPICS[l].slice(), count:l===1?10:3, source:'unseen', order:'shuffle', diff:l===1?'adaptive':'all'};
   if(!practicePool(c).length) c.source='all';
   startPractice(c);
+}
+
+/* =========================== DAILY TARGET ============================ */
+/* A daily target in questions and a streak of days that met it. DB.days['YYYY-MM-DD'] = {n: questions answered that
+   local day, g: the target in force that day}, so raising the target later does not rewrite past days. Every answer
+   counts (practice, review, mocks, module checks): record() calls countDay(). Before this the app kept only the last
+   attempt per question, so streaks start on the day the feature arrived. */
+const goalOf = ()=>DB.settings.goal || GOAL_DEFAULT;
+function countDay(){
+  const t = today(), g = goalOf(), d = DB.days[isoOfDay(t)] || (DB.days[isoOfDay(t)] = {n:0, g});
+  d.n++; d.g = g;
+  if(d.n===g){ // once a day; shown after any message the answer itself brings (such as a level change)
+    const s = streakOf(DB.days, g, t), msg = `Daily target reached: ${plural(g,'question')}.${s.cur>1?` ${s.cur} days in a row.`:''}`;
+    setTimeout(()=>setTimeout(()=>toast(msg, 4000), $('.toast') ? 2700 : 0), 0);
+  }
+}
+/* streak:begin (tools/daily-test.js runs this function on made-up days) */
+/* Days in a row with the daily target met. While a streak runs, one missed day per Monday-to-Sunday week is forgiven
+   as a rest day: it keeps the streak without adding to it, and a second miss in the same week ends the streak. Today
+   never ends a streak, since it is still open. days = DB.days, goal = today's target (for days saved without one),
+   t = today's day number. Returns {cur, best, rest: {day number: true}, first: first day with answers or null}. */
+function streakOf(days, goal, t){
+  const dn = s=>{ const p = s.split('-').map(Number); return Date.UTC(p[0], p[1]-1, p[2])/864e5; };
+  const met = {}; let first = Infinity;
+  Object.keys(days||{}).forEach(k=>{ const v = days[k], d = dn(k); if(!(d<=t) || !v || !(v.n>0)) return; met[d] = v.n >= (v.g||goal); if(d<first) first = d; });
+  const out = {cur:0, best:0, rest:{}, first: first<Infinity ? first : null};
+  const week = d=>Math.floor((d+3)/7); // day 0 (1 January 1970) was a Thursday, so these weeks start on Monday
+  const used = {}; let run = 0, runRest = []; // rest days of the running streak: unmarked again if that streak ends
+  for(let d = first; d <= t; d++){
+    if(met[d]){ run++; if(run>out.best) out.best = run; }
+    else if(d===t){ /* today is still open */ }
+    else if(run>0 && !used[week(d)]){ used[week(d)] = true; out.rest[d] = true; runRest.push(d); }
+    else { run = 0; runRest.forEach(x=>delete out.rest[x]); runRest = []; }
+  }
+  out.cur = run;
+  return out;
+}
+/* streak:end */
+function todayPanel(){
+  const t = today(), g = goalOf(), d = DB.days[isoOfDay(t)], n = d ? d.n : 0, s = streakOf(DB.days, g, t);
+  const done = n>=g, left = g-n, mon = t-((t+3)%7);
+  let metWeek = 0;
+  const cells = Array.from({length:7}, (_,i)=>{
+    const x = mon+i, v = DB.days[isoOfDay(x)], hit = !!v && v.n >= (v.g||g); if(hit) metWeek++;
+    const cls = hit ? 'ok' : x===t ? 'now' : x>t ? 'next' : s.rest[x] ? 'rest' : '';
+    const label = new Date(x*864e5).toLocaleDateString(undefined,{weekday:'short', day:'numeric', month:'short', timeZone:'UTC'});
+    const what = x>t ? 'still to come' : v ? `${v.n} of ${v.g||g} questions` : 'no questions';
+    return `<span class="wk-d ${cls}" title="${esc(label)}: ${what}${cls==='rest'?' · rest day, the streak goes on':''}">${'MTWTFSS'[i]}</span>`;
+  }).join('');
+  const sub = done ? (s.cur>1 ? `Target reached · ${s.cur} days in a row` : 'Target reached for today')
+    : s.cur ? `${left} to go to make it ${s.cur+1} days in a row` : `${left} to go${n ? '' : ' · practice, review and mocks all count'}`;
+  return `<div class="panel hm-today">
+    <div class="hm-today__main">
+      <div class="hm-today__head"><span class="tile-label">${icon('target')}Today</span><b class="num">${n}<small> / ${g}</small></b><span>questions</span></div>
+      <div class="meter ${done?'ok':'acc'}" role="img" aria-label="${n} of ${g} questions today"><i style="width:${n?Math.max(2,Math.min(100,pct(n,g))):0}%"></i></div>
+      <small>${sub}</small>
+    </div>
+    <div class="hm-streak"><div><b class="num">${s.cur}</b><span>${s.cur===1?'day':'days'} in a row</span></div><div><b class="num">${s.best}</b><span>best</span></div></div>
+    <div class="wk" role="img" aria-label="This week: target met on ${plural(metWeek,'day')}">${cells}</div>
+    <button class="btn ghost sm" type="button" data-goal title="Change the daily target or add a daily reminder to your calendar">${icon('pen')}Target and reminder</button>
+  </div>`;
+}
+function editGoal(){
+  if(MODAL_OPEN) return;
+  const ov = document.createElement('div'); ov.className='overlay';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="modal-body report">
+      <h2 id="gTitle">Daily target</h2><p>Every question you answer counts: practice, review, mocks and module checks. One missed day a week is forgiven, so a single bad day does not end your streak.</p>
+      <label for="gN">Questions per day</label><input type="number" class="select" id="gN" min="1" max="${GOAL_MAX}" step="1" value="${goalOf()}">
+      <p class="plan-err" id="gErr" hidden></p>
+      <h3 class="rem-h">Daily reminder</h3><p>An event in your own calendar, repeated every day, so it reminds you even with the app closed.</p>
+      <label for="gAt">Remind me at</label><input type="time" class="select" id="gAt" value="${esc(DB.settings.remindAt||'19:00')}">
+      <div class="row rem-row"><button class="btn" type="button" data-r="gcal">${icon('calendar')}Google Calendar</button><button class="btn" type="button" data-r="ics">${icon('download')}Calendar file (.ics)</button></div>
+      <p class="small faint">Google Calendar opens the event in a new tab, on the phone too. The .ics file is for Apple Calendar, Outlook, or Google Calendar on a computer. To change the time later, delete the old reminder in your calendar first.</p>
+    </div><div class="modal-actions"><button class="btn" type="button" data-r="0">Cancel</button><button class="btn primary" type="button" data-r="1">Save target</button></div></div>`;
+  const prev = document.activeElement;
+  const close = ()=>{ ov.remove(); document.removeEventListener('keydown',onKey,true); MODAL_OPEN=false; try{ if(prev&&prev.focus&&document.contains(prev)) prev.focus({preventScroll:true}); }catch(e){} };
+  const onKey = e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==='Enter' && e.target.id==='gN'){ e.preventDefault(); $('[data-r="1"]',ov).click(); } };
+  const readGoal = ()=>{ const v = Math.round(+$('#gN',ov).value), bad = !(v>=1 && v<=GOAL_MAX), err = $('#gErr',ov); err.textContent = bad ? `Enter between 1 and ${GOAL_MAX} questions a day.` : ''; err.hidden = !bad; return bad ? null : v; };
+  ov.addEventListener('click',e=>{ if(e.target===ov) return close(); const b=e.target.closest('[data-r]'); if(!b) return;
+    const r = b.dataset.r;
+    if(r==='1'){ const g = readGoal(); if(g==null) return; DB.settings.goal = g; const d = DB.days[isoOfDay(today())]; if(d) d.g = g; save(); close(); render(); const gb = $('[data-goal]'); if(gb) gb.focus({preventScroll:true}); toast(`Daily target: ${plural(g,'question')}`); }
+    else if(r==='gcal' || r==='ics'){
+      const at = $('#gAt',ov).value; if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(at)){ toast('Choose a time for the reminder.'); return; }
+      const g = readGoal() || goalOf(); DB.settings.remindAt = at; save();
+      if(r==='gcal'){ let tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(err){} window.open(gcalLink(at, g, tz), '_blank', 'noopener'); }
+      else { downloadIcs(at, g); toast('Calendar file saved. Open it to add the daily reminder.', 4000); }
+    }
+    else close(); });
+  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
+  document.body.appendChild(ov); $('#gN',ov).focus();
+}
+/* reminder:begin (tools/daily-test.js checks these against the iCalendar rules) */
+/* The daily reminder is an event in the user's own calendar, repeated every day at the chosen local time: a Google
+   Calendar link (opens the event form, on phones too) or an .ics file (Apple Calendar, Outlook, Google on a computer).
+   The .ics time is a "floating" local time: 19:00 stays 19:00 wherever the phone is. */
+const APP_URL = 'https://brares647.github.io/app/';
+const pad2 = n=>String(n).padStart(2,'0');
+const calLocal = d=>`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+function reminderStart(at, now){ // the first reminder: today if the time is still ahead, otherwise tomorrow
+  const [h,m] = at.split(':').map(Number), t = now || Date.now(), d = new Date(t); d.setHours(h,m,0,0);
+  if(d.getTime() <= t) d.setDate(d.getDate()+1);
+  return d;
+}
+function reminderText(g){ const q = g+' question'+(g===1?'':'s'); return {title:`CFA practice: ${q}`, details:`Your daily target in CFA Practice: ${q}. Open the app: ${APP_URL}`}; }
+function gcalLink(at, g, tz, now){
+  const s = reminderStart(at, now), e = new Date(s.getTime()+30*6e4), r = reminderText(g);
+  const q = {action:'TEMPLATE', text:r.title, details:r.details, dates:calLocal(s)+'/'+calLocal(e), recur:'RRULE:FREQ=DAILY'};
+  if(tz) q.ctz = tz;
+  return 'https://calendar.google.com/calendar/render?'+Object.keys(q).map(k=>k+'='+encodeURIComponent(q[k])).join('&');
+}
+function icsText(at, g, now){
+  const s = reminderStart(at, now), r = reminderText(g), stamp = new Date(now || Date.now()).toISOString().replace(/[-:]|\.\d+/g,'');
+  const txt = v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const fold = l=>{ const out = []; while(l.length>75){ out.push(l.slice(0,75)); l = ' '+l.slice(75); } out.push(l); return out.join('\r\n'); }; // the text is all ASCII, so characters = octets
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CFA Practice//Daily reminder//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'BEGIN:VEVENT','UID:cfa-practice-daily-reminder@brares647.github.io','SEQUENCE:'+Math.floor((now || Date.now())/1000),'DTSTAMP:'+stamp, /* one fixed id: importing a new time updates the old reminder */'DTSTART:'+calLocal(s),'DURATION:PT30M','RRULE:FREQ=DAILY',
+    'SUMMARY:'+txt(r.title),'DESCRIPTION:'+txt(r.details),'URL:'+APP_URL,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+txt(r.title),'TRIGGER:PT0M','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+}
+/* reminder:end */
+function downloadIcs(at, g){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsText(at, g)], {type:'text/calendar;charset=utf-8'}));
+  a.download = 'cfa-practice-reminder.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
 }
 
 /* =========================== PRACTICE ============================ */
@@ -33618,6 +33781,7 @@ function answerPractice(qid,i){
   st.choice=i; st.revealed=true; const ok = i===QMAP[qid].answer;
   const q=QMAP[qid], before = p.level===1 ? topicTier(1,q.topic) : 0;
   p.done++; if(ok) p.correct++; record(qid, ok?1:0);
+  if(p.check && !p.checkDone && p.done===p.sets.length) checkResult(p); // a module check marks the module once every question is answered
   if(before){ const after=topicTier(1,q.topic); if(after!==before) toast(after>before ? `Level up: ${short(q.topic)} is now ${TIERS[after]}` : `${short(q.topic)} steps back to ${TIERS[after]} for now`); }
   S.justRevealed = qid;
   refreshPractice();
@@ -33665,14 +33829,22 @@ function practiceSummary(app){
   const missed = p.sets.filter(id=>SETMAP[id].questions.some(q=>{ const st=p.states[q.qid]; return st&&st.revealed&&isMissed(q); }));
   const acc = p.done?pct(p.correct,p.done):0;
   const mod = p.module && MODS[p.module]; // a session started from a learning module goes back to it
+  const chk = p.check && mod, cd = p.checkDone; // a module check: its result and the next step on the guided path
+  const nextMod = chk && cd && cd.k ? (()=>{ const sib = D.modules.filter(x=>x.topic===mod.topic && x.ideas); return sib.slice(sib.indexOf(mod)+1).find(x=>modIds(x).length) || null; })() : null;
+  const checkNote = !chk ? '' : !cd ? `<div class="panel backup check-note">${icon('info')}<div class="grow"><b>Check not finished.</b> Answer all ${plural(p.sets.length,'question')} to mark the module.</div></div>`
+    : cd.k ? `<div class="panel backup check-note ok">${icon('checkCircle')}<div class="grow"><b>${esc(mod.name)}: learned.</b> ${r1(cd.s)} of ${cd.n} right. The module asks for a short re-check in ${RECHECK_DAYS/7} weeks, when remembering it means more.</div></div>`
+    : `<div class="panel backup check-note bad">${icon('xCircle')}<div class="grow"><b>Not yet: ${r1(cd.s)} of ${cd.n} right</b> (${checkNeed(cd.n)} needed). The questions you missed come back in Review tomorrow. Read the traps again, then check yourself once more.</div></div>`;
+  const againLabel = chk ? (nextMod ? 'Next module' : cd && cd.k ? 'Practice this module' : 'Check again') : mod ? 'Practice this module again' : 'New session';
+  const againIcon = chk && nextMod ? 'arrowR' : chk && !(cd && cd.k) ? 'checkCircle' : 'zap';
   const entries = Object.entries(byTopic).sort((a,b)=>TOPICS[p.level].indexOf(a[0])-TOPICS[p.level].indexOf(b[0]));
   app.innerHTML = `<div class="content">
-    <div class="page-head"><div><div class="eyebrow">${LEVELS[p.level]} · practice</div><h1>Session complete</h1></div></div>
+    <div class="page-head"><div><div class="eyebrow">${LEVELS[p.level]} · ${chk?esc(mod.name):'practice'}</div><h1>${chk?'Module check':'Session complete'}</h1></div></div>
     <div class="panel hero">
       <div class="hero-main"><div class="hero-figure">${p.done?acc+'%':'–'}</div><p style="margin:12px 0 16px">${p.done?`${r1(p.correct)} of ${p.done} answered questions correct.`:'No questions answered in this session.'}${practiceSplitLine(p)}${practicePaceLine(p)}</p>
-        <div class="row"><button class="btn primary lg" id="again">${icon('zap')}${mod?'Practice this module again':'New session'}</button>${missed.length?`<button class="btn lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missed.length}</span></button>`:''}<button class="btn ghost lg" id="home">${mod?'Back to the module':'Home'}</button></div>
+        <div class="row"><button class="btn primary lg" id="again"${nextMod?` title="${esc(nextMod.name)}"`:''}>${icon(againIcon)}${againLabel}</button>${missed.length?`<button class="btn lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missed.length}</span></button>`:''}<button class="btn ghost lg" id="home">${mod?'Back to the module':'Home'}</button></div>
       </div>
     </div>
+    ${checkNote}
     <div class="tiles">
       ${tile('Correct','checkCircle',r1(p.correct),'points earned')}
       ${tile('Answered','list',p.done,'questions')}
@@ -33681,7 +33853,7 @@ function practiceSummary(app){
     </div>
     <div class="panel"><div class="panel-head"><h2>By topic</h2></div>${entries.length?entries.map(([t,v])=>topicRow(t,`${r1(v.c)} / ${v.n} correct`,pct(v.c,v.n),true)).join(''):`<div class="empty">${icon('list')}<span>Nothing answered.</span></div>`}</div>
   </div>`;
-  $('#again').onclick=()=>{ S.practice=null; if(mod) startModule(mod); else render(true); };
+  $('#again').onclick=()=>{ S.practice=null; if(nextMod){ S.learn.open=nextMod.id; go('learn'); } else if(chk && !(cd && cd.k)) startCheck(mod); else if(mod) startModule(mod); else render(true); };
   if(missed.length) $('#redo').onclick=()=>startPractice({level:p.level}, shuffle(missed));
   $('#home').onclick=()=>{ S.practice=null; if(mod){ S.learn.open=mod.id; go('learn'); } else go('home'); };
 }
@@ -34340,6 +34512,40 @@ function modStats(m){
   qs.forEach(q=>{ const h=DB.history[q.qid]; if(h){ seen++; score+=h.last; } });
   return {n:qs.length, seen, acc:pct(score,seen)};
 }
+/* Guided path: read the lesson, then check yourself on CHECK_N of the module's questions (unseen first, then missed;
+   Intro warm-ups only when the module has too few others). 80% right marks the module learned. A check straight after
+   reading tests short-term memory, so a learned module asks for a re-check after RECHECK_DAYS. Missed check questions
+   join the review queue like any other miss. DB.learn[module id] = {k: 1 learned / 0 not yet, s: right, n: asked, t: time}. */
+const CHECK_N = 5, CHECK_PASS = 0.8, RECHECK_DAYS = 14;
+const checkSize = m=>Math.min(CHECK_N, modIds(m).length);
+const checkNeed = n=>Math.ceil(CHECK_PASS*n - 1e-9);
+function modState(m){ // null (never checked), 'review' (last check failed), 'learned', 'due' (learned, re-check due)
+  const r = DB.learn[m.id]; if(!r) return null;
+  if(!r.k) return 'review';
+  return today()-dayOf(r.t) >= RECHECK_DAYS ? 'due' : 'learned';
+}
+const MOD_TAG = {learned:'<span class="tag ok">Learned</span>', due:'<span class="tag warn">Re-check due</span>', review:'<span class="tag bad">Not yet</span>'};
+const isLearned = m=>!!(DB.learn[m.id] && DB.learn[m.id].k);
+function startCheck(m){
+  const sets = modIds(m).map(id=>SETMAP[id]);
+  if(!sets.length){ toast('No questions match this module yet.'); return; }
+  const rank = s=>{ const q=s.questions[0]; return !isSeen(q) ? 0 : isMissed(q) ? 1 : 2; };
+  const order = list=>shuffle(list).sort((a,b)=>rank(a)-rank(b)); // the sort is stable, so each group stays shuffled
+  const pick = order(sets.filter(s=>tierOf(s)>0)).concat(order(sets.filter(s=>tierOf(s)===0))).slice(0, CHECK_N).sort((a,b)=>tierOf(a)-tierOf(b));
+  startPractice({level:1}, pick.map(s=>s.id));
+  S.practice.module = m.id; S.practice.check = m.id;
+}
+function checkResult(p){ // the last question of a module check was just answered
+  const m = MODS[p.check]; if(!m) return;
+  const n = p.sets.length, k = p.correct >= checkNeed(n) ? 1 : 0;
+  DB.learn[m.id] = {k, s:p.correct, n, t:Date.now()}; save();
+  p.checkDone = {k, s:p.correct, n};
+}
+/* modules of an exam topic that have notes, how many are learned, and the first one still open (never checked, not yet, or re-check due) */
+function topicModules(topic){
+  const ms = (D.modules||[]).filter(m=>m.level===1 && m.topic===topic && m.ideas && modIds(m).length);
+  return {ms, learned: ms.filter(isLearned).length, due: ms.filter(m=>modState(m)==='due').length, next: ms.find(m=>modState(m)!=='learned') || null};
+}
 /* module text: blank-line paragraphs, "## " and "### " subheads, "- " and "1. " list lines, the usual **bold** and `code`,
    and blocks whose lines start with "> " (worked examples), drawn as a box */
 function learnBlock(b){
@@ -34381,7 +34587,7 @@ function modRow(m){
   const sub = st ? `${plural(st.n,'question')}${st.seen?` · ${st.seen} answered`:''}` : '';
   const name = `${m.n}. ${m.name}`;
   if(!m.ideas) return topicRow(name, sub, st?st.acc:0, !!(st&&st.seen), {tag:'<span class="tag">Notes coming</span>'}).replace('class="trow"','class="trow lm-off"');
-  return topicRow(name, sub, st?st.acc:0, !!(st&&st.seen), {attr:`data-mod="${m.id}" title="Open this module"`});
+  return topicRow(name, sub, st?st.acc:0, !!(st&&st.seen), {attr:`data-mod="${m.id}" title="Open this module"`, tag: isBeyond(m) ? '' : MOD_TAG[modState(m)]||''});
 }
 function vLearn(app){
   const l = LV();
@@ -34394,13 +34600,14 @@ function vLearn(app){
   const ts = topicStats(1);
   const card = (gr,i)=>{
     const tm = all.filter(m=>m.topic===gr.name), v = ts[gr.name];
-    const sub = gr.books ? plural(D.reading.length,'book') : gr.drill ? `${plural(D.drill.length,'card')} · ${D.drill.filter(d=>DB.drill[d[0]]&&DB.drill[d[0]].k).length} known` : `${plural(tm.length,'module')}${v&&v.attempted?` · ${v.attempted} answered`:''}`;
+    const lc = tm.filter(isLearned).length;
+    const sub = gr.books ? plural(D.reading.length,'book') : gr.drill ? `${plural(D.drill.length,'card')} · ${D.drill.filter(d=>DB.drill[d[0]]&&DB.drill[d[0]].k).length} known` : `${lc ? `${lc} of ${tm.length} learned` : plural(tm.length,'module')}${v&&v.attempted?` · ${v.attempted} answered`:''}`;
     const has = !!(v&&v.attempted), p = has ? pct(v.score,v.attempted) : 0;
     return `<button class="lm-card" data-grp="${i+1}" title="Open ${esc(gr.name)}"><b>${esc(gr.books?gr.name:short(gr.name))}</b><small>${sub}</small>${gr.beyond||gr.books||gr.drill?'':`<div class="lm-card-bar"><div class="meter ${has?barCls(p):'none'}"><i style="width:${has?Math.max(p,2):0}%"></i></div><span>${has?p+'%':'–'}</span></div>`}</button>`;
   };
-  const isX = x=>x.beyond || x.books || x.drill, core = groups.filter(x=>!isX(x)), extra = groups.filter(isX);
+  const isX = x=>x.beyond || x.books || x.drill, core = groups.filter(x=>!isX(x)), extra = groups.filter(isX), nl = mods.filter(isLearned).length;
   app.innerHTML = `<div class="content">
-    <div class="page-head"><div><div class="eyebrow">${LEVELS[1]} · ${CURRICULUM_YEAR} curriculum · ${mods.length} learning modules</div><h1>Learning map</h1><p>One page per learning module of the official topic outline: key ideas, traps, formulas, a full lesson and practice on that module alone. Pick a topic.</p></div></div>
+    <div class="page-head"><div><div class="eyebrow">${LEVELS[1]} · ${CURRICULUM_YEAR} curriculum · ${mods.length} learning modules${nl?` · ${nl} learned`:''}</div><h1>Learning map</h1><p>One page per learning module of the official topic outline: key ideas, traps, formulas, a full lesson and practice on that module alone. Pick a topic.</p></div></div>
     <div class="lm-grid">${core.map(x=>card(x, groups.indexOf(x))).join('')}</div>
     ${extra.length?`<h2 class="lm-sub">Beyond the curriculum <span class="faint small">· not on the exam: interview and first-job preparation</span></h2><div class="lm-grid">${extra.map(x=>card(x, groups.indexOf(x))).join('')}</div>`:''}
     <p class="faint small">Module names follow the <a href="${OUTLINE_URL}" target="_blank" rel="noopener noreferrer">${CURRICULUM_YEAR} Level I topic outline</a> of CFA Institute. The notes are our own summary, written for this app.</p>
@@ -34443,13 +34650,13 @@ function learnDrill(app){
   $$('[data-mark]',app).forEach(b=>b.onclick=()=>{ DB.drill[card[0]] = {k:+b.dataset.mark, t:Date.now()}; save(); st.cur=null; st.shown=false; redraw(); });
 }
 function learnTopic(app, g, all){
-  const tm = all.filter(m=>m.topic===g.name), done = tm.filter(m=>m.ideas).length;
+  const tm = all.filter(m=>m.topic===g.name), learned = g.beyond ? 0 : tm.filter(isLearned).length;
   const body = g.books
     ? `<div class="panel lm-books"><div class="panel-head"><div><p>The titles most often recommended for a first finance job, in the order we would read them. Reading is optional; practice questions come first.</p></div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Book</th><th>Why read it</th><th>Best for</th><th>Overlap with Level I</th></tr></thead><tbody>${D.reading.map(b=>`<tr><td><b>${esc(b.title)}</b><br><small class="faint">${esc(b.author)}</small></td><td>${inline(b.why)}</td><td>${esc(b.role)}</td><td>${esc(b.overlap)}</td></tr>`).join('')}</tbody></table></div></div>`
     : `<div class="panel">${tm.map(modRow).join('')}</div>`;
   app.innerHTML = `<div class="content">
     <div class="lm-nav"><button class="btn ghost sm" id="lmMap">${icon('arrowL')}Learning map</button></div>
-    <div class="page-head"><div><div class="eyebrow">${g.beyond||g.books?'Beyond the curriculum':LEVELS[1]+' · '+CURRICULUM_YEAR+' curriculum'}</div><h1>${esc(g.name)}</h1>${g.books?'':`<p>${plural(tm.length,'module')}${done?` · ${done} ready`:''}${g.beyond?' · lessons only, no practice questions':''}</p>`}</div></div>
+    <div class="page-head"><div><div class="eyebrow">${g.beyond||g.books?'Beyond the curriculum':LEVELS[1]+' · '+CURRICULUM_YEAR+' curriculum'}</div><h1>${esc(g.name)}</h1>${g.books?'':`<p>${plural(tm.length,'module')}${learned?` · ${learned} learned`:''}${g.beyond?' · lessons only, no practice questions':' · read a lesson, then check yourself on 5 questions'}</p>`}</div></div>
     ${body}
   </div>`;
   $('#lmMap').onclick = ()=>{ S.learn.topic=null; render(true); window.scrollTo(0,0); };
@@ -34459,11 +34666,14 @@ function learnModule(app, m){
   const st = modStats(m), sib = D.modules.filter(x=>x.topic===m.topic), i = sib.indexOf(m);
   const prev = sib.slice(0,i).reverse().find(x=>x.ideas), next = sib.slice(i+1).find(x=>x.ideas);
   const fs = (m.formulas||[]).map(id=>FMAP[id]).filter(Boolean);
+  const ms = st.n && !isBeyond(m) ? modState(m) : null, rec = DB.learn[m.id], cn = checkSize(m), fresh = ms==='learned';
+  const stateLine = !ms ? '' : `<p class="lm-state">${MOD_TAG[ms]}${ms==='learned' ? `on ${fmtDay(rec.t)} · re-check from ${fmtDayNum(dayOf(rec.t)+RECHECK_DAYS)}` : ms==='due' ? `learned on ${fmtDay(rec.t)}: check yourself again to keep it` : `${r1(rec.s)} of ${rec.n} right on ${fmtDay(rec.t)}, ${checkNeed(rec.n)} needed`}</p>`;
   app.innerHTML = `<div class="content">
     <div class="lm-nav"><button class="btn ghost sm" id="lmBack">${icon('arrowL')}${esc(short(m.topic))}</button><span class="faint small num">Module ${m.n} of ${m.of}</span></div>
-    <div class="page-head"><div><div class="eyebrow">${isBeyond(m)?'Beyond the curriculum · ':''}${esc(m.topic)}</div><h1>${esc(m.name)}</h1><p>${isBeyond(m)?'Interview and first-job preparation, not part of the CFA exam.':st.n?`${plural(st.n,'practice question')} in the bank${st.seen?`, ${st.seen} answered, ${st.acc}% right`:', none answered yet'}.`:'No practice questions match this module yet.'}</p></div>
-      ${st.n?`<div class="row"><button class="btn primary lg" id="lmGo" title="10 questions, unseen first, easy to hard">${icon('zap')}Practice this module</button>${st.n>10?`<button class="btn ghost" id="lmAll" title="Every question of this module, easy to hard">All ${st.n}</button>`:''}</div>`:''}</div>
+    <div class="page-head"><div><div class="eyebrow">${isBeyond(m)?'Beyond the curriculum · ':''}${esc(m.topic)}</div><h1>${esc(m.name)}</h1><p>${isBeyond(m)?'Interview and first-job preparation, not part of the CFA exam.':st.n?`${plural(st.n,'practice question')} in the bank${st.seen?`, ${st.seen} answered, ${st.acc}% right`:', none answered yet'}.`:'No practice questions match this module yet.'}</p>${stateLine}</div>
+      ${st.n?`<div class="row">${isBeyond(m)?'':`<button class="btn ${fresh?'':'primary '}lg" id="lmCheck" title="${plural(cn,'question')}: ${checkNeed(cn)} right marks the module learned">${icon('checkCircle')}${fresh?'Check again':ms==='due'?'Re-check':'Check yourself'}</button>`}<button class="btn ${fresh||isBeyond(m)?'primary ':''}lg" id="lmGo" title="10 questions, unseen first, easy to hard">${icon('zap')}Practice this module</button>${st.n>10?`<button class="btn ghost" id="lmAll" title="Every question of this module, easy to hard">All ${st.n}</button>`:''}</div>`:''}</div>
     ${m.lesson?`<details class="panel lm-lesson" open><summary class="panel-head"><div><h2>Lesson</h2><p>About ${readMins(m.lesson)} minutes of reading, with worked examples</p></div><span class="btn ghost sm lm-tog"></span></summary><div class="lm-text">${learnMd(m.lesson)}</div></details>`:''}
+    ${m.lesson && st.n && !isBeyond(m) && !fresh?`<div class="panel backup lm-next">${icon('checkCircle')}<div class="grow"><b>Finished the lesson?</b> Check yourself on ${plural(cn,'question')}: ${checkNeed(cn)} right marks the module learned, and the ones you miss come back in Review.</div><button class="btn primary sm" type="button" data-check>Check yourself</button></div>`:''}
     ${m.solution?`<details class="panel lm-lesson lm-sol"><summary class="panel-head"><div><h2>Model solution</h2><p>Open it only after you have tried the case yourself</p></div><span class="btn ghost sm lm-tog"></span></summary><div class="lm-text">${learnMd(m.solution)}</div></details>`:''}
     <div class="panel"><div class="panel-head"><div><h2>Key ideas</h2>${m.lesson?'<p>The short version, for review</p>':''}</div></div><div class="lm-text">${learnMd(m.ideas)}</div></div>
     ${m.traps&&m.traps.length?`<div class="panel"><div class="panel-head"><h2>${isBeyond(m)?'Mistakes interviewers catch':'Traps the exam likes'}</h2></div><ol class="lm-traps">${m.traps.map(t=>`<li>${inline(t)}</li>`).join('')}</ol></div>`:''}
@@ -34473,6 +34683,7 @@ function learnModule(app, m){
   </div>`;
   $('#lmBack').onclick = ()=>{ S.learn.open=null; S.learn.topic = learnGroups().findIndex(x=>x.name===m.topic)+1 || null; render(true); window.scrollTo(0,0); };
   if(st.n){ $('#lmGo').onclick = ()=>startModule(m); if($('#lmAll')) $('#lmAll').onclick = ()=>startModule(m, true); }
+  $$('#lmCheck,[data-check]',app).forEach(b=>b.onclick=()=>startCheck(m));
   $$('[data-mod]',app).forEach(b=>b.onclick=()=>{ S.learn.open=b.dataset.mod; render(true); window.scrollTo(0,0); });
   $$('[data-goto]',app).forEach(b=>b.onclick=()=>go(b.dataset.goto));
 }
