@@ -224,7 +224,10 @@ textarea::placeholder,.search input::placeholder{color:var(--text-3)}
 .backup.check-note .ic{color:var(--text-3)} .backup.check-note.ok .ic{color:var(--ok)} .backup.check-note.bad .ic{color:var(--bad)} .backup.lm-next .ic{color:var(--accent)}
 .page-head .lm-state{margin-top:8px;font-size:15px;color:var(--text-2)} .lm-state .tag{margin-right:8px;vertical-align:1px}
 .plan-mods{margin-top:12px;font-size:14px;color:var(--text-2)}
-.modal-body .rem-row{margin-top:12px}
+.modal-body.report label.rem-cb{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;font-size:14px;font-weight:400;color:var(--text);cursor:pointer}
+.rem-cb .cbx{margin-top:2px}
+.hm-today__main > small.hm-due{display:flex;align-items:center;gap:6px;color:var(--warn);font-weight:500}
+.hm-due .ic{width:14px;height:14px;flex:none}
 @media (max-width:600px){.hm-today{gap:12px 20px;padding:14px 16px}}
 @media (min-width:1440px){
   .content:not(.wide):not(.stage){max-width:1240px}
@@ -32634,7 +32637,7 @@ Object.keys(TOPICS).forEach(l=>{ const order = (D.topics&&D.topics[l])||[]; TOPI
 const setText = s=>s._txt || (s._txt = (s.id+' '+s.topic+' '+(s.vignette||'')+' '+s.questions.map(q=>q.stem+' '+(q.options||[]).join(' ')).join(' ')).toLowerCase());
 
 /* ---------- persistence ---------- */
-const GOAL_DEFAULT = 20, GOAL_MAX = 300; // daily target in questions (see DAILY TARGET); defined here because load() runs now
+const GOAL_DEFAULT = 20, GOAL_MAX = 300, REMIND_DEFAULT = '19:00', TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/; // daily target and reminder (see DAILY TARGET); defined here because load() runs now
 let DB = load();
 function blank(settings){ return {history:{},bookmarks:{},exams:[],srs:{},plans:{},cards:{},drill:{},days:{},learn:{},settings:Object.assign({theme:'auto',level:1,goal:GOAL_DEFAULT},settings||{})}; }
 /* Progress read from this browser or from an imported file keeps only well-formed parts, so a damaged or edited file
@@ -32656,7 +32659,9 @@ function cleanDB(d){
   out.learn = map(d.learn, v=>isObj(v) ? {k:num(v.k,0)?1:0, s:num(v.s,0), n:num(v.n,0), t:num(v.t,0)} : undefined);
   out.days = {}; if(isObj(d.days)) Object.entries(d.days).forEach(([k,v])=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(k) && isObj(v)) out.days[k] = {n:Math.max(0,num(v.n,0)), g:Math.max(0,num(v.g,0))}; });
   const goal = Math.round(num(out.settings.goal, GOAL_DEFAULT)); out.settings.goal = goal>=1 && goal<=GOAL_MAX ? goal : GOAL_DEFAULT;
-  if(out.settings.remindAt!=null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(out.settings.remindAt)) delete out.settings.remindAt;
+  if(out.settings.remindAt!=null && !TIME_RE.test(out.settings.remindAt)) delete out.settings.remindAt;
+  out.settings.notify = out.settings.notify===true;
+  if(out.settings.nudged!=null && !/^\d{4}-\d{2}-\d{2}$/.test(out.settings.nudged)) delete out.settings.nudged;
   out.cards = map(d.cards, c=>isObj(c) ? {step:num(c.step,0), due:c.due==null?null:num(c.due,0)} : undefined);
   out.plans = map(d.plans, p=>isObj(p) && /^\d{4}-\d{2}-\d{2}$/.test(p.exam) ? {exam:p.exam, hours:num(p.hours,10), start:num(p.start,0), skip:Array.isArray(p.skip)?p.skip.filter(x=>typeof x==='string'):[]} : undefined);
   out.exams = (Array.isArray(d.exams) ? d.exams : []).filter(isObj).map(e=>{
@@ -33557,7 +33562,7 @@ function streakOf(days, goal, t){
 /* streak:end */
 function todayPanel(){
   const t = today(), g = goalOf(), d = DB.days[isoOfDay(t)], n = d ? d.n : 0, s = streakOf(DB.days, g, t);
-  const done = n>=g, left = g-n, mon = t-((t+3)%7);
+  const done = n>=g, left = g-n, mon = t-((t+3)%7), due = reminderDue(); // past the reminder time with the target open
   let metWeek = 0;
   const cells = Array.from({length:7}, (_,i)=>{
     const x = mon+i, v = DB.days[isoOfDay(x)], hit = !!v && v.n >= (v.g||g); if(hit) metWeek++;
@@ -33572,76 +33577,73 @@ function todayPanel(){
     <div class="hm-today__main">
       <div class="hm-today__head"><span class="tile-label">${icon('target')}Today</span><b class="num">${n}<small> / ${g}</small></b><span>questions</span></div>
       <div class="meter ${done?'ok':'acc'}" role="img" aria-label="${n} of ${g} questions today"><i style="width:${n?Math.max(2,Math.min(100,pct(n,g))):0}%"></i></div>
-      <small>${sub}</small>
+      ${due ? `<small class="hm-due">${icon('clock')}${nudgeText(due)}</small>` : `<small>${sub}</small>`}
     </div>
     <div class="hm-streak"><div><b class="num">${s.cur}</b><span>${s.cur===1?'day':'days'} in a row</span></div><div><b class="num">${s.best}</b><span>best</span></div></div>
     <div class="wk" role="img" aria-label="This week: target met on ${plural(metWeek,'day')}">${cells}</div>
-    <button class="btn ghost sm" type="button" data-goal title="Change the daily target or add a daily reminder to your calendar">${icon('pen')}Target and reminder</button>
+    <button class="btn ghost sm" type="button" data-goal title="Change the daily target and the time of the daily reminder">${icon('pen')}Target and reminder</button>
   </div>`;
 }
 function editGoal(){
   if(MODAL_OPEN) return;
+  const canNotify = 'Notification' in window, perm = canNotify ? Notification.permission : 'unsupported';
   const ov = document.createElement('div'); ov.className='overlay';
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="modal-body report">
       <h2 id="gTitle">Daily target</h2><p>Every question you answer counts: practice, review, mocks and module checks. One missed day a week is forgiven, so a single bad day does not end your streak.</p>
       <label for="gN">Questions per day</label><input type="number" class="select" id="gN" min="1" max="${GOAL_MAX}" step="1" value="${goalOf()}">
       <p class="plan-err" id="gErr" hidden></p>
-      <h3 class="rem-h">Daily reminder</h3><p>An event in your own calendar, repeated every day, so it reminds you even with the app closed.</p>
-      <label for="gAt">Remind me at</label><input type="time" class="select" id="gAt" value="${esc(DB.settings.remindAt||'19:00')}">
-      <div class="row rem-row"><button class="btn" type="button" data-r="gcal">${icon('calendar')}Google Calendar</button><button class="btn" type="button" data-r="ics">${icon('download')}Calendar file (.ics)</button></div>
-      <p class="small faint">Google Calendar opens the event in a new tab, on the phone too. The .ics file is for Apple Calendar, Outlook, or Google Calendar on a computer. To change the time later, delete the old reminder in your calendar first.</p>
-    </div><div class="modal-actions"><button class="btn" type="button" data-r="0">Cancel</button><button class="btn primary" type="button" data-r="1">Save target</button></div></div>`;
+      <h3 class="rem-h">Daily reminder</h3><p>From this time on, while today's target is still open, the app reminds you: a note on Home and a message when you open it.</p>
+      <label for="gAt">Remind me from</label><input type="time" class="select" id="gAt" value="${esc(DB.settings.remindAt||REMIND_DEFAULT)}">
+      <label class="rem-cb"><span class="cbx"><input type="checkbox" id="gNotify" ${DB.settings.notify&&perm==='granted'?'checked':''} ${canNotify&&perm!=='denied'?'':'disabled'}><span class="cbox">${icon('check')}</span></span><span>Also show a browser notification at that time while the app is open in a tab, even in the background</span></label>
+      <p class="small faint">${!canNotify ? 'This browser cannot show notifications.' : perm==='denied' ? 'Notifications are blocked for this site in the browser settings.' : 'The browser asks once for permission. No site can notify you once its tab is closed, and phones pause background tabs, so this works best on a computer.'}</p>
+    </div><div class="modal-actions"><button class="btn" type="button" data-r="0">Cancel</button><button class="btn primary" type="button" data-r="1">Save</button></div></div>`;
   const prev = document.activeElement;
   const close = ()=>{ ov.remove(); document.removeEventListener('keydown',onKey,true); MODAL_OPEN=false; try{ if(prev&&prev.focus&&document.contains(prev)) prev.focus({preventScroll:true}); }catch(e){} };
-  const onKey = e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==='Enter' && e.target.id==='gN'){ e.preventDefault(); $('[data-r="1"]',ov).click(); } };
+  const onKey = e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==='Enter' && (e.target.id==='gN' || e.target.id==='gAt')){ e.preventDefault(); $('[data-r="1"]',ov).click(); } };
   const readGoal = ()=>{ const v = Math.round(+$('#gN',ov).value), bad = !(v>=1 && v<=GOAL_MAX), err = $('#gErr',ov); err.textContent = bad ? `Enter between 1 and ${GOAL_MAX} questions a day.` : ''; err.hidden = !bad; return bad ? null : v; };
+  let busy = false;
   ov.addEventListener('click',e=>{ if(e.target===ov) return close(); const b=e.target.closest('[data-r]'); if(!b) return;
-    const r = b.dataset.r;
-    if(r==='1'){ const g = readGoal(); if(g==null) return; DB.settings.goal = g; const d = DB.days[isoOfDay(today())]; if(d) d.g = g; save(); close(); render(); const gb = $('[data-goal]'); if(gb) gb.focus({preventScroll:true}); toast(`Daily target: ${plural(g,'question')}`); }
-    else if(r==='gcal' || r==='ics'){
-      const at = $('#gAt',ov).value; if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(at)){ toast('Choose a time for the reminder.'); return; }
-      const g = readGoal() || goalOf(); DB.settings.remindAt = at; save();
-      if(r==='gcal'){ let tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(err){} window.open(gcalLink(at, g, tz), '_blank', 'noopener'); }
-      else { downloadIcs(at, g); toast('Calendar file saved. Open it to add the daily reminder.', 4000); }
-    }
-    else close(); });
+    if(b.dataset.r!=='1') return close();
+    if(busy) return;
+    const g = readGoal(); if(g==null) return;
+    const at = $('#gAt',ov).value; if(!TIME_RE.test(at)){ const err=$('#gErr',ov); err.textContent='Choose a time for the reminder.'; err.hidden=false; return; }
+    const want = $('#gNotify',ov).checked;
+    const finish = notify=>{
+      DB.settings.goal = g; DB.settings.remindAt = at; DB.settings.notify = !!notify;
+      if(DB.settings.nudged===isoOfDay(today())) delete DB.settings.nudged; // a new time gets its reminder today
+      const d = DB.days[isoOfDay(today())]; if(d) d.g = g;
+      save(); close(); render(); const gb = $('[data-goal]'); if(gb) gb.focus({preventScroll:true});
+      toast(`Daily target: ${plural(g,'question')} · reminder from ${at}${want && !notify ? ' (notifications not allowed)' : ''}`, 4000);
+      setTimeout(remindTick, 4200);
+    };
+    if(want && Notification.permission!=='granted'){ busy = true; Notification.requestPermission().then(p=>finish(p==='granted'), ()=>finish(false)); }
+    else finish(want);
+  });
   document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
   document.body.appendChild(ov); $('#gN',ov).focus();
 }
-/* reminder:begin (tools/daily-test.js checks these against the iCalendar rules) */
-/* The daily reminder is an event in the user's own calendar, repeated every day at the chosen local time: a Google
-   Calendar link (opens the event form, on phones too) or an .ics file (Apple Calendar, Outlook, Google on a computer).
-   The .ics time is a "floating" local time: 19:00 stays 19:00 wherever the phone is. */
-const APP_URL = 'https://brares647.github.io/app/';
-const pad2 = n=>String(n).padStart(2,'0');
-const calLocal = d=>`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
-function reminderStart(at, now){ // the first reminder: today if the time is still ahead, otherwise tomorrow
-  const [h,m] = at.split(':').map(Number), t = now || Date.now(), d = new Date(t); d.setHours(h,m,0,0);
-  if(d.getTime() <= t) d.setDate(d.getDate()+1);
-  return d;
+/* Daily reminder, inside the app (no server, so nothing can reach a closed tab). From the chosen time on, while today's
+   target is open: the Home panel shows how many are left, and once a day the app shows a message when it is open and
+   visible, or a browser notification when it sits in a background tab and notifications are allowed. Never during a
+   running mock. DB.settings: remindAt 'HH:MM', notify (bool), nudged = the last day (YYYY-MM-DD) it reminded. */
+function reminderDue(){
+  const at = DB.settings.remindAt || REMIND_DEFAULT, [h,m] = at.split(':').map(Number), now = new Date();
+  if(now.getHours()*60 + now.getMinutes() < h*60 + m) return null;
+  const g = goalOf(), d = DB.days[isoOfDay(today())], n = d ? d.n : 0;
+  if(n >= g) return null;
+  return {left: g-n, cur: streakOf(DB.days, g, today()).cur, at};
 }
-function reminderText(g){ const q = g+' question'+(g===1?'':'s'); return {title:`CFA practice: ${q}`, details:`Your daily target in CFA Practice: ${q}. Open the app: ${APP_URL}`}; }
-function gcalLink(at, g, tz, now){
-  const s = reminderStart(at, now), e = new Date(s.getTime()+30*6e4), r = reminderText(g);
-  const q = {action:'TEMPLATE', text:r.title, details:r.details, dates:calLocal(s)+'/'+calLocal(e), recur:'RRULE:FREQ=DAILY'};
-  if(tz) q.ctz = tz;
-  return 'https://calendar.google.com/calendar/render?'+Object.keys(q).map(k=>k+'='+encodeURIComponent(q[k])).join('&');
-}
-function icsText(at, g, now){
-  const s = reminderStart(at, now), r = reminderText(g), stamp = new Date(now || Date.now()).toISOString().replace(/[-:]|\.\d+/g,'');
-  const txt = v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
-  const fold = l=>{ const out = []; while(l.length>75){ out.push(l.slice(0,75)); l = ' '+l.slice(75); } out.push(l); return out.join('\r\n'); }; // the text is all ASCII, so characters = octets
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CFA Practice//Daily reminder//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',
-    'BEGIN:VEVENT','UID:cfa-practice-daily-reminder@brares647.github.io','SEQUENCE:'+Math.floor((now || Date.now())/1000),'DTSTAMP:'+stamp, /* one fixed id: importing a new time updates the old reminder */'DTSTART:'+calLocal(s),'DURATION:PT30M','RRULE:FREQ=DAILY',
-    'SUMMARY:'+txt(r.title),'DESCRIPTION:'+txt(r.details),'URL:'+APP_URL,
-    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+txt(r.title),'TRIGGER:PT0M','END:VALARM',
-    'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
-}
-/* reminder:end */
-function downloadIcs(at, g){
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsText(at, g)], {type:'text/calendar;charset=utf-8'}));
-  a.download = 'cfa-practice-reminder.ics'; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+const nudgeText = r=> r.cur ? `${plural(r.left,'question')} left today to keep your ${r.cur}-day streak going.` : `${plural(r.left,'question')} left for today's target.`;
+function remindTick(){
+  const r = reminderDue(), k = isoOfDay(today());
+  if(!r || DB.settings.nudged===k || examRunning() || MODAL_OPEN) return;
+  if(document.visibilityState==='visible'){ toast(nudgeText(r), 6000); }
+  else {
+    if(!(DB.settings.notify && 'Notification' in window && Notification.permission==='granted')) return; // wait until the tab is seen
+    try{ const nt = new Notification('CFA Practice', {body: nudgeText(r), tag: 'cfa-daily'}); nt.onclick = ()=>{ try{ window.focus(); }catch(e){} nt.close(); }; }
+    catch(e){ return; } // some phone browsers allow no notifications from a page: the message waits for the tab
+  }
+  DB.settings.nudged = k; save();
 }
 
 /* =========================== PRACTICE ============================ */
@@ -34762,6 +34764,11 @@ function drawChart(){
 }
 let resizeT=null;
 window.addEventListener('resize',()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(S.view==='progress') drawChart(); placeStage(); fitColumns(); },120); });
+
+/* daily reminder: checked every 30 seconds, when the tab comes back into view, and shortly after the app opens */
+setInterval(remindTick, 30000);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') setTimeout(remindTick, 800); });
+setTimeout(remindTick, 2500);
 
 /* =========================== global events ============================ */
 document.addEventListener('click',e=>{
