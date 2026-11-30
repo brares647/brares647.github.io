@@ -94,6 +94,7 @@ p{margin:0}
 .side-nav{display:flex;flex-direction:column;gap:1px}
 .nav-item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--text-2);font-size:14px;font-weight:500;cursor:pointer;text-align:left;transition:background .12s,color .12s}
 .nav-item:hover{background:var(--side-hover);color:var(--text)}
+a.brand,a.nav-item,a.tab{text-decoration:none}
 .nav-item.active{background:none;color:var(--accent-text)}
 .nav-item.active .ic{color:var(--accent-text)}
 .nav-count{margin-left:auto;font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums}
@@ -798,7 +799,7 @@ label.rub:hover{background:var(--surface-2)}
 <body>
 <div class="shell">
   <aside class="side" aria-label="Main navigation">
-    <button type="button" class="brand" data-v="home" title="Go to Home"><span>CFA Practice</span></button>
+    <a class="brand" href="./" data-v="home" title="Go to Home"><span>CFA Practice</span></a>
     <div class="side-sec"><div class="side-label">Level</div><div class="seg" id="lvlSide" role="group" aria-label="CFA level"></div></div>
     <nav class="side-nav" id="navSide"></nav>
     <div class="grow"></div>
@@ -807,7 +808,7 @@ label.rub:hover{background:var(--surface-2)}
   </aside>
   <div class="mainwrap">
     <header class="mtop">
-      <button type="button" class="brand" data-v="home" title="Go to Home"><span>CFA Practice</span></button>
+      <a class="brand" href="./" data-v="home" title="Go to Home"><span>CFA Practice</span></a>
       <div class="grow"></div>
       <div class="seg" id="lvlTop" role="group" aria-label="CFA level"></div>
       <button class="btn ghost icon" id="themeTop" title="Change theme"></button>
@@ -32889,6 +32890,9 @@ function examRunning(){ return !!(S.exam && S.exam.phase==='running'); }
 const examLeft = ex => (ex.endAt - (ex.pausedAt || Date.now()))/1000;
 function pauseExam(ex){ if(!ex || ex.phase!=='running' || ex.pausedAt) return; paceTick(ex, true); ex.pausedAt = Date.now(); clearInterval(timerHandle); timerHandle = null; }
 function resumeExam(ex){ if(!ex || !ex.pausedAt) return; const d = Date.now()-ex.pausedAt; ex.endAt += d; ex.sessStart += d; ex.pausedAt = null; }
+/* the logo and the menu are real links (Home = the app's own address, the others its #screen), so a middle click,
+   Ctrl+click or "Open link in new tab" opens that screen in a new tab; a plain click still switches screen in place */
+const viewHref = k=> k==='home' ? './' : '#'+k;
 function paintChrome(){
   const lv = LV(); const st = levelStats(lv);
   const seg = [1,2,3].map(l=>`<button class="${lv===l?'on':''}" data-setlvl="${l}" title="${LEVELS[l]}" aria-pressed="${lv===l}">${ROMAN[l]}</button>`).join('');
@@ -32900,9 +32904,9 @@ function paintChrome(){
     if(k==='exam' && left) extra = `<span class="nav-timer" id="navTimer">${left}</span>`;
     if(k==='review' && st.missed) extra = `<span class="nav-count" title="Missed questions">${st.missed}</span>`;
     if(k==='formulas'){ const cd=cardsDue(LV()); if(cd) extra = `<span class="nav-count" title="Formula cards due">${cd}</span>`; }
-    return `<button class="nav-item ${S.view===k?'active':''}" data-v="${k}" ${S.view===k?'aria-current="page"':''}>${icon(ic)}<span>${l}</span>${extra}</button>`;
+    return `<a class="nav-item ${S.view===k?'active':''}" href="${viewHref(k)}" data-v="${k}" ${S.view===k?'aria-current="page"':''}>${icon(ic)}<span>${l}</span>${extra}</a>`;
   }).join('');
-  $('#tabbar').innerHTML = NAV.map(([k,l,ic])=>`<button class="tab ${S.view===k?'active':''}" data-v="${k}">${icon(ic)}<span>${k==='exam'?'Exam':l}</span>${k==='exam'&&left?'<i class="tab-dot"></i>':''}</button>`).join('');
+  $('#tabbar').innerHTML = NAV.map(([k,l,ic])=>`<a class="tab ${S.view===k?'active':''}" href="${viewHref(k)}" data-v="${k}">${icon(ic)}<span>${k==='exam'?'Exam':l}</span>${k==='exam'&&left?'<i class="tab-dot"></i>':''}</a>`).join('');
   const t = DB.settings.theme||'auto';
   $('#themeSide').innerHTML = [['auto','monitor','Auto'],['light','sun','Light'],['dark','moon','Dark']].map(([k,ic,l])=>`<button class="${t===k?'on':''}" data-settheme="${k}" title="${l} theme" aria-pressed="${t===k}">${icon(ic)}<span>${l}</span></button>`).join('');
   $('#themeTop').innerHTML = icon(t==='auto'?'monitor':t==='dark'?'moon':'sun');
@@ -34773,7 +34777,7 @@ document.addEventListener('click',e=>{
   }
   if(t.hasAttribute('data-vigtoggle')){ const v=t.closest('.vig'); const c=v.classList.toggle('collapsed'); t.textContent=c?'Expand':'Collapse'; S.vigCollapsed=c?v.dataset.set:null; return; }
   if(t.dataset.setlvl){ setLevel(+t.dataset.setlvl); return; }
-  if(t.dataset.v){ go(t.dataset.v); return; }
+  if(t.dataset.v){ if(t.tagName==='A'){ if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button!==0) return; e.preventDefault(); } go(t.dataset.v); return; } // new-tab clicks are left to the browser
   if(t.dataset.settheme){ setTheme(t.dataset.settheme); return; }
   if(t.id==='themeTop'){ const o=['auto','light','dark']; setTheme(o[(o.indexOf(DB.settings.theme||'auto')+1)%3]); toast('Theme: '+DB.settings.theme); }
 });
