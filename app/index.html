@@ -224,6 +224,9 @@ textarea::placeholder,.search input::placeholder{color:var(--text-3)}
 .backup.check-note .ic{color:var(--text-3)} .backup.check-note.ok .ic{color:var(--ok)} .backup.check-note.bad .ic{color:var(--bad)} .backup.lm-next .ic{color:var(--accent)}
 .page-head .lm-state{margin-top:8px;font-size:15px;color:var(--text-2)} .lm-state .tag{margin-right:8px;vertical-align:1px}
 .plan-mods{margin-top:12px;font-size:14px;color:var(--text-2)}
+/* a lesson opened from a question: the paragraph that explains it */
+.lm-text .lm-hit{background:var(--accent-soft);box-shadow:-12px 0 0 var(--accent-soft),12px 0 0 var(--accent-soft);border-radius:4px;scroll-margin:120px}
+.learn-link .src .ic{width:14px;height:14px}
 .modal-body.report label.rem-cb{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;font-size:14px;font-weight:400;color:var(--text);cursor:pointer}
 .rem-cb .cbx{margin-top:2px}
 .hm-today__main > small.hm-due{display:flex;align-items:center;gap:6px;color:var(--warn);font-weight:500}
@@ -32978,8 +32981,9 @@ function syncRoute(){
   try{ if(ROUTED && !POPPING) history.pushState(null, '', url); else history.replaceState(null, '', url); }catch(e){}
 }
 function readRoute(){
-  const m = /^#([a-z]+)(?:\/([A-Za-z0-9-]+))?$/.exec(location.hash||'');
+  const m = /^#([a-z]+)(?:\/([A-Za-z0-9-]+))?(?:\/([A-Za-z0-9-]+))?$/.exec(location.hash||''); // #learn/LM-ALT-05/L1-ALT-12: a module, opened at the part that explains that question
   if(!m || !VIEWS.includes(m[1])) return {view:'home', mod:null, grp:null};
+  if(m[1]==='learn' && m[3] && SETMAP[m[3]]) S.learn.focus = m[3];
   const lm = m[1]==='learn' && m[2];
   return {view:m[1], mod: lm && MODS[m[2]] ? m[2] : null, grp: lm && /^T\d+$/.test(m[2]) ? +m[2].slice(1) : null};
 }
@@ -33177,9 +33181,19 @@ function studyLinks(q){
   if(!out.length) add({url:'https://www.investopedia.com/search?q='+encodeURIComponent(short(q.topic)), title:`Search Investopedia for “${short(q.topic)}”`, src:'Investopedia', badge:'I'});
   return (q._links = out);
 }
+/* Level I: the learning module whose lesson explains this question (the module the keyword rules give it), opened in a
+   new tab at the matching paragraph, so the practice session stays where it is */
+let QMOD = null;
+function lessonOf(q){
+  if(q.level!==1 || q.kind!=='mc') return null;
+  if(!QMOD){ QMOD = {}; const mq = modQuestions(); Object.keys(mq).forEach(id=>(mq[id]||[]).forEach(s=>{ if(!QMOD[s]) QMOD[s] = id; })); }
+  const m = MODS[QMOD[q.setId]];
+  return m && (m.lesson || m.ideas) ? m : null;
+}
 function learnBox(q){
-  const links = studyLinks(q); if(!links.length) return '';
-  return `<div class="learn${S.justRevealed===q.qid?' reveal':''}"><div class="learn-head">${icon('book')}Learn the concept</div>${links.map(l=>`<a class="learn-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span class="src">${l.badge}</span><span class="ltext"><b>${esc(l.title)}</b><small>${esc(l.src)}</small></span>${icon('external')}</a>`).join('')}</div>`;
+  const links = studyLinks(q), m = lessonOf(q); if(!links.length && !m) return '';
+  const own = m ? `<a class="learn-link" href="#learn/${m.id}/${esc(q.setId)}" target="_blank" rel="noopener" title="Opens in a new tab at the part of the lesson that explains this question"><span class="src">${icon('book')}</span><span class="ltext"><b>Lesson: ${esc(m.name)}</b><small>Theory in this app · ${esc(short(m.topic))} · new tab</small></span>${icon('external')}</a>` : '';
+  return `<div class="learn${S.justRevealed===q.qid?' reveal':''}"><div class="learn-head">${icon('book')}Learn the concept</div>${own}${links.map(l=>`<a class="learn-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span class="src">${l.badge}</span><span class="ltext"><b>${esc(l.title)}</b><small>${esc(l.src)}</small></span>${icon('external')}</a>`).join('')}</div>`;
 }
 
 /* mode: 'practice' (reveal once answered) | 'exam' (no reveal) | 'review' (always revealed) | 'grade' (self-grade CR after an exam) */
@@ -34690,6 +34704,26 @@ function learnModule(app, m){
   $('#lmBack').onclick = ()=>{ S.learn.open=null; S.learn.topic = learnGroups().findIndex(x=>x.name===m.topic)+1 || null; render(true); window.scrollTo(0,0); };
   if(st.n){ $('#lmGo').onclick = ()=>startModule(m); if($('#lmAll')) $('#lmAll').onclick = ()=>startModule(m, true); }
   $$('#lmCheck,[data-check]',app).forEach(b=>b.onclick=()=>startCheck(m));
+  if(S.learn.focus){ const id = S.learn.focus; S.learn.focus = null; setTimeout(()=>focusLesson(app, SETMAP[id]), 60); }
+}
+/* Opened from a question ("Lesson: …"): scroll to the lesson paragraph, list item or worked example that shares the most
+   distinctive words with the question and its correct answer, and mark it. Rare words count more (weight by how few
+   blocks contain them), and a block must share at least two of them; otherwise the lesson opens at its top. */
+const STOP = new Set('the a an and or of to in on for with by is are was be as at that this which from its it than then their there these those most likely least what when how does each into about would will can not more less only other per'.split(' '));
+function focusLesson(app, set){
+  const q = set && set.questions[0]; if(!q) return;
+  const blocks = $$('.lm-lesson:not(.lm-sol) .lm-text p, .lm-lesson:not(.lm-sol) .lm-text li, .lm-lesson:not(.lm-sol) .lm-text .lm-ex', app).filter(b=>!b.closest('li') || b.tagName==='LI');
+  if(!blocks.length) return;
+  const words = t=>new Set(String(t).toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).map(w=>w.replace(/s$/,'')).filter(w=>w.length>2 && !STOP.has(w)));
+  const qw = words(q.stem+' '+q.options[q.answer]);
+  const bw = blocks.map(b=>words(b.textContent)), df = {};
+  bw.forEach(s=>s.forEach(w=>{ if(qw.has(w)) df[w]=(df[w]||0)+1; }));
+  let best = -1, score = 0;
+  bw.forEach((s,i)=>{ let sc = 0, hits = 0; qw.forEach(w=>{ if(s.has(w)){ hits++; sc += Math.log(1+blocks.length/df[w]); } }); if(hits>=2 && sc>score){ score = sc; best = i; } });
+  const el = best>=0 ? blocks[best] : $('.lm-lesson', app); if(!el) return;
+  const det = el.closest('details'); if(det) det.open = true;
+  el.scrollIntoView({block:'center'});
+  if(best>=0){ el.classList.add('lm-hit'); el.setAttribute('title','The part of the lesson that explains the question you came from'); }
   $$('[data-mod]',app).forEach(b=>b.onclick=()=>{ S.learn.open=b.dataset.mod; render(true); window.scrollTo(0,0); });
   $$('[data-goto]',app).forEach(b=>b.onclick=()=>go(b.dataset.goto));
 }
