@@ -34658,7 +34658,7 @@ function renderMC(q, num, state, mode){
     const r = mode==='practice' && DB.srs[q.qid], gap = r && r.due-today();
     const back = r && gap>0 ? `<div class="explain-foot">${icon('review')}${ok?'Next review':'Comes back for review'} ${gap===1?'tomorrow':'on '+fmtDayNum(r.due)}</div>` : '';
     ex = `<div class="explain ${S.justRevealed===q.qid?'reveal':''}">${head}<div class="explain-body prose">${md(q.explanation)}</div>${back}</div>`;
-    if(!ok || state.browse) ex += learnBox(q);
+    ex += learnBox(q); // after every answer, not only wrong ones: a right answer can be a guess
   }
   return `<div class="qblock" id="q-${esc(q.qid)}"><div class="qhead"><span class="qnum">Question ${num}</span>${diffTag(q,mode)}${q.calc?`<span class="tag warn">${icon('calc')}Calculation</span>`:''}<span class="grow"></span>${formulaBtn(q,mode,state)}${reportBtn(q.qid,mode)}${bookmarkBtn(q.qid)}</div><div class="stem prose" data-hl="s:${esc(q.qid)}">${md(q.stem)}</div><div class="opts" role="group" aria-label="Answer options">${opts}</div>${ex}</div>`;
 }
