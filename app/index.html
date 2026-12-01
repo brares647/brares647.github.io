@@ -492,6 +492,11 @@ mark.hl{background:var(--hl);color:inherit;border-radius:4px;-webkit-box-decorat
 .explain{margin-top:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden}
 .explain-foot{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--border);font-size:13px;color:var(--text-2)}
 .explain-foot .ic{width:15px;height:15px;color:var(--accent-text)}
+.why{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--border);font-size:13px;color:var(--text-2)}
+.why-lbl{margin-right:4px}
+.why button{height:28px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-2);font:inherit;font-size:13px;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.why button:hover{color:var(--text);border-color:var(--text-3)}
+.why button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-text);border-color:transparent;font-weight:500}
 .explain-head{display:flex;align-items:center;gap:8px;padding:12px 20px;font-weight:500;font-size:14px;border-bottom:1px solid var(--border)}
 .explain-head.ok{color:var(--ok)} .explain-head.bad{color:var(--bad)} .explain-head.neutral{color:var(--accent-text)}
 .explain-body{padding:16px;font-size:16px;line-height:1.6}
@@ -34076,7 +34081,7 @@ const setText = s=>s._txt || (s._txt = (s.id+' '+s.topic+' '+(s.vignette||'')+' 
 /* ---------- persistence ---------- */
 const GOAL_DEFAULT = 20, GOAL_MAX = 300, REMIND_DEFAULT = '19:00', TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/; // daily target and reminder (see DAILY TARGET); defined here because load() runs now
 let DB = load();
-function blank(settings){ return {history:{},bookmarks:{},exams:[],srs:{},plans:{},cards:{},drill:{},days:{},learn:{},settings:Object.assign({theme:'auto',level:1,goal:GOAL_DEFAULT},settings||{})}; }
+function blank(settings){ return {history:{},bookmarks:{},exams:[],srs:{},plans:{},cards:{},drill:{},days:{},learn:{},why:{},settings:Object.assign({theme:'auto',level:1,goal:GOAL_DEFAULT},settings||{})}; }
 /* Progress read from this browser or from an imported file keeps only well-formed parts, so a damaged or edited file
    can neither stop the app from starting nor put markup on the page: every number shown is forced to a number.
    Returns null when the data has no answer history at all. (Helpers are inside: this runs before the consts below.) */
@@ -34094,6 +34099,8 @@ function cleanDB(d){
   out.srs = map(d.srs, r=>isObj(r) ? {step:num(r.step,0), due:num(r.due,0)} : undefined);
   out.drill = map(d.drill, v=>isObj(v) ? {k:num(v.k,0)?1:0, t:num(v.t,0)} : undefined);
   out.learn = map(d.learn, v=>isObj(v) ? {k:num(v.k,0)?1:0, s:num(v.s,0), n:num(v.n,0), t:num(v.t,0)} : undefined);
+  // why the last attempt went wrong (or that a right answer was a guess); same keys as WHY below
+  out.why = map(d.why, v=>isObj(v) && ['concept','formula','misread','calc','guess'].includes(v.r) ? Object.assign({r:v.r, t:num(v.t,0)}, isObj(v.prev) ? {prev:{step:num(v.prev.step,0), due:num(v.prev.due,0)}} : {}) : undefined);
   out.days = {}; if(isObj(d.days)) Object.entries(d.days).forEach(([k,v])=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(k) && isObj(v)) out.days[k] = {n:Math.max(0,num(v.n,0)), g:Math.max(0,num(v.g,0))}; });
   const goal = Math.round(num(out.settings.goal, GOAL_DEFAULT)); out.settings.goal = goal>=1 && goal<=GOAL_MAX ? goal : GOAL_DEFAULT;
   if(out.settings.remindAt!=null && !TIME_RE.test(out.settings.remindAt)) delete out.settings.remindAt;
@@ -34128,7 +34135,23 @@ function save(){
 function record(qid, score){ // score 0..1
   const h = DB.history[qid] || {a:0,s:0,last:null,t:0};
   h.a++; h.s += score; h.last = score; h.t = Date.now();
-  DB.history[qid] = h; srsUpdate(qid, score); countDay(); save();
+  DB.history[qid] = h; srsUpdate(qid, score); delete DB.why[qid]; countDay(); save(); // a new attempt needs its own reason
+}
+/* Why a practice answer went wrong, picked by the candidate after the explanation, so Review can be filtered by cause.
+   "I guessed" is offered on right answers: it sends the question back for review tomorrow like a miss, and
+   remembers the review slot it replaced (prev), so taking the mark back restores it. DB.why[qid] = {r, t, prev?}. */
+const WHY = {concept:"Didn't know the concept", formula:'Forgot the formula', misread:'Misread the question', calc:'Calculation slip', guess:'I guessed'};
+const WHY_MISS = ['concept','formula','misread','calc'];
+function setWhy(qid, r){
+  const cur = DB.why[qid];
+  if(cur && cur.r==='guess'){ if(cur.prev) DB.srs[qid]=cur.prev; else delete DB.srs[qid]; } // undo the review the guess added
+  if(cur && cur.r===r) delete DB.why[qid];
+  else {
+    const w = {r, t:Date.now()};
+    if(r==='guess'){ if(DB.srs[qid]) w.prev = Object.assign({}, DB.srs[qid]); DB.srs[qid] = {step:0, due:today()+SRS_DAYS[0]}; }
+    DB.why[qid] = w;
+  }
+  save();
 }
 const missScore = (q,score)=> q.kind==='cr' ? score<0.5 : score<1;
 const isMissed = q=>{ const h=DB.history[q.qid]; if(!h||h.last==null) return false; return missScore(q,h.last); };
@@ -34180,7 +34203,7 @@ function topicStats(level){
 }
 
 /* ---------- state ---------- */
-const S = { view:'home', practice:null, exam:null, review:{tab:'missed',open:null,topic:'',q:''}, fx:{topic:'',q:''}, learn:{open:null, topic:null}, cards:null, pconf:null, econf:null, justRevealed:null, vigCollapsed:null };
+const S = { view:'home', practice:null, exam:null, review:{tab:'missed',open:null,topic:'',q:'',why:''}, fx:{topic:'',q:''}, learn:{open:null, topic:null}, cards:null, pconf:null, econf:null, justRevealed:null, vigCollapsed:null };
 let timerHandle = null;
 let MODAL_OPEN = false;
 
@@ -34657,7 +34680,12 @@ function renderMC(q, num, state, mode){
       : `<div class="explain-head ${ok?'ok':'bad'}">${icon(ok?'checkCircle':'xCircle')}${chosen==null?'Not answered':(ok?'Correct':'Incorrect')} · answer ${LETTERS[q.answer]}</div>`;
     const r = mode==='practice' && DB.srs[q.qid], gap = r && r.due-today();
     const back = r && gap>0 ? `<div class="explain-foot">${icon('review')}${ok?'Next review':'Comes back for review'} ${gap===1?'tomorrow':'on '+fmtDayNum(r.due)}</div>` : '';
-    ex = `<div class="explain ${S.justRevealed===q.qid?'reveal':''}">${head}<div class="explain-body prose">${md(q.explanation)}</div>${back}</div>`;
+    let why = '';
+    if(mode==='practice' && !state.browse && chosen!=null){
+      const w = DB.why[q.qid] && DB.why[q.qid].r;
+      why = `<div class="why" role="group" aria-label="${ok?'Was it a guess?':'Why did you miss it?'}"><span class="why-lbl">${ok?'Right, but was it a guess?':'Why did you miss it?'}</span>${(ok?['guess']:WHY_MISS.filter(k=>q.calc || (k!=='formula' && k!=='calc'))).map(k=>`<button type="button" data-why="${q.qid}" data-r="${k}" aria-pressed="${w===k}">${WHY[k]}</button>`).join('')}</div>`;
+    }
+    ex = `<div class="explain ${S.justRevealed===q.qid?'reveal':''}">${head}<div class="explain-body prose">${md(q.explanation)}</div>${back}${why}</div>`;
     ex += learnBox(q); // after every answer, not only wrong ones: a right answer can be a guess
   }
   return `<div class="qblock" id="q-${esc(q.qid)}"><div class="qhead"><span class="qnum">Question ${num}</span>${diffTag(q,mode)}${q.calc?`<span class="tag warn">${icon('calc')}Calculation</span>`:''}<span class="grow"></span>${formulaBtn(q,mode,state)}${reportBtn(q.qid,mode)}${bookmarkBtn(q.qid)}</div><div class="stem prose" data-hl="s:${esc(q.qid)}">${md(q.stem)}</div><div class="opts" role="group" aria-label="Answer options">${opts}</div>${ex}</div>`;
@@ -35265,6 +35293,7 @@ function practiceRail(p){
 function bindPracticeSet(){
   const p = S.practice; const root = $('#setbox');
   $$('.opt',root).forEach(b=>b.onclick=()=>answerPractice(b.dataset.q,+b.dataset.i));
+  $$('[data-why]',root).forEach(b=>b.onclick=()=>{ setWhy(b.dataset.why, b.dataset.r); S.justRevealed=null; refreshPractice(); const nb=$(`[data-why="${b.dataset.why}"][data-r="${b.dataset.r}"]`,root); if(nb) nb.focus(); });
   $$('[data-reveal]',root).forEach(b=>b.onclick=()=>{ const qid=b.dataset.reveal; const st=p.states[qid]=p.states[qid]||{}; const ta=$(`[data-cr="${qid}"]`,root); st.text=ta?ta.value:''; if(st.crStart && st.crSecs==null) st.crSecs=(Date.now()-st.crStart)/1000; st.revealed=true; st.rubric=QMAP[qid].rubric.map(()=>false); st.recorded=false; st.credit=0; S.justRevealed=qid; refreshPractice(); });
   $$('[data-cr]',root).forEach(t=>{ const start=()=>{ const st=p.states[t.dataset.cr]=p.states[t.dataset.cr]||{}; if(!st.crStart && !st.revealed){ st.crStart=Date.now(); ensureCrTimer(); } }; t.onfocus=start; t.oninput=()=>{ start(); p.states[t.dataset.cr].text=t.value; }; });
   $$('[data-rub]',root).forEach(cb=>cb.onchange=()=>{
@@ -35804,11 +35833,14 @@ function vReview(app){
   const sets = SETS.filter(s=>s.level===l);
   const lists = { due: sets.filter(s=>s.questions.some(isDue)), missed: sets.filter(s=>s.questions.some(isMissed)), bookmarked: sets.filter(s=>s.questions.some(q=>DB.bookmarks[q.qid])), all: sets };
   if(r.topic && !TOPICS[l].includes(r.topic)) r.topic='';
+  const whyOf = s=>{ const q=s.questions.find(q=>DB.why[q.qid]); return q ? DB.why[q.qid].r : ''; }; // reason marked on the set's latest attempt
+  const whyCount = {}; sets.forEach(s=>s.questions.forEach(q=>{ const w=DB.why[q.qid]; if(w) whyCount[w.r]=(whyCount[w.r]||0)+1; }));
   app.innerHTML = `<div class="content">
     <div class="page-head"><div><div class="eyebrow">${LEVELS[l]}</div><h1>Review</h1><p>Redo what is due today, revisit what you missed and bookmarked, or browse the whole bank.</p></div></div>
     <div class="toolbar">
       <div class="seg inline">${[['due','Due'],['missed','Missed'],['bookmarked','Bookmarked'],['all','All']].map(([k,lab])=>`<button class="${r.tab===k?'on':''}" data-tab="${k}">${lab} <span class="cnt">${lists[k].length}</span></button>`).join('')}</div>
       <select class="select" id="topicSel" aria-label="Topic"><option value="">All topics</option>${TOPICS[l].map(t=>`<option value="${esc(t)}" ${r.topic===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+      <select class="select" id="whySel" aria-label="Reason"><option value="">Any reason</option>${Object.keys(WHY).map(k=>`<option value="${k}" ${r.why===k?'selected':''}>${esc(WHY[k])} (${whyCount[k]||0})</option>`).join('')}</select>
       <label class="search">${icon('search')}<input type="search" id="q" placeholder="Search text or ID" value="${esc(r.q)}" aria-label="Search"></label>
     </div>
     <div class="panel"><div class="panel-head"><span class="small muted" id="rCount"></span><button class="btn primary sm" id="pracAll">${icon('zap')}<span id="pracLbl">Practice these</span></button></div><div id="rlist"></div></div>
@@ -35816,12 +35848,13 @@ function vReview(app){
   const paint = ()=>{
     let shown = lists[r.tab];
     if(r.topic) shown = shown.filter(s=>s.topic===r.topic);
+    if(r.why) shown = shown.filter(s=>s.questions.some(q=>DB.why[q.qid] && DB.why[q.qid].r===r.why));
     const qq = r.q.trim().toLowerCase(); if(qq) shown = shown.filter(s=>setText(s).includes(qq));
     $('#rCount').textContent = `${shown.length} ${unitOf(l,shown.length)}`;
     const btn = $('#pracAll'); btn.disabled = !shown.length; $('#pracLbl').textContent = `Practice ${Math.min(shown.length,40)}`;
     btn.onclick = ()=>startPractice({level:l}, shuffle(shown.map(s=>s.id)).slice(0,40));
     const empty = {due:['checkCircle','Nothing due today',`Questions you miss come back ${SRS_DAYS.slice(0,-1).join(', ')} and ${SRS_DAYS[SRS_DAYS.length-1]} days later.`], missed:['checkCircle','Nothing missed','Questions you get wrong show up here.'], bookmarked:['bookmark','No bookmarks yet','Use the bookmark icon on any question to save it.'], all:['search','No matches','Try another topic or search term.']};
-    if(!shown.length){ const e = (qq||r.topic) ? empty.all : empty[r.tab]; $('#rlist').innerHTML = `<div class="empty">${icon(e[0])}<b>${e[1]}</b><span class="small">${e[2]}</span></div>`; return; }
+    if(!shown.length){ const e = r.why ? ['search','None with this reason here',`No ${unitOf(l,2)} in this tab are marked “${WHY[r.why]}”. Try the All tab${r.why==='guess'?' or Due':''}.`] : (qq||r.topic) ? empty.all : empty[r.tab]; $('#rlist').innerHTML = `<div class="empty">${icon(e[0])}<b>${e[1]}</b><span class="small">${e[2]}</span></div>`; return; }
     const CAP = 120;
     $('#rlist').innerHTML = shown.slice(0,CAP).map(s=>{
       const q0=s.questions[0]; const seen=s.questions.some(isSeen); const miss=s.questions.some(isMissed); const bm=s.questions.some(q=>DB.bookmarks[q.qid]);
@@ -35829,13 +35862,14 @@ function vReview(app){
       const when = next===Infinity ? '' : next<=today() ? '<span class="tag accent">Due today</span>' : `<span class="tag">Review ${fmtDayNum(next)}</span>`;
       const st = miss ? ['missed','xCircle','Missed'] : seen ? ['ok','checkCircle','Correct'] : ['unseen','circleDash','Not attempted'];
       const preview = (s.vignette||q0.stem).replace(/\*\*|`/g,'').replace(/\|/g,' ').replace(/\s+/g,' ').trim().slice(0,240);
-      return `<button class="lrow" data-open="${esc(s.id)}"><span class="st ${st[0]}" title="${st[2]}">${icon(st[1])}</span><div class="lmain"><div class="ltext">${esc(preview)}</div><div class="lmeta"><span class="mono">${esc(s.id)}</span><span class="tag">${esc(short(s.topic))}</span>${s.type==='cr'?'<span class="tag">Constructed response</span>':s.type==='set'?'<span class="tag">Item set</span>':''}${q0.calc&&s.type==='mc'?'<span class="tag warn">Calc</span>':''}${when}${bm?`<span class="tag accent">${icon('bookmark')}Saved</span>`:''}</div></div>${icon('chevR','chev')}</button>`;
+      return `<button class="lrow" data-open="${esc(s.id)}"><span class="st ${st[0]}" title="${st[2]}">${icon(st[1])}</span><div class="lmain"><div class="ltext">${esc(preview)}</div><div class="lmeta"><span class="mono">${esc(s.id)}</span><span class="tag">${esc(short(s.topic))}</span>${s.type==='cr'?'<span class="tag">Constructed response</span>':s.type==='set'?'<span class="tag">Item set</span>':''}${q0.calc&&s.type==='mc'?'<span class="tag warn">Calc</span>':''}${when}${whyOf(s)?`<span class="tag">${esc(WHY[whyOf(s)])}</span>`:''}${bm?`<span class="tag accent">${icon('bookmark')}Saved</span>`:''}</div></div>${icon('chevR','chev')}</button>`;
     }).join('') + (shown.length>CAP?`<div class="list-foot">Showing ${CAP} of ${shown.length}. Narrow by topic or search to see the rest.</div>`:'');
     $$('[data-open]',$('#rlist')).forEach(b=>b.onclick=()=>{ r.open=b.dataset.open; render(true); window.scrollTo(0,0); });
   };
   paint();
   $$('[data-tab]',app).forEach(b=>b.onclick=()=>{ r.tab=b.dataset.tab; render(); });
   $('#topicSel').onchange=e=>{ r.topic=e.target.value; paint(); };
+  $('#whySel').onchange=e=>{ r.why=e.target.value; paint(); };
   $('#q').oninput=e=>{ r.q=e.target.value; paint(); };
 }
 
