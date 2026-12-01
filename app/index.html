@@ -35833,7 +35833,8 @@ function vReview(app){
   const sets = SETS.filter(s=>s.level===l);
   const lists = { due: sets.filter(s=>s.questions.some(isDue)), missed: sets.filter(s=>s.questions.some(isMissed)), bookmarked: sets.filter(s=>s.questions.some(q=>DB.bookmarks[q.qid])), all: sets };
   if(r.topic && !TOPICS[l].includes(r.topic)) r.topic='';
-  const whyOf = s=>{ const q=s.questions.find(q=>DB.why[q.qid]); return q ? DB.why[q.qid].r : ''; }; // reason marked on the set's latest attempt
+  // reasons marked on the set's questions (an item set can carry several); with a reason filter on, only that one
+  const whyOf = s=>{ const rs=[...new Set(s.questions.map(q=>DB.why[q.qid]&&DB.why[q.qid].r).filter(Boolean))]; return r.why ? rs.filter(x=>x===r.why) : rs; };
   const whyCount = {}; sets.forEach(s=>s.questions.forEach(q=>{ const w=DB.why[q.qid]; if(w) whyCount[w.r]=(whyCount[w.r]||0)+1; }));
   app.innerHTML = `<div class="content">
     <div class="page-head"><div><div class="eyebrow">${LEVELS[l]}</div><h1>Review</h1><p>Redo what is due today, revisit what you missed and bookmarked, or browse the whole bank.</p></div></div>
@@ -35854,7 +35855,7 @@ function vReview(app){
     const btn = $('#pracAll'); btn.disabled = !shown.length; $('#pracLbl').textContent = `Practice ${Math.min(shown.length,40)}`;
     btn.onclick = ()=>startPractice({level:l}, shuffle(shown.map(s=>s.id)).slice(0,40));
     const empty = {due:['checkCircle','Nothing due today',`Questions you miss come back ${SRS_DAYS.slice(0,-1).join(', ')} and ${SRS_DAYS[SRS_DAYS.length-1]} days later.`], missed:['checkCircle','Nothing missed','Questions you get wrong show up here.'], bookmarked:['bookmark','No bookmarks yet','Use the bookmark icon on any question to save it.'], all:['search','No matches','Try another topic or search term.']};
-    if(!shown.length){ const e = r.why ? ['search','None with this reason here',`No ${unitOf(l,2)} in this tab are marked “${WHY[r.why]}”. Try the All tab${r.why==='guess'?' or Due':''}.`] : (qq||r.topic) ? empty.all : empty[r.tab]; $('#rlist').innerHTML = `<div class="empty">${icon(e[0])}<b>${e[1]}</b><span class="small">${e[2]}</span></div>`; return; }
+    if(!shown.length){ const e = r.why ? ['search','None with this reason here',`No ${unitOf(l,2)} in this tab are marked “${WHY[r.why]}”. ${r.tab==='all'?'Mark a reason after an answer in Practice.':'Try the All tab.'}`] : (qq||r.topic) ? empty.all : empty[r.tab]; $('#rlist').innerHTML = `<div class="empty">${icon(e[0])}<b>${e[1]}</b><span class="small">${e[2]}</span></div>`; return; }
     const CAP = 120;
     $('#rlist').innerHTML = shown.slice(0,CAP).map(s=>{
       const q0=s.questions[0]; const seen=s.questions.some(isSeen); const miss=s.questions.some(isMissed); const bm=s.questions.some(q=>DB.bookmarks[q.qid]);
@@ -35862,7 +35863,7 @@ function vReview(app){
       const when = next===Infinity ? '' : next<=today() ? '<span class="tag accent">Due today</span>' : `<span class="tag">Review ${fmtDayNum(next)}</span>`;
       const st = miss ? ['missed','xCircle','Missed'] : seen ? ['ok','checkCircle','Correct'] : ['unseen','circleDash','Not attempted'];
       const preview = (s.vignette||q0.stem).replace(/\*\*|`/g,'').replace(/\|/g,' ').replace(/\s+/g,' ').trim().slice(0,240);
-      return `<button class="lrow" data-open="${esc(s.id)}"><span class="st ${st[0]}" title="${st[2]}">${icon(st[1])}</span><div class="lmain"><div class="ltext">${esc(preview)}</div><div class="lmeta"><span class="mono">${esc(s.id)}</span><span class="tag">${esc(short(s.topic))}</span>${s.type==='cr'?'<span class="tag">Constructed response</span>':s.type==='set'?'<span class="tag">Item set</span>':''}${q0.calc&&s.type==='mc'?'<span class="tag warn">Calc</span>':''}${when}${whyOf(s)?`<span class="tag">${esc(WHY[whyOf(s)])}</span>`:''}${bm?`<span class="tag accent">${icon('bookmark')}Saved</span>`:''}</div></div>${icon('chevR','chev')}</button>`;
+      return `<button class="lrow" data-open="${esc(s.id)}"><span class="st ${st[0]}" title="${st[2]}">${icon(st[1])}</span><div class="lmain"><div class="ltext">${esc(preview)}</div><div class="lmeta"><span class="mono">${esc(s.id)}</span><span class="tag">${esc(short(s.topic))}</span>${s.type==='cr'?'<span class="tag">Constructed response</span>':s.type==='set'?'<span class="tag">Item set</span>':''}${q0.calc&&s.type==='mc'?'<span class="tag warn">Calc</span>':''}${when}${whyOf(s).map(k=>`<span class="tag">${esc(WHY[k])}</span>`).join('')}${bm?`<span class="tag accent">${icon('bookmark')}Saved</span>`:''}</div></div>${icon('chevR','chev')}</button>`;
     }).join('') + (shown.length>CAP?`<div class="list-foot">Showing ${CAP} of ${shown.length}. Narrow by topic or search to see the rest.</div>`:'');
     $$('[data-open]',$('#rlist')).forEach(b=>b.onclick=()=>{ r.open=b.dataset.open; render(true); window.scrollTo(0,0); });
   };
