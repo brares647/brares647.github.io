@@ -34798,6 +34798,7 @@ function vHome(app){
           ${dueSets.length?`<button class="btn primary lg" id="due">${icon('review')}Review due <span class="num">${dueSets.length}</span></button>`:''}
           ${planNow?`<button class="btn ${dueSets.length?'':'primary '}lg" id="planTopic" title="This week's topic in your study plan">${icon('calendar')}Practice ${esc(short(planNow))}</button>`:''}
           <button class="btn ${dueSets.length||planNow?'':'primary '}lg" id="quick">${icon('zap')}Practice ${quickN} ${unseen?'new':'mixed'} ${unitOf(l,quickN)}</button>
+          <button class="btn lg" id="quick5" title="A short session, about ${l===1?'5 minutes':'10 minutes'}">${icon('zap')}Just ${MINI_N[l]} ${unitOf(l,MINI_N[l])}</button>
           <button class="btn lg" id="toExam">${icon('timer')}Start a mock exam</button>
           ${missedSets?`<button class="btn ghost lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missedSets}</span></button>`:''}
         </div>
@@ -34844,6 +34845,7 @@ function vHome(app){
   </div>`;
   if(dueSets.length) $('#due').onclick = ()=>startPractice({level:l}, shuffle(dueSets.map(s=>s.id)).slice(0,40));
   $('#quick').onclick = ()=>startQuick();
+  $('#quick5').onclick = ()=>startQuick(null, MINI_N[l]);
   if(planNow) $('#planTopic').onclick = ()=>startQuick([planNow]);
   $('#toExam').onclick = ()=>go('exam');
   if(missedSets) $('#redo').onclick = ()=>startPractice({level:l}, shuffle(sets.filter(s=>s.questions.some(isMissed)).map(s=>s.id)).slice(0,l===1?40:10));
@@ -34994,11 +34996,13 @@ function editPlan(l){
   document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
   document.body.appendChild(ov); $('#pDate',ov).focus();
 }
-function startQuick(topics){
+const MINI_N = {1:5, 2:2, 3:2}; // a "quick 5" session: 5 questions at Level I, 2 item sets at II and III
+function startQuick(topics, n){
   const l = LV();
-  const c = {level:l, topics:topics||TOPICS[l].slice(), count:l===1?10:3, source:'unseen', order:'shuffle', diff:l===1?'adaptive':'all'};
+  const c = {level:l, topics:topics||TOPICS[l].slice(), count:n||(l===1?10:3), source:'unseen', order:'shuffle', diff:l===1?'adaptive':'all'};
   if(!practicePool(c).length) c.source='all';
   startPractice(c);
+  if(S.practice && n) S.practice.mini = n; // marks a short session: the summary says so and offers one more
 }
 
 /* =========================== DAILY TARGET ============================ */
@@ -35306,6 +35310,13 @@ function bindPracticeSet(){
     const sc=$('#scoreSoFar'); if(sc) sc.innerHTML=liveScore(p);
   });
 }
+/* one line under the session score: how far today's target is, so a short session ends on a visible "done" and a nudge to go on */
+function todayLine(p){
+  if(p.check) return '';
+  const g = goalOf(), d = DB.days[isoOfDay(today())], n = d ? d.n : 0, left = g-n;
+  const txt = left<=0 ? `Today's target is reached (${n} / ${g}). Anything more is a bonus.` : `Today: ${n} / ${g}. ${plural(left,'question')} to go${p.mini ? ', so one more short round gets you close' : ''}.`;
+  return `<div class="meter ${left<=0?'ok':'acc'}" role="img" aria-label="${n} of ${g} questions today" style="margin:0 0 6px;max-width:320px"><i style="width:${n?Math.max(2,Math.min(100,pct(n,g))):0}%"></i></div><small>${txt}</small>`;
+}
 function practiceSummary(app){
   const p = S.practice;
   const byTopic = {};
@@ -35325,7 +35336,8 @@ function practiceSummary(app){
     <div class="page-head"><div><div class="eyebrow">${LEVELS[p.level]} · ${chk?esc(mod.name):'practice'}</div><h1>${chk?'Module check':'Session complete'}</h1></div></div>
     <div class="panel hero">
       <div class="hero-main"><div class="hero-figure">${p.done?acc+'%':'–'}</div><p style="margin:12px 0 16px">${p.done?`${r1(p.correct)} of ${p.done} answered questions correct.`:'No questions answered in this session.'}${practiceSplitLine(p)}${practicePaceLine(p)}</p>
-        <div class="row"><button class="btn primary lg" id="again"${nextMod?` title="${esc(nextMod.name)}"`:''}>${icon(againIcon)}${againLabel}</button>${missed.length?`<button class="btn lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missed.length}</span></button>`:''}<button class="btn ghost lg" id="home">${mod?'Back to the module':'Home'}</button></div>
+        ${todayLine(p)}
+        <div class="row"><button class="btn primary lg" id="again"${nextMod?` title="${esc(nextMod.name)}"`:''}>${icon(againIcon)}${againLabel}</button>${!mod?`<button class="btn lg" id="more5">${icon('zap')}${MINI_N[p.level]} more</button>`:''}${missed.length?`<button class="btn lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missed.length}</span></button>`:''}<button class="btn ghost lg" id="home">${mod?'Back to the module':'Home'}</button></div>
       </div>
     </div>
     ${checkNote}
@@ -35339,6 +35351,7 @@ function practiceSummary(app){
   </div>`;
   $('#again').onclick=()=>{ S.practice=null; if(nextMod){ S.learn.open=nextMod.id; go('learn'); } else if(chk && !(cd && cd.k)) startCheck(mod); else if(mod) startModule(mod); else render(true); };
   if(missed.length) $('#redo').onclick=()=>startPractice({level:p.level}, shuffle(missed));
+  const m5 = $('#more5'); if(m5) m5.onclick=()=>{ S.practice=null; startQuick(null, MINI_N[p.level]); };
   $('#home').onclick=()=>{ S.practice=null; if(mod){ S.learn.open=mod.id; go('learn'); } else go('home'); };
 }
 
