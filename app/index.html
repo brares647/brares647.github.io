@@ -737,8 +737,11 @@ label.rub:hover{background:var(--surface-2)}
   .mtop .brand{align-self:center;padding:0;font-size:14px}
   .mtop .seg button{height:26px;padding:0 12px;font-size:13px}
   .tabbar{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--border);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
-  .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--text-3);font-size:13px;font-weight:500;padding:4px 0;cursor:pointer;border-radius:8px}
+  .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--text-3);font-size:11px;font-weight:500;padding:4px 0;cursor:pointer;border-radius:8px;min-width:0}
+  .tab > :not(.ic){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tab .ic{width:20px;height:20px}
+  .seg.inline.rvtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  .seg.inline.rvtabs button{padding:0 4px;min-width:0;white-space:nowrap}
   .tab.active{color:var(--accent-text)}
   .tab .tab-dot{position:absolute;top:3px;left:calc(50% + 7px);min-width:8px;height:8px;border-radius:12px;background:var(--accent)}
   .content{padding:24px 16px calc(96px + env(safe-area-inset-bottom))}
@@ -1856,7 +1859,7 @@ CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
 ["An investor buys one share at 100 at t = 0 and a second share at 120 at t = 1. The stock pays a 2 dividend per share at t = 1 and t = 2, and both shares are sold at 130 at t = 2. The money-weighted rate of return is **closest** to:",
  ["12.5%","13.9%","15.8%"],
  1,"Cash flows: CF0 = −100, CF1 = −120 + 2 = −118, CF2 = 2 × 130 + 2 × 2 = 264. Solving −100 − 118/(1+r) + 264/(1+r)² = 0 gives r ≈ 13.9%. On the BA II Plus: CF0 = −100, C01 = −118, C02 = 264, IRR CPT. 15.8% is the time-weighted return, which ignores the timing of the second purchase. At 12.5% the cash flows still have a positive NPV, so the IRR must be higher.",true],
-["Using the same data (buy one share at 100 at t = 0, a second at 120 at t = 1, dividends of 2 per share at t = 1 and t = 2, sale at 130 at t = 2), the annual time-weighted rate of return is **closest** to:",
+["An investor buys one share at 100 at t = 0 and a second share at 120 at t = 1, receives dividends of 2 per share at t = 1 and t = 2, and sells both shares at 130 at t = 2. The annual time-weighted rate of return is **closest** to:",
  ["13.9%","15.8%","16.0%"],
  1,"Period 1 return = (120 + 2)/100 − 1 = 22%. Period 2 return = (130 + 2)/120 − 1 = 10%. TWR = (1.22 × 1.10)^(1/2) − 1 = (1.342)^0.5 − 1 = 15.84%. The time-weighted return removes the effect of the timing of cash flows. 13.9% is the money-weighted return, and 16.0% is the arithmetic average of 22% and 10%, which overstates the compound annual rate.",true],
 ["The present value of five annual payments of 1,000 at a 6% discount rate, with the first payment made today, is **closest** to:",
@@ -3210,7 +3213,7 @@ CFA_DATA.mc(1,"Corporate Finance","L1-CI",[
 ["A project requires an initial outlay of 1,000 and produces cash flows of 450 per year for three years. At a 10% required return, the NPV is **closest** to:",
  ["119","231","350"],
  0,"NPV = 450 × [1 − 1.10^−3]/0.10 − 1,000 = 450 × 2.4869 − 1,000 = 119.1. On the calculator: CF0 = −1,000, C01 = 450, F01 = 3, I = 10, NPV CPT. 350 ignores discounting (3 × 450 − 1,000), and 231 values the cash flows as if they arrived at the start of each year (BGN mode left on).",true],
-["For the same project (outlay 1,000, three annual cash flows of 450), the IRR is **closest** to:",
+["A project requires an initial outlay of 1,000 and produces cash flows of 450 per year for three years. Its IRR is **closest** to:",
  ["14.5%","16.6%","18.2%"],
  1,"Solve 1,000 = 450 × annuity factor(IRR, 3). At 16%, PV = 1,010.7; at 17%, PV = 994.3. Interpolating gives about 16.6%. On the calculator: CF0 = −1,000, C01 = 450, F01 = 3, IRR CPT. At 14.5% the NPV is still clearly positive and at 18.2% it is negative, so neither can be the IRR.",true],
 ["When ranking mutually exclusive projects, if NPV and IRR give conflicting rankings, the decision should **most appropriately** be based on:",
@@ -3231,7 +3234,7 @@ CFA_DATA.mc(1,"Corporate Finance","L1-CI",[
 ["A company sells 10,000 units at 50 each with variable costs of 30 per unit and fixed operating costs of 100,000. Its degree of operating leverage at this output level is **closest** to:",
  ["1.5","2.0","2.5"],
  1,"DOL = Q(P − V)/[Q(P − V) − F] = 10,000 × 20/(200,000 − 100,000) = 200,000/100,000 = 2.0. A 10% increase in sales would raise operating income by 20%. 2.5 divides sales (500,000) by the contribution margin, and 1.5 divides total variable costs (300,000) by it; DOL uses operating income in the denominator.",true],
-["Using the same data (10,000 units at 50, variable cost 30, fixed operating costs 100,000) and interest expense of 20,000, the operating breakeven quantity and the total breakeven quantity are, respectively:",
+["A company sells 10,000 units at 50 each, with a variable cost of 30 per unit, fixed operating costs of 100,000 and interest expense of 20,000. Its operating breakeven quantity and the total breakeven quantity are, respectively:",
  ["5,000 and 6,000 units","5,000 and 5,000 units","6,000 and 6,000 units"],
  0,"Operating breakeven = F/(P − V) = 100,000/20 = 5,000 units. Total breakeven includes fixed financing costs: (100,000 + 20,000)/20 = 6,000 units. Using the same figure twice misses the point that fixed financing costs raise the total breakeven above the operating breakeven.",true],
 ["An online marketplace earns a commission on each sale between independent buyers and sellers, and it becomes more valuable to each user as more users join. Its business model is **best** described as a:",
@@ -3654,7 +3657,7 @@ CFA_DATA.mc(1,"Equities","L1-EQ",[
 ["Two stocks are in an index. Stock A rises from 10 to 12 and has 1,000 shares outstanding. Stock B falls from 50 to 45 and has 200 shares outstanding. The return on a price-weighted index of the two stocks is **closest** to:",
  ["−5.0%","+5.0%","+10.0%"],
  0,"Price-weighted index = sum of prices/divisor. Start: (10 + 50)/2 = 30. End: (12 + 45)/2 = 28.5. Return = −5.0%. The high-priced stock dominates. +5.0% is the market-cap-weighted return, and +10.0% adds the two stocks' returns instead of weighting them.",true],
-["Using the same data (Stock A: 10 to 12, 1,000 shares; Stock B: 50 to 45, 200 shares), the return on a market-capitalization-weighted index is **closest** to:",
+["Two stocks are in an index. Stock A rises from 10 to 12 and has 1,000 shares outstanding. Stock B falls from 50 to 45 and has 200 shares outstanding. The return on a market-capitalization-weighted index is **closest** to:",
  ["−5.0%","+5.0%","+10.0%"],
  1,"Start cap = 10 × 1,000 + 50 × 200 = 20,000. End cap = 12 × 1,000 + 45 × 200 = 21,000. Return = +5.0%. An equal-weighted index would also return (20% − 10%)/2 = +5% here. −5.0% is the price-weighted return, and +10.0% adds the two stocks' returns instead of weighting them.",true],
 ["A market in which prices fully reflect all public information, but not private information, is **best** described as:",
@@ -34076,7 +34079,18 @@ D.items.forEach(set=>{
 /* the fixed Level III mocks are built with Portfolio Management items; on another pathway each one is replaced by an unused item of the same kind from that pathway, or dropped when none is left */ if(PATH3!=='pm' && D.mockForms && D.mockForms[3]){ const mine = {cr:SETS.filter(s=>s.topic===PATHWAY_TOPIC && s.type==='cr').map(s=>s.id), set:SETS.filter(s=>s.topic===PATHWAY_TOPIC && s.type!=='cr').map(s=>s.id)}; const kind = id=>{ const s=SETMAP[id]; return s && s.topic===PATHWAYS.pm ? (s.type==='cr'?'cr':'set') : null; }; D.mockForms[3] = D.mockForms[3].map(f=>{ const sub = ids=>ids.map(id=>{ const k=kind(id); return k ? (mine[k].shift()||null) : id; }).filter(Boolean); return Object.assign({}, f, {s1:sub(f.s1), s2:sub(f.s2)}); }); } const TOPICS = {1:[],2:[],3:[]};
 SETS.forEach(s=>{ if(!TOPICS[s.level].includes(s.topic)) TOPICS[s.level].push(s.topic); });
 Object.keys(TOPICS).forEach(l=>{ const order = (D.topics&&D.topics[l])||[]; TOPICS[l].sort((a,b)=>order.indexOf(a)-order.indexOf(b)); });
-const setText = s=>s._txt || (s._txt = (s.id+' '+s.topic+' '+(s.vignette||'')+' '+s.questions.map(q=>q.stem+' '+(q.options||[]).join(' ')).join(' ')).toLowerCase());
+/* Mock questions stay unseen: practice and custom mocks leave out the questions of every fixed mock not taken yet
+   (DB.settings.keepMocks, on unless switched off), so a first attempt at a full mock still measures fresh; once a mock
+   has been taken, its questions join practice. Level I keeps three fixed mocks, which leaves enough exam-level
+   questions for practice. */
+if(D.mockForms && D.mockForms[1]) D.mockForms[1] = D.mockForms[1].slice(0,3);
+function reservedMockSets(level){
+  const r = new Set();
+  if(DB.settings.keepMocks===false) return r;
+  ((D.mockForms||{})[level]||[]).forEach(f=>{ if(!DB.exams.some(e=>e.form===f.id)) f.s1.concat(f.s2).forEach(id=>r.add(id)); });
+  return r;
+}
+const setText = s=>s._txt || (s._txt =(s.id+' '+s.topic+' '+(s.vignette||'')+' '+s.questions.map(q=>q.stem+' '+(q.options||[]).join(' ')).join(' ')).toLowerCase());
 
 /* ---------- persistence ---------- */
 const GOAL_DEFAULT = 20, GOAL_MAX = 300, REMIND_DEFAULT = '19:00', TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/; // daily target and reminder (see DAILY TARGET); defined here because load() runs now
@@ -34256,7 +34270,7 @@ function reportIssue(qid){
 }
 function sheet(html, bind){
   const ov = document.createElement('div'); ov.className='overlay sheet';
-  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="position:relative"><button class="btn ghost icon sm sheet-x" data-close title="Close">${icon('x')}</button>${html}</div>`;
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="position:relative"><button class="btn ghost icon sm sheet-x" data-close title="Close" aria-label="Close">${icon('x')}</button>${html}</div>`;
   const close = ()=>{ ov.remove(); document.removeEventListener('keydown',onKey,true); MODAL_OPEN=false; };
   const onKey = e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } };
   ov.addEventListener('click',e=>{ if(e.target===ov || e.target.closest('[data-close]')) close(); });
@@ -34574,7 +34588,7 @@ function adaptivePick(sets, c, n){
   if(out.length<m){ out.forEach(s=>taken.add(s)); out.push(...rank(sets.filter(s=>!taken.has(s))).slice(0,m-out.length)); }
   return ramp.concat(out).sort((a,b)=>tierOf(a)-tierOf(b));
 }
-function bookmarkBtn(qid){ const on=!!DB.bookmarks[qid]; return `<button class="btn ghost icon sm bm ${on?'on':''}" data-bm="${qid}" title="${on?'Remove bookmark':'Bookmark'}" aria-pressed="${on}">${icon('bookmark')}</button>`; }
+function bookmarkBtn(qid){ const on=!!DB.bookmarks[qid]; return `<button class="btn ghost icon sm bm ${on?'on':''}" data-bm="${qid}" title="${on?'Remove bookmark':'Bookmark'}" aria-label="Bookmark this question" aria-pressed="${on}">${icon('bookmark')}</button>`; }
 /* hidden during a running exam, as on the real exam screen */
 function reportBtn(qid, mode){ return mode==='exam' ? '' : `<button class="btn ghost icon sm" data-report="${qid}" title="Report a problem with this question" aria-label="Report a problem with this question">${icon('report')}</button>`; }
 const crEarned = (q,rub)=>q.rubric.reduce((a,r,i)=>a+(rub&&rub[i]?r[1]:0),0);
@@ -35150,6 +35164,7 @@ function vPractice(app){
     <div class="panel">
       <div class="srow"><div class="lbl"><b>Session length</b><span>Number of ${unit}</span></div>${seg('data-n',c.count,[[5,'5'],[10,'10'],[20,'20'],[40,'40'],['all','All']])}</div>
       <div class="srow"><div class="lbl"><b>Questions from</b><span>Filter by your history</span></div>${seg('data-s',c.source,[['all','All'],['unseen','Unseen'],['missed','Missed'],['bookmarked','Bookmarked']])}</div>
+      ${(D.mockForms&&D.mockForms[l]||[]).length?`<div class="srow"><div class="lbl"><b>Mock questions</b><span>${DB.settings.keepMocks===false?'Questions from the full mocks are mixed into practice':`${plural(reservedMockSets(l).size,unitOf(l,1))} from the full mocks you have not taken are held back, so each mock is new when you sit it`}</span></div>${seg('data-km',DB.settings.keepMocks===false?'use':'keep',[['keep','Keep for mocks'],['use','Include']])}</div>`:''}
       ${hasDiff?`<div class="srow"><div class="lbl"><b>Difficulty</b><span>${adapt?'Opens with a few very easy warm-ups, then your level in each topic, easy to hard. A topic moves up after 70% on its latest 10 questions':'Intro and Basic questions check a definition or a one-step idea'}</span></div>${seg('data-d',c.diff,[...(l===1?[['adaptive','Adaptive']]:[]),['all','All'],['nobasic','No basic'],['exam','Exam+']])}</div>`:''}
       <div class="srow"><div class="lbl"><b>Timing</b><span>Exam pace: ${l===1?'90 s per question':'3 min per question, 4 min per essay part'}. The clock stops while you read explanations.</span></div>${seg('data-tm',c.timing,[['off','Untimed'],['on','Exam pace']])}</div>
       ${adapt?'':`<div class="srow"><div class="lbl"><b>Order</b><span>Shuffle, or keep topics together</span></div>${seg('data-o',c.order,[['shuffle','Shuffled'],['topic','By topic']])}</div>`}
@@ -35162,12 +35177,14 @@ function vPractice(app){
   $$('[data-n]',app).forEach(b=>b.onclick=()=>{ c.count = b.dataset.n==='all'?'all':+b.dataset.n; render(); });
   $$('[data-s]',app).forEach(b=>b.onclick=()=>{ c.source=b.dataset.s; render(); });
   $$('[data-o]',app).forEach(b=>b.onclick=()=>{ c.order=b.dataset.o; render(); });
+  $$('[data-km]',app).forEach(b=>b.onclick=()=>{ DB.settings.keepMocks = b.dataset.km==='keep'; save(); render(); });
   $$('[data-tm]',app).forEach(b=>b.onclick=()=>{ c.timing=b.dataset.tm; render(); });
   $$('[data-d]',app).forEach(b=>b.onclick=()=>{ c.diff=b.dataset.d; render(); });
   $('#start').onclick=()=>startPractice(c);
 }
 function practicePool(c){
   let sets = SETS.filter(s=>s.level===c.level && c.topics.includes(s.topic));
+  const held = reservedMockSets(c.level); if(held.size) sets = sets.filter(s=>!held.has(s.id));
   if(c.source==='unseen') sets = sets.filter(s=>s.questions.some(q=>!isSeen(q)));
   if(c.source==='missed') sets = sets.filter(s=>s.questions.some(isMissed));
   if(c.source==='bookmarked') sets = sets.filter(s=>s.questions.some(q=>DB.bookmarks[q.qid]));
@@ -35248,7 +35265,7 @@ function practiceSession(app){
   const set = SETMAP[p.sets[p.pos]]; const last = p.pos===p.sets.length-1;
   const stage = !set.vignette;
   app.innerHTML = sessHead(
-      `<button class="btn ghost icon sm" id="quit" title="End session">${icon('x')}</button><span class="sess-title">Practice</span><span class="tag hide-sm">${LEVELS[p.level]}</span><span class="sess-pos">${p.pos+1} / ${p.sets.length}</span>`,
+      `<button class="btn ghost icon sm" id="quit" title="End session" aria-label="End session">${icon('x')}</button><span class="sess-title">Practice</span><span class="tag hide-sm">${LEVELS[p.level]}</span><span class="sess-pos">${p.pos+1} / ${p.sets.length}</span>`,
       `${p.timed?`<span class="timer" id="ptimer" title="Time left at exam pace">${icon('clock')}<span id="ptimerTxt"></span></span>`:''}<span class="live" id="scoreSoFar">${liveScore(p)}</span>`, practiceProgress(p), stage)
     + `<div class="content wide${stage?' stage':''}"><div class="exam-grid${stage?' has-rail':''}"><div id="setbox">${renderSet(set,practiceNum(p),p.states,'practice')}</div>${stage?`<aside class="rail panel" id="prail">${practiceRail(p)}</aside>`:''}</div></div>`
     + sessFoot(`<div class="foot-l"><button class="btn" id="prev" aria-label="Previous" ${p.pos===0?'disabled':''}>${icon('chevL')}<span class="hide-sm">Previous</span></button>${calcBtn()}</div><div class="foot-hint"><kbd>A</kbd><kbd>B</kbd><kbd>C</kbd> answer · <kbd>←</kbd><kbd>→</kbd> move</div><button class="btn primary" id="next">${last?'Finish':'Next'} ${last?icon('check'):icon('arrowR')}</button>`, stage);
@@ -35363,6 +35380,7 @@ function examSeconds(level, ids){ return ids.reduce((a,id)=>a+setSeconds(level,S
 /* PATHWAY_TOPIC is set with the data, from the candidate's chosen pathway */
 function examPool(c){
   let pool = SETS.filter(s=>s.level===c.level && s.diff!=='intro' && !s.beyond); // Intro warm-ups and questions beyond the 2027 outline are practice-only
+  const held = reservedMockSets(c.level); if(held.size) pool = pool.filter(s=>!held.has(s.id)); // fixed mocks not taken yet keep their questions
   if(c.level===3 && c.mix!=='mixed') pool = pool.filter(s=>c.mix==='cr'?s.type==='cr':s.type!=='cr');
   if(c.level===3 && c.path==='none') pool = pool.filter(s=>s.topic!==PATHWAY_TOPIC); // candidates on another pathway practise the core only
   return pool;
@@ -35645,7 +35663,7 @@ function examRun(app){
   const [lo,hi] = sessRange(ex);
   const what = `<span class="hide-sm">${ex.sessions ? `Session ${ex.sess+1} of 2 · ` : ''}${ex.level===1 ? 'Question' : 'Set'} ${ex.pos-lo+1} of ${hi-lo}</span><span class="show-sm">${ex.sessions ? `S${ex.sess+1} · ` : ''}${ex.pos-lo+1} / ${hi-lo}</span>`;
   app.innerHTML = sessHead(
-      `<button class="btn ghost icon sm" id="leave" title="Leave exam (the clock pauses)">${icon('exit')}</button><span class="sess-title hide-sm">${LEVELS[ex.level]} mock</span><span class="sess-pos">${what}</span>`,
+      `<button class="btn ghost icon sm" id="leave" title="Leave exam (the clock pauses)" aria-label="Leave exam (the clock pauses)">${icon('exit')}</button><span class="sess-title hide-sm">${LEVELS[ex.level]} mock</span><span class="sess-pos">${what}</span>`,
       `<span class="live hide-sm"><b id="hdrAnswered">${answered} / ${ql.length}</b> answered</span><span class="timer ${left<300?'low':''}" id="timer">${icon('clock')}<span id="timerTxt">${fmtTime(left)}</span></span><button class="btn sm navbtn ${rail?'has-rail':''}" id="navBtn" aria-label="Navigator">${icon('grid')}<span class="hide-sm">Navigator</span></button><button class="btn primary sm" id="submitTop">${moreSessions(ex)?'End session':'Submit'}</button>`,
       pct(answered,ql.length), rail)
     + `<div class="content wide${rail?' stage':''}"><div class="exam-grid ${rail?'has-rail':''}"><div id="setbox">${renderSet(set,startNumOf(ex),ex.states,'exam')}</div>${rail?`<aside class="rail panel">${navPanel(ex)}</aside>`:''}</div></div>`
@@ -35852,7 +35870,7 @@ function vReview(app){
   app.innerHTML = `<div class="content">
     <div class="page-head"><div><div class="eyebrow">${LEVELS[l]}</div><h1>Review</h1><p>Redo what is due today, revisit what you missed and bookmarked, or browse the whole bank.</p></div></div>
     <div class="toolbar">
-      <div class="seg inline">${[['due','Due'],['missed','Missed'],['bookmarked','Bookmarked'],['all','All']].map(([k,lab])=>`<button class="${r.tab===k?'on':''}" data-tab="${k}">${lab} <span class="cnt">${lists[k].length}</span></button>`).join('')}</div>
+      <div class="seg inline rvtabs">${[['due','Due'],['missed','Missed'],['bookmarked','Bookmarked'],['all','All']].map(([k,lab])=>`<button class="${r.tab===k?'on':''}" data-tab="${k}">${lab} <span class="cnt">${lists[k].length}</span></button>`).join('')}</div>
       <select class="select" id="topicSel" aria-label="Topic"><option value="">All topics</option>${TOPICS[l].map(t=>`<option value="${esc(t)}" ${r.topic===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
       <select class="select" id="whySel" aria-label="Reason"><option value="">Any reason</option>${Object.keys(WHY).map(k=>`<option value="${k}" ${r.why===k?'selected':''}>${esc(WHY[k])} (${whyCount[k]||0})</option>`).join('')}</select>
       <label class="search">${icon('search')}<input type="search" id="q" placeholder="Search text or ID" value="${esc(r.q)}" aria-label="Search"></label>
