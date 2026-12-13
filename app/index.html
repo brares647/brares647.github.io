@@ -173,17 +173,16 @@ kbd,.kbd{display:inline-flex;align-items:center;justify-content:center;min-width
 .qpop.closing .qpop__box{animation:qpopOut .14s ease-in forwards}
 .qpop__head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:2px 4px 10px;font-size:13px;color:var(--text-2)}
 .qpop__head b{color:var(--text);font-weight:600}
-.qpop__box{min-width:200px}
+.qpop:not(.qpop--sheet) .qpop__box{width:96px;padding:6px}
+.qpop:not(.qpop--sheet) .qpop__list{padding-block:6px;max-height:228px}
 .qpop__list{display:flex;flex-direction:column;gap:2px;max-height:216px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;margin:0 -4px;padding:0 4px;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 10px),transparent)}
 .qpop__list button{all:unset;box-sizing:border-box;flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:10px;font-size:15px;color:var(--text);cursor:pointer;transition:background .12s,color .12s,transform .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .qpop__list .qn-n{min-width:2ch;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-.qpop__list .qn-u{color:var(--text-2)}
 .qpop__list .qn-ok{margin-left:auto;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s cubic-bezier(.2,.8,.2,1)}
 .qpop__list button:hover{background:var(--surface-2)}
 .qpop__list button:active{transform:scale(.98)}
 .qpop__list button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .qpop__list button.on{background:var(--accent-soft);color:var(--accent-text)}
-.qpop__list button.on .qn-u{color:inherit}
 .qpop__list button.on .qn-ok{opacity:1;transform:none}
 @keyframes qpopIn{from{opacity:0;transform:translateY(-4px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes qpopOut{to{opacity:0;transform:translateY(-4px) scale(.97)}}
@@ -35100,8 +35099,8 @@ function quickPicker(l, opts, n0, tailOf){
     const sheet = matchMedia('(max-width:600px)').matches;
     pop = document.createElement('div'); pop.className = 'qpop' + (sheet ? ' qpop--sheet' : '');
     pop.innerHTML = `${sheet?'<div class="qpop__scrim"></div>':''}<div class="qpop__box" role="listbox" aria-label="${unitOf(l,2)} per session">
-      <div class="qpop__head"><b>${l===1?'Questions':'Item sets'} per session</b></div>
-      <div class="qpop__list">${opts.map(m=>`<button type="button" role="option" data-n="${m}" class="${m===n?'on':''}" aria-selected="${m===n}"><span class="qn-n">${m}</span><span class="qn-u">${unitOf(l,m)}</span><svg class="qn-ok" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4l2.6 2.6L11 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div></div>`;
+      ${sheet?`<div class="qpop__head"><b>${l===1?'Questions':'Item sets'} per session</b></div>`:''}
+      <div class="qpop__list">${opts.map(m=>`<button type="button" role="option" data-n="${m}" class="${m===n?'on':''}" aria-selected="${m===n}"><span class="qn-n">${m}</span><svg class="qn-ok" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4l2.6 2.6L11 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div></div>`;
     document.body.appendChild(pop);
     if(!sheet){ const r = chip.getBoundingClientRect(), b = $('.qpop__box', pop), w = b.offsetWidth;
       b.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width/2 - w/2)) + 'px'; b.style.top = (r.bottom + 10) + 'px'; }
