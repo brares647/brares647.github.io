@@ -35098,6 +35098,7 @@ function quickPicker(l, opts, n0, tailOf){
     document.body.appendChild(pop);
     if(!sheet){ const r = chip.getBoundingClientRect(), b = $('.qpop__box', pop), w = b.offsetWidth;
       b.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width/2 - w/2)) + 'px'; b.style.top = (r.bottom + 10) + 'px'; }
+    $('.qpop__box', pop).addEventListener('wheel', onWheel, {passive:false}); // the wheel over the open grid steps the number, the page stays put
     pop.addEventListener('click', e=>{ const b = e.target.closest('[data-n]'); if(b) setN(+b.dataset.n); else if(e.target.classList.contains('qpop__scrim')) close(); });
     pop.addEventListener('keydown', e=>{ const bs = $$('[data-n]', pop), i = bs.indexOf(document.activeElement), cols = sheet ? 5 : 5;
       const d = {ArrowRight:1, ArrowLeft:-1, ArrowDown:cols, ArrowUp:-cols}[e.key]; if(d && i>=0){ e.preventDefault(); (bs[i+d] || bs[i]).focus(); } });
@@ -35110,8 +35111,13 @@ function quickPicker(l, opts, n0, tailOf){
   chip.onclick = e=>{ e.stopPropagation(); pop ? close() : open(); };
   chip.onkeydown = e=>{ const d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[e.key]; if(d && !pop){ e.preventDefault(); step(d); } };
   /* one step per notch; trackpads send many small deltas, so they add up to a notch first */
-  chip.addEventListener('wheel', e=>{ e.preventDefault(); acc += e.deltaY; const t = performance.now();
-    if(Math.abs(acc) >= 40 && t - lastStep > 70){ step(acc > 0 ? 1 : -1); acc = 0; lastStep = t; } }, {passive:false});
+  function onWheel(e){ e.preventDefault(); e.stopPropagation();
+    const dy = e.deltaMode===1 ? e.deltaY*40 : e.deltaY, t = performance.now(); // Firefox counts in lines
+    if(Math.abs(dy) >= 50){ acc = 0; lastStep = t; // a mouse notch is one step; Chrome may merge quick notches into one event
+      for(let k = Math.min(3, Math.max(1, Math.round(Math.abs(dy)/100))); k > 0; k--) step(dy > 0 ? 1 : -1); return; }
+    if(t - lastStep > 300) acc = 0; lastStep = t; // trackpads send small deltas: they add up to a step within one gesture
+    acc += dy; if(Math.abs(acc) >= 50){ step(acc > 0 ? 1 : -1); acc = 0; lastStep = t; } }
+  chip.addEventListener('wheel', onWheel, {passive:false});
   wrap.onclick = e=>{ if(!chip.contains(e.target)) startQuick(null, null, n); };
 }
 function startQuick(topics, n, count){
