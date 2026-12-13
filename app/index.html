@@ -144,6 +144,14 @@ html[data-theme="dark"] .seg button.on{background:var(--surface-3);box-shadow:no
 .btn.bm.on{color:var(--accent-text)}
 .btn.bm.on .ic{fill:currentColor}
 kbd,.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:4px;border:1px solid var(--border-2);background:var(--surface);font:500 13px/1 var(--font);color:var(--text-2)}
+.qsplit{gap:8px;padding:0 10px 0 24px}
+.qsplit:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.qsplit__go{all:unset;display:inline-flex;align-items:center;gap:8px;cursor:pointer;height:100%}
+.qsplit__tail{cursor:pointer;padding-right:14px}
+.qsplit__n{appearance:none;-webkit-appearance:none;font:inherit;font-variant-numeric:tabular-nums;color:inherit;cursor:pointer;height:30px;padding:0 24px 0 10px;border-radius:8px;border:1px solid var(--border-2);background:rgba(127,127,127,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center}
+.btn.primary .qsplit__n{background-color:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+.qsplit__n:hover{background-color:rgba(255,255,255,.26)}
+.qsplit__n option{color:#111;background:#fff}
 .btn.primary .kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
 .tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
 .tag .ic{width:12px;height:12px}
@@ -34797,7 +34805,7 @@ function vHome(app){
   const missedSets = sets.filter(s=>s.questions.some(isMissed)).length;
   const dueSets = sets.filter(s=>s.questions.some(isDue));
   const planNow = (()=>{ const pl = planOf(l, ts); const r = pl && pl.rows.find(x=>x.now); return r && ts[r.topic].attempted < ts[r.topic].total ? r.topic : null; })(); // this week's topic in the study plan
-  const quickN = l===1 ? 10 : 3;
+  const quickOpts = QUICK_OPTS[l], quickN = quickCount(l);
   const cov = pct(st.attempted, st.total);
   const title = dueSets.length ? `${plural(dueSets.length, l===1?'question':'set')} due for review today` : st.attempted===0 ? 'Start your first session' : unseen ? 'Pick up where you left off' : 'You have covered the whole bank';
   const text = dueSets.length ? `Questions you miss come back ${SRS_DAYS.slice(0,-1).join(', ')} and ${SRS_DAYS[SRS_DAYS.length-1]} days later. Get them right each time and they leave the queue.` : st.attempted===0 ? `${fmt}. Begin with a short mixed set, or open Practice to choose topics.` : `${st.attempted} of ${st.total} questions attempted. ${unseen ? `${plural(unseen, l===1?'question':'set')} still unseen.` : 'Keep sharpening with missed questions and mock exams.'}`;
@@ -34811,7 +34819,7 @@ function vHome(app){
         <div class="row">
           ${dueSets.length?`<button class="btn primary lg" id="due">${icon('review')}Review due <span class="num">${dueSets.length}</span></button>`:''}
           ${planNow?`<button class="btn ${dueSets.length?'':'primary '}lg" id="planTopic" title="This week's topic in your study plan">${icon('calendar')}Practice ${esc(short(planNow))}</button>`:''}
-          <button class="btn ${dueSets.length||planNow?'':'primary '}lg" id="quick">${icon('zap')}Practice ${quickN} ${unseen?'new':'mixed'} ${unitOf(l,quickN)}</button>
+          <div class="btn ${dueSets.length||planNow?'':'primary '}lg qsplit" id="quickWrap"><button type="button" class="qsplit__go" id="quick">${icon('zap')}Practice</button><select class="qsplit__n" id="quickN" aria-label="How many ${unitOf(l,2)}" title="Choose how many (scroll to change)">${quickOpts.map(n=>`<option value="${n}"${n===quickN?' selected':''}>${n}</option>`).join('')}</select><span class="qsplit__tail" id="quickTail">${unseen?'new':'mixed'} ${unitOf(l,quickN)}</span></div>
           <button class="btn lg" id="quick5" title="A short session, about ${l===1?'5 minutes':'10 minutes'}">${icon('zap')}Just ${MINI_N[l]} ${unitOf(l,MINI_N[l])}</button>
           <button class="btn lg" id="toExam">${icon('timer')}Start a mock exam</button>
           ${missedSets?`<button class="btn ghost lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missedSets}</span></button>`:''}
@@ -34858,7 +34866,11 @@ function vHome(app){
     <p class="notice">These questions were written independently for practice and are not official CFA Institute materials. CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute, which does not endorse or sponsor this app. Your progress is stored only in this browser. <a href="/">About CFA Practice</a></p>
   </div>`;
   if(dueSets.length) $('#due').onclick = ()=>startPractice({level:l}, shuffle(dueSets.map(s=>s.id)).slice(0,40));
-  $('#quick').onclick = ()=>startQuick();
+  { const sel = $('#quickN'), tail = $('#quickTail');
+    const setN = n=>{ sel.value = n; (DB.settings.quickN ||= {})[l] = n; save(); tail.textContent = `${unseen?'new':'mixed'} ${unitOf(l,n)}`; };
+    $('#quickWrap').onclick = e=>{ if(e.target!==sel) startQuick(null, null, +sel.value); };
+    sel.onchange = ()=>setN(+sel.value);
+    sel.addEventListener('wheel', e=>{ e.preventDefault(); const i = quickOpts.indexOf(+sel.value) + (e.deltaY>0 ? 1 : -1); if(i>=0 && i<quickOpts.length) setN(quickOpts[i]); }, {passive:false}); }
   $('#quick5').onclick = ()=>startQuick(null, MINI_N[l]);
   if(planNow) $('#planTopic').onclick = ()=>startQuick([planNow]);
   $('#toExam').onclick = ()=>go('exam');
@@ -35011,9 +35023,12 @@ function editPlan(l){
   document.body.appendChild(ov); $('#pDate',ov).focus();
 }
 const MINI_N = {1:5, 2:2, 3:2}; // a "quick 5" session: 5 questions at Level I, 2 item sets at II and III
-function startQuick(topics, n){
+/* sizes the home "Practice N new questions" button offers; the choice is kept per level in DB.settings.quickN */
+const QUICK_OPTS = {1:[5,10,15,20,25,30,35,40,45,50], 2:[1,2,3,4,5,6,7,8,9,10], 3:[1,2,3,4,5,6,7,8,9,10]};
+const quickCount = l=>{ const n = DB.settings.quickN && DB.settings.quickN[l]; return QUICK_OPTS[l].includes(n) ? n : (l===1?10:3); };
+function startQuick(topics, n, count){
   const l = LV();
-  const c = {level:l, topics:topics||TOPICS[l].slice(), count:n||(l===1?10:3), source:'unseen', order:'shuffle', diff:l===1?'adaptive':'all'};
+  const c = {level:l, topics:topics||TOPICS[l].slice(), count:n||count||(l===1?10:3), source:'unseen', order:'shuffle', diff:l===1?'adaptive':'all'};
   if(!practicePool(c).length) c.source='all';
   startPractice(c);
   if(S.practice && n) S.practice.mini = n; // marks a short session: the summary says so and offers one more
