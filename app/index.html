@@ -5946,7 +5946,7 @@ Bell's colleague, a trader, is running a carry trade: borrowing euros and invest
  2,"With high capital mobility, expansionary fiscal policy raises interest rates and attracts inflows (appreciation), while expansionary monetary policy lowers rates (depreciation). The combination is ambiguous; the outcome depends on the relative size of the policy moves."],
 ["The trader's claim about the carry trade is **best** described as:",
  ["correct, because covered interest parity guarantees that the differential is earned.","incorrect, because a euro appreciation larger than the differential would wipe out the gain.","incorrect, because carry trades always lose money on average once currency moves are included."],
- 1,"An unhedged carry trade earns the interest differential only if the funding currency (EUR) does not appreciate by more than the differential. Uncovered interest parity predicts that on average it will, though historically the trade has been profitable in calm periods and suffered sharp losses in crises (negative skew)."]
+ 1,"An unhedged carry trade earns the interest differential only if the funding currency (EUR) does not appreciate by more than the differential. Uncovered interest parity predicts that on average the euro will appreciate by exactly the differential, leaving no expected gain; historically, though, the trade has been profitable in calm periods and suffered sharp losses in crises (negative skew)."]
 ]);
 
 CFA_DATA.set(2,T2EC,"L2-ECON-03",
@@ -7382,7 +7382,7 @@ Halcrow also owns 40% of Marlow Ltd and accounts for it with the equity method. 
 ["The total carrying amount of the three portfolios on Halcrow's balance sheet is **closest** to:",
  ["100.0 million","103.3 million","104.7 million"],
  2,"Carrying amounts: A at amortized cost 50.0 + B at fair value 31.2 + C at fair value 23.5 = 104.7 million. 103.3 million measures A at fair value, and 100.0 million uses cost for all three.",true],
-["Compared with the equity method, consolidating Marlow after obtaining control will **most** likely:",
+["Holding Halcrow's ownership stake constant, consolidating Marlow instead of using the equity method will **most** likely:",
  ["raise net income attributable to Halcrow's shareholders, because all of Marlow's profit is included.","raise revenue and total assets, leaving net income attributable to Halcrow unchanged.","leave revenue unchanged and raise Halcrow's net profit margin."],
  1,"Consolidation adds all of Marlow's revenue, expenses, assets, and liabilities, with a noncontrolling interest for the share Halcrow does not own; the method itself does not change net income attributable to the parent. Higher revenue with the same attributable income usually lowers the net profit margin."],
 ["If the recoverable amount of Halcrow's equity-method investment in Marlow falls below its carrying amount, Halcrow will **most** likely:",
@@ -8733,10 +8733,10 @@ CFA_DATA.set(2,"Derivatives and Risk Management","L2-DER-07",
  1,"Black model: call = discount factor × [F × N(d1) − X × N(d2)] = 0.98 × (102.00 × 0.60 − 100.00 × 0.54) = 0.98 × 7.20 = 7.06. 7.20 forgets to discount, and 1.96 is the discounted difference between the futures price and the exercise price.",true],
 ["The instrument that **best** meets the needs of the client in Option 2 is a long position in a:",
  ["receiver swaption.","payer swaption.","receive-fixed forward swap."],
- 1,"A payer swaption gives the right to enter a swap paying the fixed rate set today. If swap rates rise, the client exercises and locks in the lower rate; if they fall, the client lets it expire and borrows at the lower market rate. A receiver swaption gains when rates fall, and a receive-fixed forward swap would lose if rates rise and would also remove the benefit of a fall."],
+ 1,"A payer swaption gives the right to enter a swap paying the fixed rate set today. If swap rates rise, the client exercises and locks in the lower rate; if they fall, the client lets it expire and borrows at the lower market rate. A receiver swaption gains when rates fall, and a receive-fixed forward swap points the wrong way: it loses if rates rise, which is the very risk the client wants to remove."],
 ["To delta hedge the position in Option 3, Halvard should:",
  ["buy 400 Norden shares.","sell 400 Norden shares.","buy 600 Norden shares."],
- 0,"Put delta = N(d1) − 1 = 0.60 − 1 = −0.40. A long position in 1,000 puts has a delta of −400 shares, so the hedge is to buy 400 shares. Selling shares would add to the negative delta, and 600 uses the call delta.",true],
+ 0,"Put delta = N(d1) − 1 = 0.60 − 1 = −0.40. A long position in 1,000 puts has a delta of −400 shares, so the hedge is to buy 400 shares. Selling shares would add to the negative delta, and 600 wrongly uses the call delta of 0.60 (which, for a long call, would mean selling shares).",true],
 ["Based on the information about Option 4, Lindqvist would **most likely** conclude that the call is:",
  ["underpriced, because implied volatility is above expected volatility.","fairly priced, because implied volatility cannot be compared with historical volatility.","overpriced, and he could sell it and delta hedge."],
  2,"Implied volatility is the market's price of the option expressed as a volatility. If it is above the volatility the analyst expects, the option is expensive relative to his view: he would sell it and delta hedge to isolate the volatility exposure. A higher implied volatility means a higher option price, not a lower one, and comparing the two measures is exactly how volatility is traded."]
