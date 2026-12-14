@@ -14087,6 +14087,34 @@ CFA_DATA.formulas(1,"Portfolio Construction","F1-PM",[
 ["Rebalancing to target weights","Trade in an asset = target weight × current portfolio value − current value of the asset","Positive = buy, negative = sell; the portfolio value includes the price changes.","return to the target|rebalanc"]
 ]);
 /* Level II formulas. Row: [name, formula, terms and when to use it, link pattern] (see l1.js) */
+/* Level I formulas added after the December 2026 review: taught in the lessons but missing from the sheet */
+CFA_DATA.formulas(1,"Financial Statement Analysis","F1-FSA-A",[
+["Income tax expense","Income tax expense = taxes payable + ΔDTL − ΔDTA","Deferred taxes come from temporary differences between book and tax values.","income tax expense|taxes payable|deferred tax"],
+["LIFO to FIFO: equity, taxes and net income","Equity_FIFO = Equity_LIFO + LIFO reserve × (1 − t);  deferred tax liability up by LIFO reserve × t;  NI_FIFO = NI_LIFO + ΔLIFO reserve × (1 − t)","Completes the inventory and COGS lines of the LIFO to FIFO adjustment.","lifo reserve|lifo to fifo"]
+]);
+CFA_DATA.formulas(1,"Fixed Income","F1-FI-A",[
+["Macaulay duration","MacDur = Σ t × PV(CF_t) / PV_full","Weighted average time to receipt of the cash flows, in periods; divide by periods per year for years.","macaulay"],
+["Modified duration and money duration","ModDur = MacDur / (1 + r);  MoneyDur = AnnModDur × PV_full","Money duration is the price change in currency units for a 100 bp change in yield (before dividing by 100).","modified duration|money duration"],
+["Approximate convexity","ApproxCon = (PV₋ + PV₊ − 2 × PV₀) / [(Δy)² × PV₀]","Effective convexity uses the same formula with a shift in the benchmark curve (ΔCurve) instead of Δy.","approximate convexity|effective convexity"],
+["Duration gap","Duration gap = MacDur − investment horizon","Positive gap: price risk dominates (rising rates hurt). Negative gap: reinvestment risk dominates.","duration gap|investment horizon"],
+["Periodicity conversion","(1 + APR_m / m)^m = (1 + APR_n / n)^n","Converts an annual rate with m periods a year to one with n periods.","periodicity|semiannual bond basis|stated annual"],
+["Floating-rate note with a discount margin","PV = Σ [(MRR + QM) × FV / m] / [1 + (MRR + DM) / m]^t + FV / [1 + (MRR + DM) / m]^N","QM = quoted margin in the coupon, DM = discount margin required by investors; DM > QM means a price below par.","discount margin|quoted margin|floating-rate"]
+]);
+CFA_DATA.formulas(1,"Derivatives and Risk Management","F1-DER-A",[
+["Put–call–forward parity","F₀ / (1 + r)^T + p₀ = c₀ + X / (1 + r)^T","A long forward position plus a put equals a call plus a bond paying X.","put–call–forward|put-call-forward"],
+["Binomial hedge ratio","h = (c_up − c_down) / (S_up − S_down)","Buy h shares per call written to make the position riskless over the period.","hedge ratio|replicating portfolio"]
+]);
+CFA_DATA.formulas(1,"Economics","F1-ECON-A",[
+["Herfindahl–Hirschman index","HHI = Σ (market share_i)²","Squares the market shares, so it weights large firms more than the concentration ratio does.","herfindahl|hhi|concentration"]
+]);
+CFA_DATA.formulas(1,"Corporate Finance","F1-CI-A",[
+["Return on invested capital","ROIC = after-tax operating profit / average invested capital","Value is created when ROIC exceeds the cost of capital.","roic|invested capital"]
+]);
+CFA_DATA.formulas(1,"Equities","F1-EQ-A",[
+["Market model","R_i = α_i + β_i R_m + ε_i","Beta is estimated by regressing the stock's returns on the market's returns.","market model"],
+["Adjusted beta","β_adjusted = 2/3 × β_raw + 1/3","Pulls the historical beta towards 1.","adjusted beta"],
+["Multifactor (arbitrage pricing) model","E(R) = Rf + β₁λ₁ + β₂λ₂ + … + β_kλ_k","λ = risk premium for each factor, β = the asset's sensitivity to it.","arbitrage pricing|multifactor|factor model"]
+]);
 CFA_DATA.formulas(2,"Quantitative Methods","F2-QM",[
 ["Multiple regression prediction","Ŷ = b0 + b1X1 + b2X2 + … + bkXk","Plug in forecasts for every independent variable, including those with negative values.","predicted|forecasts of the factor"],
 ["Adjusted R²","Adjusted R² = 1 − [(n − 1)/(n − k − 1)] × (1 − R²)","k = number of independent variables. Falls when a new variable adds too little explanatory power.","adjusted r"],
