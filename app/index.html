@@ -5541,6 +5541,15 @@ CFA_DATA.basic([
 /* Level I questions whose tested point is not in the 2027 Level I topic outline (checked against the official
    outline PDF on 2026-11-30, see CLAUDIU DEV/cfa-review/lesson-gaps-plan-2026-11-30.md). They stay in practice with a
    "Beyond 2027 outline" tag, and the app's exams and tools/make-mocks.js never draw them. Loaded after every L1 file. */
+/* Level I Ethics questions added after the December 2026 review: the 2024 V(B) cost disclosure and I(E) Competence */
+CFA_DATA.mc(1,"Ethical and Professional Standards","L1-ETH",[
+["Sara Lund, CFA, gives new advisory clients a brochure that describes her investment process and its main risks. It does not say which services the advisory fee covers, and the fee and fund expense ratios are given only on request. Lund has **most likely**:",
+ ["violated the Standards by not disclosing the nature of her services and their costs.","not violated the Standards, because she disclosed her process and its risks.","not violated the Standards, because the cost information is available on request."],
+ 0,"Since 2024, Standard V(B) Communication with Clients and Prospective Clients also requires members to disclose the nature of the services provided and information about their costs to the client. Disclosing the process and its risks meets other parts of V(B), not this one, and information given only on request has not been disclosed."],
+["Dana Ito, CFA, an equity analyst, is asked to take over a convertible bond portfolio. She has no experience with convertibles and accepts without any training or help. Ito has **most likely**:",
+ ["violated the Standard on competence.","not violated the Standards, because they do not require a set number of continuing education hours.","not violated the Standards, because her employer assigned her the work."],
+ 0,"Standard I(E) Competence requires members to act with and maintain the competence their responsibilities need. No specific continuing education program is required, but she must gain that competence, for example through training or supervision, or decline the assignment. An employer's instruction does not remove her own duty."]
+], {from:401, diff:'exam'});
 CFA_DATA.beyond({
   "L1-ECON-01":"Price elasticity of demand is no longer in the Level I outline",
   "L1-ECON-51":"Cross-price elasticity is no longer in the Level I outline",
@@ -14118,7 +14127,7 @@ CFA_DATA.formulas(1,"Equities","F1-EQ-A",[
 CFA_DATA.formulas(2,"Quantitative Methods","F2-QM",[
 ["Multiple regression prediction","Ŷ = b0 + b1X1 + b2X2 + … + bkXk","Plug in forecasts for every independent variable, including those with negative values.","predicted|forecasts of the factor"],
 ["Adjusted R²","Adjusted R² = 1 − [(n − 1)/(n − k − 1)] × (1 − R²)","k = number of independent variables. Falls when a new variable adds too little explanatory power.","adjusted r"],
-["F-test of the regression","F = (RSS/k) / [SSE/(n − k − 1)]","Tests whether all slope coefficients are jointly zero; one-tailed.","f-statistic|f-test|jointly"],
+["F-test of the regression","F = (SSR/k) / [SSE/(n − k − 1)]","Tests whether all slope coefficients are jointly zero; one-tailed.","f-statistic|f-test|jointly"],
 ["t-test of a coefficient","t = (b̂j − Bj) / s_b̂j, with n − k − 1 degrees of freedom","Reject H0 if |t| exceeds the critical value.","t-statistic|standard error of the coefficient|significant"],
 ["Variance inflation factor","VIF_j = 1 / (1 − R²_j)","R²_j from regressing Xj on the other independent variables. VIF above 5 suggests multicollinearity, above 10 serious.","vif|variance inflation|multicollinear"],
 ["Breusch–Pagan test","BP = n × R² of squared residuals on the independent variables, χ² with k df","Tests for conditional heteroskedasticity; correct with robust standard errors.","breusch-pagan|heteroskedastic"],
@@ -17425,20 +17434,20 @@ When assumptions fail, the coefficients may still be estimated, but their standa
 ### Breaking down the variation
 The total variation of Y around its mean splits into a part the line explains and a part it does not:
 - **SST** (total sum of squares) = Σ(Yi − Ȳ)²
-- **RSS** (regression sum of squares, explained) = Σ(Ŷi − Ȳ)²
+- **SSR** (regression sum of squares, explained) = Σ(Ŷi − Ȳ)²
 - **SSE** (sum of squared errors, unexplained) = Σ(Yi − Ŷi)²
-- SST = RSS + SSE.
+- SST = SSR + SSE.
 
-The **analysis of variance (ANOVA)** table organizes these. Each sum of squares divided by its degrees of freedom gives a mean square: **MSR** = RSS / 1 (one slope) and **MSE** = SSE / (n − 2) (two coefficients estimated).
+The **analysis of variance (ANOVA)** table organizes these. Each sum of squares divided by its degrees of freedom gives a mean square: **MSR** = SSR / 1 (one slope) and **MSE** = SSE / (n − 2) (two coefficients estimated).
 
 ### Three measures of fit
-- **Coefficient of determination**, R² = RSS / SST: the share of the variation in Y explained by X. In simple regression it equals the squared correlation between X and Y.
+- **Coefficient of determination**, R² = SSR / SST: the share of the variation in Y explained by X. In simple regression it equals the squared correlation between X and Y.
 - **Standard error of the estimate**, SEE = √MSE: the typical size of a residual, in the units of Y. Smaller is better.
 - **F-statistic** = MSR / MSE: tests whether the slope is zero (H0: b1 = 0), with 1 and n − 2 degrees of freedom. In simple regression F equals the square of the slope's t-statistic, so the two tests always agree.
 
 > **Worked example 2: the ANOVA of the beta regression**
 > - SST = Σ(Y − 1.5)² = 1 + 1 + 12.25 + 6.25 + 9 + 16 = 45.50
-> - SSE (sum of the squared residuals) = 5.42; RSS = 45.50 − 5.42 = 40.08
+> - SSE (sum of the squared residuals) = 5.42; SSR = 45.50 − 5.42 = 40.08
 > - R² = 40.08 / 45.50 = 0.881: the market explains 88% of the share's monthly variation (and 0.939² = 0.881)
 > - MSE = 5.42 / 4 = 1.355; SEE = √1.355 = 1.16%
 > - F = 40.08 / 1.355 = 29.58
@@ -20294,7 +20303,7 @@ Using straight-line depreciation as an approximation:
   "Research is always expensed; only development costs can be capitalized under IFRS.",
   "The IFRS recoverable amount is the higher of fair value less costs to sell and value in use.",
   "US GAAP's recoverability test uses undiscounted cash flows, but the loss is measured against fair value.",
-  "Impairment reversals are allowed under IFRS (not for goodwill) and never under US GAAP.",
+  "Impairment reversals are allowed under IFRS (not for goodwill). US GAAP never reverses impairments of assets held for use; assets held for sale can be written back up to the loss previously recognized.",
   "An impairment is a non-cash charge: it does not reduce operating cash flow."
  ],
  formulas:["F1-FSA-17","F1-FSA-09","F1-FSA-21"],
