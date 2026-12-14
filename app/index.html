@@ -35018,7 +35018,7 @@ function vHome(app){
 
 /* =========================== READINESS ============================ */
 /* Each topic is rated against the common 70% target once it has enough answers to mean something. */
-const READY_MIN = 8, NOTICE_MIN = 50, ETHICS = "Ethical and Professional Standards";
+const READY_MIN = 20, NOTICE_MIN = 50, ETHICS = "Ethical and Professional Standards";
 function readyTag(v){
   if(v.attempted < READY_MIN) return '';
   const p = pct(v.score, v.attempted);
@@ -36010,7 +36010,7 @@ function pacePanel(ex){
   if(!rows.length) return '';
   const over = rows.filter(x=>x.s>x.b*1.25).sort((a,b)=>b.s/b.b-a.s/a.b);
   const unit = ex.level===1 ? 'question' : 'set';
-  const head = over.length ? `${plural(over.length,unit)} took more than 25% over the time allowed. On exam day, flag a slow ${unit} and come back to it rather than letting it eat time from easier ones.` : `Every ${unit} stayed within 25% of the time allowed.`;
+  const head = over.length ? `${plural(over.length,unit)} took more than 25% over the time allowed. On exam day, flag a slow ${unit} and come back to it rather than letting it eat time from easier ones.` : (rows.length<ex.sets.length ? `Every ${unit} you spent time on (${rows.length} of ${ex.sets.length}) stayed within 25% of the time allowed.` : `Every ${unit} stayed within 25% of the time allowed.`);
   const list = over.slice(0,5).map(x=>{ const s=SETMAP[x.id]; const ok = s.questions.every(q=>qCorrect(q,ex.states[q.qid]));
     return `<${r.answers?'button':'div'} class="trow" ${r.answers?`data-slow="${x.i}" title="Review this ${unit}"`:''}><div class="tname"><div class="tn"><span>${unitOf(ex.level,1).replace(/^./,c=>c.toUpperCase())} ${x.i+1} · ${esc(short(s.topic))}</span>${r.answers?`<span class="tag ${ok?'ok':'bad'}">${ok?'Correct':'Missed'}</span>`:''}</div><small>${fmtTime(x.s)} spent · ${fmtTime(x.b)} allowed</small></div><span></span><div class="val">${Math.round(100*x.s/x.b)}%</div>${r.answers?icon('chevR','chev'):'<span></span>'}</${r.answers?'button':'div'}>`; }).join('');
   return `<div class="panel"><div class="panel-head"><div><h2>Pacing</h2><p>${head}</p></div></div>${list}</div>`;
