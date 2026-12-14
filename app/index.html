@@ -5601,6 +5601,32 @@ CFA_DATA.mc(1,"Portfolio Construction","L1-PM",[
  ["Its intercept is the risk-free rate.","Its slope is the market portfolio's Sharpe ratio.","It plots expected return against beta."],
  2,"The capital market line plots expected return against total risk (standard deviation): it starts at the risk-free rate and its slope is the market's Sharpe ratio. Plotting expected return against beta describes the security market line."]
 ], {from:411});
+/* questions on 2027 Level I outcomes the bank did not test, added after the December 2026 review */
+CFA_DATA.mc(1,"Equities","L1-EQ",[
+["An analyst values a stock at 50 in the base case (probability 60%), at 70 in a bull case (25%) and at 30 in a bear case (15%). The probability-weighted value is **closest** to:",
+ ["48.00","50.00","52.00"],
+ 2,"Probability-weighted value = 0.60 × 50 + 0.25 × 70 + 0.15 × 30 = 30 + 17.5 + 4.5 = 52.00. 50.00 is the base case, which here is also the simple average of the three values, and 48.00 swaps the bull and bear probabilities.",true]
+], {from:412});
+CFA_DATA.mc(1,"Equities","L1-EQ",[
+["A stock's returns have a standard deviation of 30% and a correlation of 0.5 with the market, whose standard deviation is 15%. The stock's beta is **closest** to:",
+ ["0.25","1.00","2.00"],
+ 1,"Beta = correlation × σ_stock / σ_market = 0.5 × 30% / 15% = 1.00. 2.00 ignores the correlation, and 0.25 inverts the ratio of standard deviations.",true]
+], {from:413});
+CFA_DATA.mc(1,"Financial Statement Analysis","L1-FSA",[
+["A company reports pretax income of 400, income tax expense of 100 and cash taxes paid of 80. Its cash tax rate is **closest** to:",
+ ["20%","25%","80%"],
+ 0,"Cash tax rate = cash taxes paid / pretax income = 80/400 = 20%. 25% is the effective tax rate (tax expense / pretax income), and 80% divides cash taxes by tax expense.",true]
+], {from:412});
+CFA_DATA.mc(1,"Financial Statement Analysis","L1-FSA",[
+["A company reports cash flow from operations of 300, after paying interest of 30 and taxes of 50. Its cash flow interest coverage ratio is **closest** to:",
+ ["10.0","11.0","12.7"],
+ 2,"Interest coverage = (CFO + interest paid + taxes paid) / interest paid = (300 + 30 + 50)/30 = 12.7. 10.0 divides CFO by interest without adding back the interest and taxes already deducted, and 11.0 adds back only the interest.",true]
+], {from:413});
+CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
+["An analyst regresses a fund's monthly excess returns on the market's monthly excess returns. The intercept is 0.4% and the slope is 0.9. The fund's estimated alpha and beta are **most likely**:",
+ ["alpha of 0.4% a month and beta of 0.9.","alpha of 0.9 and beta of 0.4% a month.","alpha of 0.4% a month and beta of 1.0, because the market's beta is 1."],
+ 0,"Estimating the CAPM by regression, the intercept is the fund's alpha (return not explained by market exposure) and the slope is its beta. The market's own beta is 1, but the fund's beta is the estimated slope, 0.9."]
+], {from:412});
 CFA_DATA.beyond({
   "L1-ECON-01":"Price elasticity of demand is no longer in the Level I outline",
   "L1-ECON-51":"Cross-price elasticity is no longer in the Level I outline",
