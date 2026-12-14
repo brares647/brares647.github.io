@@ -960,6 +960,8 @@ window.CFA_DATA = {
   basic(ids){ const set=new Set(ids); this.items.forEach(it=>{ if(set.has(it.id)) it.diff='basic'; }); },
   /* tag existing questions as outside the current topic outline: practice-only, never in a mock; map id -> reason */
   beyond(map){ this.items.forEach(it=>{ if(map[it.id]) it.beyond=map[it.id]; }); },
+  /* correct difficulty tags after review: map id -> 'basic' | 'core' (no tag) | 'exam' | 'hard' */
+  retag(map){ this.items.forEach(it=>{ const d=map[it.id]; if(!d) return; if(d==='core') delete it.diff; else it.diff=d; }); },
   set(level, topic, id, vignette, rows){
     this.items.push({id, level, topic, type:'set', vignette, questions:rows.map((r,i)=>this.rotate({stem:r[0], options:r[1], answer:r[2], explanation:r[3], calc:!!r[4]}, id+'#'+(i+1)))});
   },
@@ -5607,6 +5609,9 @@ CFA_DATA.beyond({
   "L1-CI-13":"Breakeven quantities and leverage measures are no longer in the Level I outline",
   "L1-FSA-205":"The equity method for associates is Level II material"
 });
+/* difficulty tags corrected after the December 2026 review: "hard" items that are ordinary exam-level questions, and
+   "exam" items that are one-step recall */
+CFA_DATA.retag({"L1-DER-101":"exam","L1-DER-102":"exam","L1-DER-103":"exam","L1-DER-104":"exam","L1-DER-105":"exam","L1-DER-241":"exam","L1-DER-242":"exam","L1-DER-243":"exam","L1-DER-246":"exam","L1-DER-247":"exam","L1-DER-248":"exam","L1-DER-249":"exam","L1-DER-250":"exam","L1-ALT-101":"exam","L1-ALT-104":"exam","L1-ALT-105":"exam","L1-ALT-242":"exam","L1-ALT-244":"exam","L1-ALT-245":"exam","L1-ALT-248":"exam","L1-ALT-249":"exam","L1-ALT-250":"exam","L1-FI-103":"exam","L1-FI-104":"exam","L1-FI-105":"exam","L1-FSA-101":"exam","L1-FSA-102":"exam","L1-FSA-104":"exam","L1-PM-101":"exam","L1-PM-104":"exam","L1-PM-242":"exam","L1-PM-243":"exam","L1-PM-105":"core","L1-PM-131":"core","L1-PM-132":"core","L1-PM-202":"core","L1-PM-217":"core","L1-PM-59":"core","L1-QM-101":"exam","L1-QM-103":"exam","L1-QM-371":"exam","L1-QM-372":"exam","L1-QM-378":"exam","L1-QM-377":"basic","L1-QM-379":"basic","L1-QM-359":"core","L1-QM-360":"core","L1-QM-361":"core","L1-EQ-101":"exam","L1-EQ-102":"exam","L1-EQ-104":"exam","L1-EQ-58":"core","L1-EQ-164":"core","L1-EQ-335":"basic","L1-EQ-336":"basic","L1-ETH-101":"exam","L1-ETH-102":"exam","L1-ETH-103":"exam","L1-ETH-104":"exam","L1-ETH-105":"exam","L1-ETH-161":"core","L1-ETH-166":"core","L1-ETH-205":"core","L1-ETH-206":"core","L1-ETH-207":"core","L1-ETH-332":"core","L1-ECON-104":"exam","L1-FI-57":"core","L1-FI-61":"core","L1-FI-62":"core","L1-FI-136":"core","L1-FI-167":"core","L1-FI-168":"core","L1-FI-205":"core","L1-FI-206":"core","L1-DER-58":"core","L1-DER-62":"core","L1-DER-203":"core","L1-DER-211":"core","L1-DER-215":"core","L1-DER-222":"core","L1-DER-234":"core","L1-FSA-207":"core","L1-FSA-208":"core","L1-FSA-167":"core","L1-FSA-64":"core"});
 const T2E = "Ethical and Professional Standards";
 
 CFA_DATA.set(2,T2E,"L2-ETH-01",
