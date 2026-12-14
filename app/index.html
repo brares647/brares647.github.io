@@ -34141,6 +34141,16 @@ Object.keys(TOPICS).forEach(l=>{ const order = (D.topics&&D.topics[l])||[]; TOPI
    has been taken, its questions join practice. Level I keeps three fixed mocks, which leaves enough exam-level
    questions for practice. */
 if(D.mockForms && D.mockForms[1]) D.mockForms[1] = D.mockForms[1].slice(0,3);
+/* a fixed Level I mock never asks a question tagged beyond the 2027 outline: each one is replaced by an unused question
+   of the same topic and difficulty (any difficulty but Intro if none is left), or dropped when the topic has none */
+if(D.mockForms && D.mockForms[1]){
+  const used = new Set(D.mockForms[1].flatMap(f=>f.s1.concat(f.s2))), byId = Object.fromEntries(SETS.map(s=>[s.id,s]));
+  const tierOfS = s=>({intro:0,basic:1,exam:3,hard:4})[s.diff] ?? 2;
+  const ok = (x,s)=>x.level===1 && x.topic===s.topic && !x.beyond && x.diff!=='intro' && !used.has(x.id);
+  const swap = id=>{ const s = byId[id]; if(!s || !s.beyond) return id;
+    const alt = SETS.find(x=>ok(x,s) && tierOfS(x)===tierOfS(s)) || SETS.find(x=>ok(x,s)); if(!alt) return null; used.add(alt.id); return alt.id; };
+  D.mockForms[1].forEach(f=>{ f.s1 = f.s1.map(swap).filter(Boolean); f.s2 = f.s2.map(swap).filter(Boolean); });
+}
 function reservedMockSets(level){
   const r = new Set();
   if(DB.settings.keepMocks===false) return r;
@@ -34476,7 +34486,7 @@ async function setLevel(l){
 }
 const isFocus = ()=> (S.view==='practice' && !!S.practice && S.practice.pos<S.practice.sets.length) || (S.view==='exam' && !!S.exam && (S.exam.phase==='running'||S.exam.phase==='review'));
 async function leaveExamOk(){
-  const ok = await modal({title:'Leave the exam?', body:'Your answers are kept and the clock pauses until you come back from Mock exam. Closing or reloading the page ends the exam.', ok:'Leave', cancel:'Stay'});
+  const ok = await modal({title:'Leave the exam?', body:'Your answers are kept and the clock pauses until you come back from Mock exam. If the page is closed or reloaded, the mock is restored when you open the app again.', ok:'Leave', cancel:'Stay'});
   if(ok) pauseExam(S.exam);
   return ok;
 }
@@ -34595,8 +34605,15 @@ function diffTag(q, mode){ const d = mode!=='exam' && DIFF_LABEL[q.diff]; return
 const TIERS = ['Intro','Basic','Standard','Exam-level','Hard'];
 const TIER_OF = {intro:0, basic:1, exam:3, hard:4};
 const tierOf = s => s.diff in TIER_OF ? TIER_OF[s.diff] : 2;
-const ladderOf = (l, topic) => [...new Set(SETS.filter(s=>s.level===l && s.topic===topic).map(tierOf))].filter(t=>t>0).sort();
 const ADAPT = {min:6, recent:10, up:0.7, down:0.4};
+/* the levels a topic can climb are the ones practice can actually serve: questions held back for untaken mocks and
+   questions beyond the 2027 outline do not count, and a level with fewer than ADAPT.min questions left is skipped
+   (otherwise a level made only of mock questions could never be passed and the topic would stay stuck below it) */
+const ladderOf = (l, topic) => {
+  const held = reservedMockSets(l), n = {};
+  SETS.forEach(s=>{ if(s.level===l && s.topic===topic && !s.beyond && !held.has(s.id)){ const t = tierOf(s); n[t] = (n[t]||0) + s.questions.length; } });
+  return Object.keys(n).map(Number).filter(t=>t>0 && n[t]>=ADAPT.min).sort((a,b)=>a-b);
+};
 function tierRecent(l, topic, t){
   const hs = SETS.filter(s=>s.level===l && s.topic===topic && tierOf(s)===t).flatMap(s=>s.questions)
     .map(q=>DB.history[q.qid]).filter(h=>h && h.last!=null).sort((a,b)=>b.t-a.t).slice(0,ADAPT.recent);
@@ -35282,6 +35299,7 @@ function vPractice(app){
       <div class="srow"><div class="lbl"><b>Session length</b><span>Number of ${unit}</span></div>${seg('data-n',c.count,[[5,'5'],[10,'10'],[20,'20'],[40,'40'],['all','All']])}</div>
       <div class="srow"><div class="lbl"><b>Questions from</b><span>Filter by your history</span></div>${seg('data-s',c.source,[['all','All'],['unseen','Unseen'],['missed','Missed'],['bookmarked','Bookmarked']])}</div>
       ${(D.mockForms&&D.mockForms[l]||[]).length?`<div class="srow"><div class="lbl"><b>Mock questions</b><span>${DB.settings.keepMocks===false?'Questions from the full mocks are mixed into practice':`${plural(reservedMockSets(l).size,unitOf(l,1))} from the full mocks you have not taken are held back, so each mock is new when you sit it`}</span></div>${seg('data-km',DB.settings.keepMocks===false?'use':'keep',[['keep','Keep for mocks'],['use','Include']])}</div>`:''}
+      ${SETS.some(s=>s.level===l && s.beyond)?`<div class="srow"><div class="lbl"><b>Beyond the 2027 outline</b><span>${DB.settings.beyond?'Questions on topics no longer in the 2027 outline are mixed into practice':'Questions on topics no longer in the 2027 outline are left out of practice (bookmarked ones still show)'}</span></div>${seg('data-by',DB.settings.beyond?'on':'off',[['off','Leave out'],['on','Include']])}</div>`:''}
       ${hasDiff?`<div class="srow"><div class="lbl"><b>Difficulty</b><span>${adapt?'Opens with a few very easy warm-ups, then your level in each topic, easy to hard. A topic moves up after 70% on its latest 10 questions':'Intro and Basic questions check a definition or a one-step idea'}</span></div>${seg('data-d',c.diff,[...(l===1?[['adaptive','Adaptive']]:[]),['all','All'],['nobasic','No basic'],['exam','Exam+']])}</div>`:''}
       <div class="srow"><div class="lbl"><b>Timing</b><span>Exam pace: ${l===1?'90 s per question':'3 min per question, 4 min per essay part'}. The clock stops while you read explanations.</span></div>${seg('data-tm',c.timing,[['off','Untimed'],['on','Exam pace']])}</div>
       ${adapt?'':`<div class="srow"><div class="lbl"><b>Order</b><span>Shuffle, or keep topics together</span></div>${seg('data-o',c.order,[['shuffle','Shuffled'],['topic','By topic']])}</div>`}
@@ -35295,6 +35313,7 @@ function vPractice(app){
   $$('[data-s]',app).forEach(b=>b.onclick=()=>{ c.source=b.dataset.s; render(); });
   $$('[data-o]',app).forEach(b=>b.onclick=()=>{ c.order=b.dataset.o; render(); });
   $$('[data-km]',app).forEach(b=>b.onclick=()=>{ DB.settings.keepMocks = b.dataset.km==='keep'; save(); render(); });
+  $$('[data-by]',app).forEach(b=>b.onclick=()=>{ DB.settings.beyond = b.dataset.by==='on'; save(); render(); });
   $$('[data-tm]',app).forEach(b=>b.onclick=()=>{ c.timing=b.dataset.tm; render(); });
   $$('[data-d]',app).forEach(b=>b.onclick=()=>{ c.diff=b.dataset.d; render(); });
   $('#start').onclick=()=>startPractice(c);
@@ -35302,6 +35321,7 @@ function vPractice(app){
 function practicePool(c){
   let sets = SETS.filter(s=>s.level===c.level && c.topics.includes(s.topic));
   const held = reservedMockSets(c.level); if(held.size) sets = sets.filter(s=>!held.has(s.id));
+  if(!DB.settings.beyond && c.source!=='bookmarked') sets = sets.filter(s=>!s.beyond); // beyond the 2027 outline: left out unless switched on
   if(c.source==='unseen') sets = sets.filter(s=>s.questions.some(q=>!isSeen(q)));
   if(c.source==='missed') sets = sets.filter(s=>s.questions.some(isMissed));
   if(c.source==='bookmarked') sets = sets.filter(s=>s.questions.some(q=>DB.bookmarks[q.qid]));
@@ -35677,7 +35697,7 @@ function examHelp(){
     <div>${icon('pen')}<span><b>Highlight</b>Select text in a case or question, then choose Highlight. Select a highlight again to remove it.</span></div>
     <div>${icon('layers')}<span><b>Sessions</b>A full mock runs as two sessions with an optional break. Ending a session locks its answers.</span></div>
     <div>${icon('check')}<span><b>Finish</b>Before you end a session or submit, you see every open and flagged question and can jump straight to it.</span></div>
-    <div>${icon('exit')}<span><b>Leaving</b>Leave from the top left and the clock pauses until you return. Closing or reloading the page ends the exam; your browser asks first.</span></div>
+    <div>${icon('exit')}<span><b>Leaving</b>Leave from the top left and the clock pauses until you return. If the page is closed or reloaded, the mock comes back where you left it.</span></div>
   </div></div>`);
 }
 function openNavigator(){ sheet(navPanel(S.exam), (ov,close)=>bindPal(ov,close)); }
@@ -36485,13 +36505,36 @@ window.addEventListener('storage', e=>{
   applyTheme();
   if(!MODAL_OPEN && !isFocus() && !S.cards && (S.view==='home' || S.view==='progress')) render(); else paintChrome();
 });
-/* a mock lives only in memory: the browser asks before the tab is closed or reloaded while one is running, on its break
+/* the browser also asks before the tab is closed or reloaded while one is running, on its break
    or waiting for its essays to be graded */
 window.addEventListener('beforeunload', e=>{ const ex = S.exam; if(ex && ['running','break','grade'].includes(ex.phase)){ e.preventDefault(); e.returnValue = ''; } });
+/* a mock in progress is also kept in this browser every few seconds and whenever the page is hidden, so a reload, a
+   closed tab or a phone discarding the tab does not lose it. It comes back where it was; the time the page was closed
+   is not counted. */
+const EXAM_KEY = KEY + '-exam';
+function saveExam(){
+  try{
+    const ex = S.exam;
+    if(ex && ['running','break','grade'].includes(ex.phase)){
+      if(ex.phase==='running' && !ex.pausedAt && S.view==='exam') paceTick(ex);
+      localStorage.setItem(EXAM_KEY, JSON.stringify(Object.assign({}, ex, {pausedAt: ex.phase==='running' ? (ex.pausedAt || Date.now()) : ex.pausedAt, paceAt:null})));
+    } else localStorage.removeItem(EXAM_KEY);
+  }catch(e){}
+}
+setInterval(saveExam, 4000);
+window.addEventListener('pagehide', saveExam);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') saveExam(); });
+try{
+  const ex = JSON.parse(localStorage.getItem(EXAM_KEY) || 'null');
+  if(ex && Array.isArray(ex.sets) && ex.sets.length && ex.sets.every(id=>SETMAP[id]) && ['running','break','grade'].includes(ex.phase) && ex.level===DB.settings.level){
+    S.exam = ex; S.examRestored = true;
+  } else localStorage.removeItem(EXAM_KEY);
+}catch(e){ try{ localStorage.removeItem(EXAM_KEY); }catch(_){} }
 
 /* ---------- boot ---------- */
 $$('.logo').forEach(el=>el.innerHTML=icon('logo'));
 { const r = readRoute(); S.view = r.view; S.learn.open = r.mod; S.learn.topic = r.grp; } // open the screen named in the address (reload, bookmark)
+if(S.examRestored){ S.view = 'exam'; setTimeout(()=>toast('Your mock was restored where you left it. The time the page was closed was not counted.', 6000), 400); }
 applyTheme();
 render(true);
 ROUTED = true;
