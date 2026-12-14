@@ -1967,7 +1967,7 @@ CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
  ["lognormally distributed, bounded below by zero and skewed to the right.","normally distributed, so it can take negative values in extreme scenarios.","uniformly distributed between the highest and lowest prices observed."],
  0,"If ln(P_T/P_0) is normal, P_T is lognormal: it cannot fall below zero and has a long right tail. This is why the lognormal distribution is used for asset prices, while the normal distribution is used for continuously compounded returns. Prices cannot be negative, so a normal distribution is a poor model for them, and nothing makes prices uniformly distributed over a past range."],
 ["An analyst wants to estimate the distribution of a pension fund's surplus in 20 years, given many interacting risk factors and contributions that depend on the fund's path. The **most appropriate** technique is:",
- ["Monte Carlo simulation, which generates many random paths from assumed distributions.","historical simulation, which replays each past year's returns once in their original order.","a single-scenario forecast, which uses the expected value of each risk factor every year."],
+ ["Monte Carlo simulation, which generates many random paths from assumed distributions.","historical simulation, which draws scenarios only from returns actually observed in the past.","a single-scenario forecast, which uses the expected value of each risk factor every year."],
  0,"Monte Carlo simulation draws thousands of random scenarios from specified distributions and handles path dependence and many interacting variables. Historical simulation is limited to observed history, and a single expected-value scenario says nothing about the dispersion of outcomes."],
 ["Compared with Monte Carlo simulation, a key limitation of historical simulation (resampling past returns) is that it:",
  ["cannot generate outcomes more extreme than those in the historical sample.","requires the analyst to specify a probability distribution for each risk factor.","cannot capture the correlations observed among the risk factors in the past."],
@@ -2748,7 +2748,7 @@ CFA_DATA.mc(1,"Financial Statement Analysis","L1-FSA",[
 ["A bond indenture requires the issuer to keep its plant and equipment insured. This requirement is **best** described as:",
  ["a negative covenant.","an affirmative covenant.","a financial maintenance test."],
  1,"Affirmative covenants state what the issuer must do, such as insuring assets, paying taxes and providing financial statements. Negative covenants restrict what it may do, for example paying dividends or issuing more debt. A financial maintenance test requires a ratio to stay above or below a stated level."],
-["A lessor classifies a lease as a finance lease. At the start of the lease, the lessor **most likely**:",
+["Under IFRS, a lessor classifies a lease as a finance lease. At the start of the lease, the lessor **most likely**:",
  ["keeps the leased asset on its balance sheet and depreciates it.","recognizes a lease liability and a right-of-use asset.","removes the asset and recognizes a lease receivable."],
  2,"In a finance lease the lessor has in substance sold the asset: it derecognizes the asset, records a lease receivable, and then earns interest income on the receivable. Keeping and depreciating the asset is the treatment for an operating lease, and a lease liability with a right-of-use asset is what the lessee records."],
 ["A company has cost of goods sold of 500. During the year its inventory rose by 20, and its average accounts payable were 65. The payables turnover is **closest** to:",
@@ -2757,7 +2757,7 @@ CFA_DATA.mc(1,"Financial Statement Analysis","L1-FSA",[
 ],{from:181});
 
 CFA_DATA.mc(1,"Financial Statement Analysis","L1-FSA",[
-["A company has net income of 600 and 200 common shares outstanding. It also has 1,000 of 6% bonds that are convertible into 50 common shares. The tax rate is 25%. Diluted EPS is **closest** to:",
+["A company has net income of 600 and 200 common shares outstanding all year. It also has 1,000 of 6% bonds, outstanding all year, that are convertible into 50 common shares. The tax rate is 25%. Diluted EPS is **closest** to:",
  ["2.40","2.58","2.64"],
  1,"If converted, the interest of 60 is no longer paid, which adds 60 × (1 − 0.25) = 45 to net income, and 50 shares are added: (600 + 45)/(200 + 50) = 2.58. This is below basic EPS of 3.00, so the bonds are dilutive. 2.40 adds the shares but not the interest saved, and 2.64 adds the interest before tax.",true],
 ["A company that reports under US GAAP and uses LIFO holds inventory with a cost of 100. Its replacement cost is 85, its net realizable value is 95, and net realizable value less a normal profit margin is 80. The inventory should be carried at:",
@@ -2811,7 +2811,7 @@ CFA_DATA.mc(1,"Financial Statement Analysis","L1-FSA",[
 ["Under IAS 7 as it applied before IFRS 18 (effective 2027), a non-financial company may classify interest paid as:",
  ["operating only.","operating or financing.","financing or investing."],
  1,"IFRS allows interest paid to be classified as operating or financing, and interest and dividends received as operating or investing. US GAAP requires interest paid and received and dividends received in operating, with dividends paid in financing. Because IFRS gives a choice between operating and financing, 'operating only' is too narrow, and investing is not a category allowed for interest paid; it is US GAAP that requires interest paid in operating. From 1 January 2027, IFRS 18 removes this choice for non-financial companies: interest paid is financing, and interest and dividends received are investing."],
-["A company begins the year with 100 units of inventory at 10 each and purchases 100 units at 12 each. It sells 150 units. Under LIFO, cost of goods sold is **closest** to:",
+["A company begins the year with 100 units of inventory at 10 each and purchases 100 units at 12 each. It sells 150 units. Using a periodic inventory system under LIFO, cost of goods sold is **closest** to:",
  ["1,600","1,650","1,700"],
  2,"LIFO charges the most recent costs first: 100 × 12 + 50 × 10 = 1,700. FIFO would give 100 × 10 + 50 × 12 = 1,600, and weighted average 150 × 11 = 1,650.",true],
 ["During a period of rising prices and stable inventory quantities, compared with FIFO, a company using LIFO will report:",
@@ -4099,7 +4099,7 @@ CFA_DATA.mc(1,"Fixed Income","L1-FI",[
  ["a step-up coupon.","a deferred coupon.","a payment-in-kind coupon."],
  2,"A payment-in-kind (PIK) coupon lets the issuer pay interest in more bonds, which preserves cash; investors demand a higher yield because their exposure to the issuer grows. A step-up coupon rises on set dates, and a deferred coupon bond pays no interest for an initial period."],
 ["A bond has a make-whole call provision. If the issuer calls the bond, bondholders receive:",
- ["par value, with no compensation for lost coupons.","the present value of the remaining payments.","the price at which the bond was first issued."],
+ ["par value, with no compensation for lost coupons.","the greater of par and the present value of the remaining payments discounted at a benchmark yield plus a small spread.","the price at which the bond was first issued."],
  1,"Under a make-whole call the redemption price is the present value of the bond's remaining cash flows, discounted at the yield of a comparable government security plus a small stated spread. That price is usually well above the market price, so bondholders are compensated and such calls are rare. The redemption price is the greater of par and that present value, so bondholders do not get par alone and lose no coupons, and the original issue price plays no role."],
 ["A loan to one company from a group of banks, each of which provides part of the amount, is **best** described as:",
  ["a bilateral loan.","a syndicated loan.","commercial paper."],
@@ -4431,7 +4431,7 @@ CFA_DATA.mc(1,"Derivatives and Risk Management","L1-DER",[
  ["4,000","71,000","75,000"],
  0,"The short delivers at the forward price and gains when the spot price is below it: payoff = (75 − 71) × 1,000 = 4,000. The long has the opposite payoff, a loss of 4,000. 75,000 and 71,000 are the total contract value at the forward price and the value of the commodity at the spot price, not the payoff.",true],
 ["An interest rate swap is **most** accurately described as equivalent to a series of:",
- ["interest rate options with the same exercise rate.","futures contracts that are settled every day.","forward rate agreements with the same fixed rate."],
+ ["interest rate call options (caps) only, with the same exercise rate.","futures contracts that are settled every day.","forward rate agreements with the same fixed rate."],
  2,"Each swap payment exchanges a fixed rate for the floating rate over one period, which is what a forward rate agreement does. Because one fixed rate is used for every period, the individual agreements are off-market: some have positive and some negative value at the start, summing to zero. Options would pay only when it suits the holder, and a swap is not settled daily like futures."],
 ["Immediately after the daily settlement of a futures contract, the value of the contract to the long is **most likely**:",
  ["zero.","equal to the balance in the margin account.","equal to the day's gain or loss."],
@@ -4886,7 +4886,7 @@ CFA_DATA.mc(1,"Alternative Investments","L1-ALT",[
 /* Batch for Mock 5 (2026-11-12): standard questions from id 181, exam-level from 201 */
 CFA_DATA.mc(1,"Alternative Investments","L1-ALT",[
 ["Compared with investing through a fund, direct investing in private companies **most likely** gives an investor:",
- ["more diversification for the same amount of capital.","more control and lower fees, but a need for in-house expertise.","less concentration risk."],
+ ["more diversification for the same amount of capital.","more control and lower fees, but a need for in-house expertise.","lower fees and less need for in-house expertise."],
  1,"A direct investor chooses and manages the investments itself: it avoids fund fees and keeps full control, but it needs its own specialist staff and usually holds fewer, larger positions, so concentration risk is higher. Diversification with limited capital is an advantage of fund investing."],
 ["During the investment period of a private equity fund, the management fee is **most commonly** calculated as a percentage of:",
  ["the capital that has been invested so far.","the fund's net asset value.","the capital that investors have committed."],
@@ -5086,7 +5086,7 @@ CFA_DATA.mc(1,"Alternative Investments","L1-ALT",[
  ["custody risk of losing the private keys to the coins.","roll costs that cause tracking differences when futures are in contango.","no exposure to bitcoin price volatility, because the futures positions are fully hedged."],
  1,"Futures-based products must roll contracts; in contango, buying more expensive longer-dated contracts creates a negative roll yield and tracking difference versus spot. Custody of keys is a direct holding issue. A futures-based product still carries full exposure to bitcoin's price."],
 ["Which of the following **most likely** causes reported hedge fund index returns to be biased upward?",
- ["Survivorship bias, because failed funds are removed from the index.","Appraisal smoothing, because returns are marked to market daily.","Fee transparency, because fees are deducted before reporting."],
+ ["Survivorship bias, because failed funds are removed from the index.","Appraisal smoothing, because returns are marked to market daily.","Fee netting, because index returns are reported after fees."],
  0,"Hedge fund databases rely on voluntary reporting, and funds that fail stop reporting, so surviving funds overstate average performance. Backfill bias, where funds add prior good returns when joining, has the same effect. Appraisal smoothing understates volatility rather than inflating returns, and deducting fees lowers reported returns."]
 ]);
 CFA_DATA.mc(1,"Portfolio Construction","L1-PM",[
