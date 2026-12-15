@@ -1628,15 +1628,15 @@ CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
 ["When describing big data, the characteristic that refers to the reliability and credibility of the data sources is:",
  ["veracity.","velocity.","variety."],
  0,"Veracity is about how far the data can be trusted, which matters because big data often comes from sources of uneven quality. Velocity is the speed at which data is created and collected, and variety is the range of data types and formats (structured, unstructured, semi-structured)."],
-["An analyst uses an algorithm to sort 2,000 companies into groups with similar financial characteristics, without any target variable or predefined labels. This is **best** described as:",
- ["unsupervised learning.","supervised learning.","reinforcement learning."],
- 0,"Unsupervised learning finds structure, such as clusters, in data that has no labelled outcome. Supervised learning needs a labelled target (for example, defaulted or not) to learn from, and reinforcement learning trains an agent through rewards from its actions over time."],
+["A portfolio that pays 100 in one year with certainty costs 96. A risk-free one-year zero-coupon bond with a face value of 100 costs 95. An investor can **most likely** earn a riskless profit by:",
+ ["buying the portfolio and selling the bond, earning 1 today.","buying the bond and selling the portfolio, earning 1 today.","doing nothing, because both pay 100 in one year."],
+ 1,"Two assets with the same future cash flows must have the same price, or an arbitrage exists. Here the identical payoff of 100 can be bought for 95 (the bond) and sold for 96 (the portfolio), so buying the bond and selling the portfolio earns 1 today with no risk, because the two cash flows of 100 in one year cancel. Buying the dearer asset and selling the cheaper one loses 1, and the equal payoffs are exactly what make the price gap an arbitrage."],
 ["The odds that a company will be acquired this year are stated as 1 to 4. The probability that it will be acquired is **closest** to:",
  ["20%","25%","80%"],
  0,"Odds for an event of a to b mean a probability of a ÷ (a + b): 1 ÷ (1 + 4) = 20%. The figure 25% reads the odds as a fraction (1 ÷ 4), and 80% is the probability that the company is not acquired.",1],
-["A data set records the quarterly earnings per share of one company over 40 quarters. This is **best** described as:",
- ["time-series data.","cross-sectional data.","panel data."],
- 0,"Time-series data are observations of one variable for one subject at successive points in time. Cross-sectional data are observations of many subjects at a single point in time, and panel data combine the two (many subjects, each observed over time)."]
+["An analyst asks a large language model to summarize a company's earnings call. The summary is fluent and confident but includes a revenue figure that the company never reported. This problem is **best** described as:",
+ ["overfitting.","a hallucination.","data snooping."],
+ 1,"Generative models such as large language models produce text by predicting likely words, so they can state false facts fluently and with confidence; this is called a hallucination, and it is why their output must be checked against the source. Overfitting is a model that fits its training data too closely and predicts new data poorly. Data snooping is finding patterns by searching the same data set over and over."]
 ],{from:111});
 
 CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
@@ -1667,12 +1667,12 @@ CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
 ],{from:131,diff:"exam"});
 /* Batch for Mock 4 (2026-11-12): standard questions from id 141, exam-level from 161 */
 CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
-["An investor deposits 10,000 in an account that pays a stated annual rate of 6%, compounded monthly. The value of the account after five years is **closest** to:",
- ["13,000","13,382","13,489"],
- 2,"Future value = 10,000 × (1 + 0.06/12)^60 = 10,000 × 1.005^60 = 13,489. 13,382 uses annual compounding (1.06^5), and 13,000 uses simple interest of 600 a year.",true],
-["An account pays a stated annual rate of 8% with continuous compounding. Its effective annual rate is **closest** to:",
- ["8.00%","8.24%","8.33%"],
- 2,"With continuous compounding, effective annual rate = e^0.08 − 1 = 8.33%. 8.24% is the result of quarterly compounding, (1.02)^4 − 1, and 8.00% is the stated rate, which equals the effective rate only with annual compounding.",true],
+["The capital market line shows a portfolio whose standard deviation is higher than that of the market portfolio. This portfolio is **most likely** formed by:",
+ ["holding a mix of the market portfolio and the risk-free asset.","holding risky assets other than the market portfolio.","borrowing at the risk-free rate to invest more than 100% in the market portfolio."],
+ 2,"Every portfolio on the capital market line combines the risk-free asset with the market portfolio. To the left of the market portfolio the investor lends (holds some of the risk-free asset); to the right, beyond the market's standard deviation, the investor borrows at the risk-free rate and invests more than 100% of its own money in the market. Portfolios of other risky assets lie below the line, not on it."],
+["An analyst estimates a portfolio's 5% one-day value at risk by historical simulation, using the portfolio's 1,000 most recent daily returns. The VaR is **most likely** found by:",
+ ["ranking the 1,000 returns and taking the loss at the 50th-worst outcome.","subtracting 1.65 standard deviations from the mean daily return.","drawing random returns from a normal distribution fitted to the data."],
+ 0,"Historical simulation applies past returns to today's portfolio and reads VaR straight from the resulting distribution: with 1,000 outcomes, 5% is 50 outcomes, so the 5% VaR is the loss at about the 50th-worst result. Mean minus 1.65 standard deviations is the parametric (variance–covariance) method, which assumes normal returns. Drawing random returns from a fitted distribution is Monte Carlo simulation."],
 ["A fund's returns over five years are 4%, 6%, 8%, 10% and 12%. The mean absolute deviation of the returns is **closest** to:",
  ["2.4%","2.8%","3.2%"],
  0,"The mean is 8%. The absolute deviations are 4, 2, 0, 2 and 4, which average 12/5 = 2.4%. 2.8% is the population standard deviation (√8) and 3.2% is the sample standard deviation (√10); both square the deviations, which gives more weight to the large ones.",true],
@@ -1709,9 +1709,9 @@ CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
 ],{from:141});
 
 CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
-["An investment will make four annual payments of 10,000, with the first payment at the end of year 4. At a discount rate of 5%, the present value of the payments today is **closest** to:",
- ["29,173","30,631","35,460"],
- 1,"The value of the four payments one period before the first, at the end of year 3, is 10,000 × [1 − 1.05^−4]/0.05 = 35,460. Discounting three more years gives 35,460/1.05³ = 30,631. 35,460 forgets the deferral, and 29,173 discounts for four years instead of three.",true],
+["The one-year spot rate is 2.00% and the two-year spot rate is 3.50%, both with annual compounding. The one-year rate one year from now implied by these rates, which rules out arbitrage, is **closest** to:",
+ ["2.75%","3.50%","5.02%"],
+ 2,"Investing for two years at the two-year rate must give the same result as investing for one year and rolling over at the implied forward rate: 1.035² = 1.02 × (1 + f), so f = 1.071225 / 1.02 − 1 = 5.02%. 2.75% averages the two spot rates, and 3.50% is the two-year spot rate itself. The forward rate is above both spot rates because the curve slopes upward.",true],
 ["An analyst will choose 3 stocks from a list of 8 to form an equally weighted portfolio. The number of different portfolios she can form is:",
  ["56","336","512"],
  0,"The order of the stocks does not matter, so this is a combination: 8!/(3! × 5!) = (8 × 7 × 6)/6 = 56. 336 is the number of permutations, which counts the same three stocks in different orders as different, and 512 is 8³, which would allow the same stock to be chosen more than once.",true],
@@ -1748,9 +1748,9 @@ CFA_DATA.mc(1,"Quantitative Methods","L1-QM",[
 ["A sample of four annual returns is 2%, 4%, 6% and 8%. The sample standard deviation is **closest** to:",
  ["2.24%","2.58%","6.67%"],
  1,"The mean is 5%. Squared deviations are 9, 1, 1 and 9, which sum to 20. Sample variance = 20/(4 − 1) = 6.67, and the standard deviation = √6.67 = 2.58%. 2.24% divides by n instead of n − 1, giving the population figure, and 6.67 is the variance, not the standard deviation.",true],
-["Over twenty years, a country's ice cream sales and its number of sunburn cases are highly correlated. The **most likely** explanation is that:",
- ["ice cream causes sunburn.","both are driven by a third variable, hot weather.","the correlation was calculated incorrectly."],
- 1,"A high correlation does not show that one variable causes the other. Here both respond to a third variable, hot weather, which makes the relationship between them spurious. The calculation can be perfectly correct and still say nothing about cause and effect."],
+["The joint probabilities of the state of the economy and a stock's annual return are: expansion and +20%, 0.30; expansion and 0%, 0.20; expansion and −10%, 0.10; recession and +20%, 0.05; recession and 0%, 0.15; recession and −10%, 0.20. The stock's expected return given an expansion is **closest** to:",
+ ["4.00%","5.00%","8.33%"],
+ 2,"The probability of an expansion is 0.30 + 0.20 + 0.10 = 0.60. The conditional probabilities are the joint probabilities divided by 0.60, so E(R | expansion) = (0.30 × 20% + 0.20 × 0% + 0.10 × −10%) / 0.60 = 5% / 0.60 = 8.33%. 5.00% forgets to divide by the probability of an expansion, and 4.00% is the unconditional expected return over both states.",true],
 ["A manager will divide 8 analysts into three teams of 4, 3 and 1. The number of different ways this can be done is:",
  ["35","56","280"],
  2,"This is a labeling (multinomial) problem: 8!/(4! × 3! × 1!) = 40,320/(24 × 6 × 1) = 280. 56 is the number of ways to choose only the team of three, and 35 is the number of ways to choose three from seven.",true],
@@ -5643,7 +5643,6 @@ CFA_DATA.beyond({
   "L1-QM-121":"Odds and counting rules are not in the 2027 Level I outline",
   "L1-QM-138":"Counting rules (permutations) are not in the 2027 Level I outline",
   "L1-QM-186":"Counting rules (multinomial) are not in the 2027 Level I outline",
-  "L1-QM-122":"Data types (time series, cross-section) are not in the 2027 Level I outline",
   "L1-QM-326":"Data types (time series, cross-section) are not in the 2027 Level I outline",
   "L1-EQ-06":"Market efficiency has no learning module in the 2027 Level I outline",
   "L1-EQ-07":"Market efficiency has no learning module in the 2027 Level I outline",
@@ -5717,7 +5716,7 @@ CFA_DATA.beyond({
 });
 /* difficulty tags corrected after the December 2026 review: "hard" items that are ordinary exam-level questions, and
    "exam" items that are one-step recall */
-CFA_DATA.retag({"L1-DER-101":"exam","L1-DER-102":"exam","L1-DER-103":"exam","L1-DER-104":"exam","L1-DER-105":"exam","L1-DER-241":"exam","L1-DER-242":"exam","L1-DER-243":"exam","L1-DER-246":"exam","L1-DER-247":"exam","L1-DER-248":"exam","L1-DER-249":"exam","L1-DER-250":"exam","L1-ALT-101":"exam","L1-ALT-104":"exam","L1-ALT-105":"exam","L1-ALT-242":"exam","L1-ALT-244":"exam","L1-ALT-245":"exam","L1-ALT-248":"exam","L1-ALT-249":"exam","L1-ALT-250":"exam","L1-FI-103":"exam","L1-FI-104":"exam","L1-FI-105":"exam","L1-FSA-101":"exam","L1-FSA-102":"exam","L1-FSA-104":"exam","L1-PM-101":"exam","L1-PM-104":"exam","L1-PM-242":"exam","L1-PM-243":"exam","L1-PM-105":"core","L1-PM-131":"core","L1-PM-132":"core","L1-PM-202":"core","L1-PM-217":"core","L1-PM-59":"core","L1-QM-101":"exam","L1-QM-103":"exam","L1-QM-371":"exam","L1-QM-372":"exam","L1-QM-378":"exam","L1-QM-377":"basic","L1-QM-379":"basic","L1-QM-359":"core","L1-QM-360":"core","L1-QM-361":"core","L1-EQ-101":"exam","L1-EQ-102":"exam","L1-EQ-104":"exam","L1-EQ-58":"core","L1-EQ-164":"core","L1-EQ-335":"basic","L1-EQ-336":"basic","L1-ETH-101":"exam","L1-ETH-102":"exam","L1-ETH-103":"exam","L1-ETH-104":"exam","L1-ETH-105":"exam","L1-ETH-161":"core","L1-ETH-166":"core","L1-ETH-205":"core","L1-ETH-206":"core","L1-ETH-207":"core","L1-ETH-332":"core","L1-ECON-104":"exam","L1-FI-57":"core","L1-FI-61":"core","L1-FI-62":"core","L1-FI-136":"core","L1-FI-167":"core","L1-FI-168":"core","L1-FI-205":"core","L1-FI-206":"core","L1-DER-58":"core","L1-DER-62":"core","L1-DER-203":"core","L1-DER-211":"core","L1-DER-215":"core","L1-DER-222":"core","L1-DER-234":"core","L1-FSA-207":"core","L1-FSA-208":"core","L1-FSA-167":"core","L1-FSA-64":"core"});
+CFA_DATA.retag({"L1-QM-185":"exam","L1-DER-101":"exam","L1-DER-102":"exam","L1-DER-103":"exam","L1-DER-104":"exam","L1-DER-105":"exam","L1-DER-241":"exam","L1-DER-242":"exam","L1-DER-243":"exam","L1-DER-246":"exam","L1-DER-247":"exam","L1-DER-248":"exam","L1-DER-249":"exam","L1-DER-250":"exam","L1-ALT-101":"exam","L1-ALT-104":"exam","L1-ALT-105":"exam","L1-ALT-242":"exam","L1-ALT-244":"exam","L1-ALT-245":"exam","L1-ALT-248":"exam","L1-ALT-249":"exam","L1-ALT-250":"exam","L1-FI-103":"exam","L1-FI-104":"exam","L1-FI-105":"exam","L1-FSA-101":"exam","L1-FSA-102":"exam","L1-FSA-104":"exam","L1-PM-101":"exam","L1-PM-104":"exam","L1-PM-242":"exam","L1-PM-243":"exam","L1-PM-105":"core","L1-PM-131":"core","L1-PM-132":"core","L1-PM-202":"core","L1-PM-217":"core","L1-PM-59":"core","L1-QM-101":"exam","L1-QM-103":"exam","L1-QM-371":"exam","L1-QM-372":"exam","L1-QM-378":"exam","L1-QM-377":"basic","L1-QM-379":"basic","L1-QM-359":"core","L1-QM-360":"core","L1-QM-361":"core","L1-EQ-101":"exam","L1-EQ-102":"exam","L1-EQ-104":"exam","L1-EQ-58":"core","L1-EQ-164":"core","L1-EQ-335":"basic","L1-EQ-336":"basic","L1-ETH-101":"exam","L1-ETH-102":"exam","L1-ETH-103":"exam","L1-ETH-104":"exam","L1-ETH-105":"exam","L1-ETH-161":"core","L1-ETH-166":"core","L1-ETH-205":"core","L1-ETH-206":"core","L1-ETH-207":"core","L1-ETH-332":"core","L1-ECON-104":"exam","L1-FI-57":"core","L1-FI-61":"core","L1-FI-62":"core","L1-FI-136":"core","L1-FI-167":"core","L1-FI-168":"core","L1-FI-205":"core","L1-FI-206":"core","L1-DER-58":"core","L1-DER-62":"core","L1-DER-203":"core","L1-DER-211":"core","L1-DER-215":"core","L1-DER-222":"core","L1-DER-234":"core","L1-FSA-207":"core","L1-FSA-208":"core","L1-FSA-167":"core","L1-FSA-64":"core"});
 /* topics corrected after the December 2026 review against the 2027 outline: index calculations belong to Quantitative
    Methods (Benchmarking Returns), machine learning to Quantitative Methods (financial data science), behavioral biases to
    Portfolio Construction, money markets, bond indexes and covenants to Fixed Income */
