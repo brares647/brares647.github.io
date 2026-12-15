@@ -36638,7 +36638,7 @@ function vProgress(app){
     </div>
     <div class="panel"><div class="panel-head"><div><h2>Accuracy by topic</h2><p>Based on the most recent attempt at each question</p></div></div>${TOPICS[l].map(t=>{ const v=ts[t]; return topicRow(t,`${v.attempted} / ${v.total} answered`,pct(v.score,v.attempted),v.attempted>0,{tag:readyTag(v)}); }).join('')}</div>
     ${l===1?`<div class="panel"><div class="panel-head"><div><h2>Practice level by topic</h2><p>Adaptive practice starts each topic at this level. Select a topic to practice it.</p></div></div>${TOPICS[l].map(t=>{ const h=tierHint(l,t), i=h.have.indexOf(h.t); return `<button class="trow lv" data-ptopic="${esc(t)}" title="Practice ${esc(t)}"><div class="tname"><div class="tn"><span>${esc(t)}</span></div><small>${esc(h.hint)}</small></div><div class="ladder" role="img" aria-label="Level ${i+1} of ${h.have.length}">${h.have.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="val">${TIERS[h.t]}</div>${icon('chevR','chev')}</button>`; }).join('')}</div>`:''}
-    ${exams.length?`<div class="panel"><div class="panel-head"><h2>Exam history</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Score</th><th>Points</th><th>Time</th><th>Weakest topic</th><th></th></tr></thead><tbody>${exams.slice().reverse().map(e=>{ const w=weakestOf(e); return `<tr><td>${fmtDate(e.date)}</td><td><span class="score ${barCls(e.score)}">${e.score}%</span></td><td>${e.correct} / ${e.total}</td><td>${fmtTime(e.duration)}</td><td>${w?esc(short(w[0]))+' · '+pct(w[1].c,w[1].n)+'%':''}</td><td>${canOpenExam(e)?`<button class="btn ghost sm" data-exam="${DB.exams.indexOf(e)}">Open</button>`:''}</td></tr>`; }).join('')}</tbody></table></div></div>`:''}
+    ${exams.length?`<div class="panel"><div class="panel-head"><h2>Exam history</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Score</th><th>Points</th><th>Time</th><th>Weakest topic</th><th></th></tr></thead><tbody>${exams.slice().reverse().map(e=>{ const w=weakestOf(e); return `<tr><td>${fmtDate(e.date)}</td><td><span class="score ${barCls(e.score)}">${e.score}%</span></td><td>${e.correct} / ${e.total}</td><td>${fmtTime(e.duration)}</td><td>${w?esc(short(w[0]))+' · '+pct(w[1].c,w[1].n)+'%':''}</td><td style="white-space:nowrap;text-align:right">${canOpenExam(e)?`<button class="btn ghost sm" data-exam="${DB.exams.indexOf(e)}">Open</button>`:''}<button class="btn ghost icon sm" data-delexam="${DB.exams.indexOf(e)}" title="Delete this result" aria-label="Delete this result">${icon('trash')}</button></td></tr>`; }).join('')}</tbody></table></div></div>`:''}
     <div class="panel"><div class="panel-head"><div><h2>Your data</h2><p>${totalAttempts} attempts and ${Object.keys(DB.bookmarks).length} bookmarks across all levels, stored in this browser only</p></div></div>
       <div class="panel-body row"><button class="btn" id="exp">${icon('download')}Export progress</button><label class="btn">${icon('upload')}Import progress<input type="file" id="imp" accept="application/json" class="hidden"></label><span class="grow"></span><button class="btn danger" id="reset">${icon('trash')}Reset all progress</button></div>
     </div>
@@ -36660,6 +36660,18 @@ function vProgress(app){
     DB = d; if(mockInProgress()) DB.settings.level = S.exam.level; // a mock in progress keeps its level
     save(); applyTheme(); render(); toast('Progress imported');
   }; rd.readAsText(f); };
+  /* a mock that was abandoned, or taken by mistake, can be removed from the history; answers already given stay in the
+     question history, and a fixed mock with no other attempt counts as not taken again (its questions leave practice) */
+  $$('[data-delexam]',app).forEach(b=>b.onclick=async()=>{
+    const e = DB.exams[+b.dataset.delexam]; if(!e) return;
+    const name = e.form && formOf(e.form) ? formOf(e.form).name : 'mock';
+    const only = !!e.form && DB.exams.filter(x=>x.form===e.form).length===1;
+    const body = 'The '+e.score+'% from '+fmtDate(e.date)+' leaves your exam history and the score chart. Answers you gave in it still count in your question history.'
+      + (only ? ' '+name+' will count as not taken, so its questions stay out of practice until you take it.' : '') + ' This cannot be undone.';
+    if(!await modal({title:'Delete this '+name+' result?', body, ok:'Delete result', cancel:'Keep it', danger:true})) return;
+    const i = DB.exams.indexOf(e); if(i<0) return;
+    DB.exams.splice(i,1); save(); render(); toast('Result deleted');
+  });
   $('#reset').onclick=async()=>{ if(await modal({title:'Reset all progress?', body:'This deletes your history, bookmarks and exam results for every level. It cannot be undone.', ok:'Delete everything', cancel:'Cancel', danger:true})){ DB=blank(DB.settings); save(); render(); toast('Progress reset'); } };
 }
 function drawChart(){
