@@ -907,10 +907,15 @@ window.CFA_DATA = {
   /* Deterministic option rotation so the correct letter is spread evenly across A/B/C.
      Numeric answer sets (which exams list in ascending order) are left untouched.
      The rotation depends only on the question id, so it is stable across sessions. */
+  /* option sets whose order means something: numbers (listed in ascending order, as on the exam) and named items
+     (Portfolio A, B, C...). Neither rotate() nor the per-attempt shuffle in the app reorders them. */
+  keepsOrder(opts){
+    return opts.every(o=>/^[\s(]*[−+\-±]?\s*[0-9]/.test(o))
+      || opts.every(o=>/^(Portfolio|Client|Peer|Fund|Company|Manager|Investor|Bond|Stock|Scenario|Alternative|Situation|Event|Statement|Practice|Item|Finding|Level|Sub-portfolio|Mandate|Decision)\s+[A-Z0-9]+\b/.test(o));
+  },
   rotate(q, key){
     if(!q.options || q.options.length!==3) return q;
-    if(q.options.every(o=>/^[\s(]*[−+\-±]?\s*[0-9]/.test(o))) return q;
-    if(q.options.every(o=>/^(Portfolio|Client|Peer|Fund|Company|Manager|Investor|Bond|Stock|Scenario|Alternative|Situation|Event|Statement|Practice|Item|Finding|Level|Sub-portfolio|Mandate|Decision)\s+[A-Z0-9]+\b/.test(o))) return q;
+    if(this.keepsOrder(q.options)) return q;
     let h=0; for(let i=0;i<key.length;i++) h=(h*31 + key.charCodeAt(i))>>>0;
     const r=h%3; if(!r) return q;
     q.options=[0,1,2].map(i=>q.options[(i+r)%3]);
@@ -34286,6 +34291,20 @@ const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 const LEVELS = {1:'Level I',2:'Level II',3:'Level III'};
 const ROMAN = {1:'I',2:'II',3:'III'};
 const LETTERS = ['A','B','C','D'];
+/* Answer options appear in a new random order on each attempt (DB.settings.shuffle, on unless switched off), so a
+   repeat attempt tests the idea, not a remembered letter. Answers are still stored by the option's position in
+   q.options; the order shown is kept in the question's state as st.o (display position -> option index), so it stays
+   the same for the whole attempt and in its review. A state without st.o, such as an older saved mock, shows the
+   bank's order. */
+const optOrder = (q,st)=>{ const n=q.options.length, o=st && st.o;
+  return Array.isArray(o) && o.length===n && o.slice().sort((a,b)=>a-b).every((x,i)=>x===i) ? o : [...Array(n).keys()]; };
+function newOrder(q){
+  const a = [...Array(q.options.length).keys()];
+  if(DB.settings.shuffle===false || D.keepsOrder(q.options)) return a;
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+const letterOf = (q,st,i)=>LETTERS[optOrder(q,st).indexOf(i)];
 const KEY = 'cfa-practice-v1';
 const SHORT = {"Ethical and Professional Standards":"Ethics","Quantitative Methods":"Quant","Financial Statement Analysis":"FSA","Equity Investments":"Equity","Alternative Investments":"Alternatives","Portfolio Management":"Portfolio Mgmt","Performance Measurement":"Performance","Derivatives and Risk Management":"Derivatives & Risk","Portfolio Management Pathway":"PM pathway","Private Wealth Pathway":"Private wealth","Private Markets Pathway":"Private markets"};
 const short = t=>SHORT[t]||t;
@@ -34816,7 +34835,7 @@ function openPastExam(i){
   const r = DB.exams[i]; if(!r || !canOpenExam(r)) return;
   if(S.exam && !['report','review'].includes(S.exam.phase)){ toast('Finish or submit the mock in progress first.'); return; }
   const states = {};
-  Object.entries(r.answers||{}).forEach(([qid,a])=>{ states[qid] = {choice:a.c==null?null:a.c, rubric:a.r, text:a.t}; });
+  Object.entries(r.answers||{}).forEach(([qid,a])=>{ states[qid] = {choice:a.c==null?null:a.c, rubric:a.r, text:a.t, o:a.o}; });
   S.exam = {level:r.level, sets:r.sets.slice(), pos:0, states, flags:{}, struck:{}, hl:r.hl||{}, time:r.time||{}, totalSec:examSeconds(r.level,r.sets), result:r, phase:'report', finalized:true, past:true};
   S.vigCollapsed = null; S.view='exam'; render(true); window.scrollTo(0,0);
 }
@@ -34989,7 +35008,8 @@ function learnBox(q){
 function renderMC(q, num, state, mode){
   const chosen = state.choice;
   const revealed = mode==='review' || (mode==='practice' && state.revealed);
-  const opts = q.options.map((o,i)=>{
+  const ord = optOrder(q,state);
+  const opts = ord.map((i,pos)=>{ const o = q.options[i];
     let cls='opt', end='';
     if(!revealed && chosen===i) cls+=' sel';
     if(revealed){
@@ -34998,17 +35018,17 @@ function renderMC(q, num, state, mode){
       else if(chosen===i){ cls+=' wrong'; end=`<span class="oend bad">${icon('x')}<span>Your answer</span></span>`; }
       else cls+=' dim';
     }
-    const btn = `<button type="button" class="${cls}" data-q="${q.qid}" data-i="${i}" ${revealed?'aria-disabled="true"':`aria-pressed="${chosen===i}"`}><span class="let">${LETTERS[i]}</span><span class="otext">${inline(o)}</span>${end}</button>`;
+    const btn = `<button type="button" class="${cls}" data-q="${q.qid}" data-i="${i}" ${revealed?'aria-disabled="true"':`aria-pressed="${chosen===i}"`}><span class="let">${LETTERS[pos]}</span><span class="otext">${inline(o)}</span>${end}</button>`;
     if(mode!=='exam') return btn;
     // exam screens let candidates strike out options they have ruled out
     const struck = !!(state.struck && state.struck[i]);
-    return `<div class="optwrap${struck?' struck':''}">${btn}<button type="button" class="strike" data-strike="${q.qid}" data-i="${i}" aria-pressed="${struck}" title="${struck?'Restore':'Strike out'} option ${LETTERS[i]}" aria-label="${struck?'Restore':'Strike out'} option ${LETTERS[i]}">${icon('x')}</button></div>`;
+    return `<div class="optwrap${struck?' struck':''}">${btn}<button type="button" class="strike" data-strike="${q.qid}" data-i="${i}" aria-pressed="${struck}" title="${struck?'Restore':'Strike out'} option ${LETTERS[pos]}" aria-label="${struck?'Restore':'Strike out'} option ${LETTERS[pos]}">${icon('x')}</button></div>`;
   }).join('');
   let ex='';
   if(revealed){
     const ok = chosen===q.answer;
-    const head = state.browse ? `<div class="explain-head neutral">${icon('info')}Answer ${LETTERS[q.answer]}</div>`
-      : `<div class="explain-head ${ok?'ok':'bad'}">${icon(ok?'checkCircle':'xCircle')}${chosen==null?'Not answered':(ok?'Correct':'Incorrect')} · answer ${LETTERS[q.answer]}</div>`;
+    const head = state.browse ? `<div class="explain-head neutral">${icon('info')}Answer ${LETTERS[ord.indexOf(q.answer)]}</div>`
+      : `<div class="explain-head ${ok?'ok':'bad'}">${icon(ok?'checkCircle':'xCircle')}${chosen==null?'Not answered':(ok?'Correct':'Incorrect')} · answer ${LETTERS[ord.indexOf(q.answer)]}</div>`;
     const r = mode==='practice' && DB.srs[q.qid], gap = r && r.due-today();
     const back = r && gap>0 ? `<div class="explain-foot">${icon('review')}${ok?'Next review':'Comes back for review'} ${gap===1?'tomorrow':'on '+fmtDayNum(r.due)}</div>` : '';
     let why = '';
@@ -35077,6 +35097,7 @@ function renderCR(q, num, state, mode){
 function renderSet(set, startNum, states, mode){
   const kind = set.type==='cr' ? `<span class="tag">${icon('pen')}Constructed response</span>` : set.type==='set' ? `<span class="tag">${icon('layers')}Item set · ${set.questions.length} questions</span>` : '';
   const meta = `<div class="setmeta"><span class="tag">${esc(set.topic)}</span>${kind}<span class="mono">${esc(set.id)}</span></div>`;
+  if(mode==='practice' || mode==='exam') set.questions.forEach(q=>{ if(q.kind==='cr' || !q.options) return; const st=states[q.qid]=states[q.qid]||{}; if(!st.o) st.o=newOrder(q); });
   const qs = set.questions.map((q,i)=>{ const st=states[q.qid]||{}; return q.kind==='cr' ? renderCR(q,startNum+i,st,mode) : renderMC(q,startNum+i,st,mode); }).join('');
   if(!set.vignette) return `<div class="single">${meta}${qs}</div>`;
   const col = S.vigCollapsed===set.id;
@@ -35542,6 +35563,7 @@ function vPractice(app){
       <div class="srow"><div class="lbl"><b>Session length</b><span>Number of ${unit}</span></div>${seg('data-n',c.count,[[5,'5'],[10,'10'],[20,'20'],[40,'40'],['all','All']])}</div>
       <div class="srow"><div class="lbl"><b>Questions from</b><span>Filter by your history</span></div>${seg('data-s',c.source,[['all','All'],['unseen','Unseen'],['missed','Missed'],['bookmarked','Bookmarked']])}</div>
       ${(D.mockForms&&D.mockForms[l]||[]).length?`<div class="srow"><div class="lbl"><b>Mock questions</b><span>${DB.settings.keepMocks===false?'Questions from the full mocks are mixed into practice':`${plural(reservedMockSets(l).size,unitOf(l,1))} from the full mocks you have not taken are held back, so each mock is new when you sit it`}</span></div>${seg('data-km',DB.settings.keepMocks===false?'use':'keep',[['keep','Keep for mocks'],['use','Include']])}</div>`:''}
+      <div class="srow"><div class="lbl"><b>Answer order</b><span>${DB.settings.shuffle===false?'Options always appear in the same order':'Options appear in a new order on each attempt, so you recall the answer and not its letter; number answers stay in ascending order'}</span></div>${seg('data-shuf',DB.settings.shuffle===false?'off':'on',[['on','Shuffle'],['off','Fixed']])}</div>
       ${SETS.some(s=>s.level===l && s.beyond)?`<div class="srow"><div class="lbl"><b>Beyond the 2027 outline</b><span>${DB.settings.beyond?'Questions on topics no longer in the 2027 outline are mixed into practice':'Questions on topics no longer in the 2027 outline are left out of practice (bookmarked ones still show)'}</span></div>${seg('data-by',DB.settings.beyond?'on':'off',[['off','Leave out'],['on','Include']])}</div>`:''}
       ${hasDiff?`<div class="srow"><div class="lbl"><b>Difficulty</b><span>${adapt?'Opens with a few very easy warm-ups, then your level in each topic, easy to hard. A topic moves up after 70% on its latest 10 questions':'Intro and Basic questions check a definition or a one-step idea'}</span></div>${seg('data-d',c.diff,[...(l===1?[['adaptive','Adaptive']]:[]),['all','All'],['nobasic','No basic'],['exam','Exam+']])}</div>`:''}
       <div class="srow"><div class="lbl"><b>Timing</b><span>Exam pace: ${l===1?'90 s per question':'3 min per question, 4 min per essay part'}. The clock stops while you read explanations.</span></div>${seg('data-tm',c.timing,[['off','Untimed'],['on','Exam pace']])}</div>
@@ -35557,6 +35579,7 @@ function vPractice(app){
   $$('[data-o]',app).forEach(b=>b.onclick=()=>{ c.order=b.dataset.o; render(); });
   $$('[data-km]',app).forEach(b=>b.onclick=()=>{ DB.settings.keepMocks = b.dataset.km==='keep'; save(); render(); });
   $$('[data-by]',app).forEach(b=>b.onclick=()=>{ DB.settings.beyond = b.dataset.by==='on'; save(); render(); });
+  $$('[data-shuf]',app).forEach(b=>b.onclick=()=>{ DB.settings.shuffle = b.dataset.shuf==='on'; save(); render(); });
   $$('[data-tm]',app).forEach(b=>b.onclick=()=>{ c.timing=b.dataset.tm; render(); });
   $$('[data-d]',app).forEach(b=>b.onclick=()=>{ c.diff=b.dataset.d; render(); });
   $('#start').onclick=()=>startPractice(c);
@@ -35967,7 +35990,7 @@ function strikeExam(qid,i){
   const st = S.exam.states[qid] = S.exam.states[qid]||{}; st.struck = st.struck||{};
   st.struck[i] = !st.struck[i];
   const b = $(`.strike[data-strike="${qid}"][data-i="${i}"]`); if(!b) return;
-  const on = st.struck[i], lab = `${on?'Restore':'Strike out'} option ${LETTERS[i]}`;
+  const on = st.struck[i], lab = `${on?'Restore':'Strike out'} option ${letterOf(QMAP[qid],st,i)}`;
   b.closest('.optwrap').classList.toggle('struck',on); b.setAttribute('aria-pressed',on); b.title=lab; b.setAttribute('aria-label',lab);
 }
 /* highlighter for running mocks: select text in a case or question stem to mark it, tap a mark to remove it.
@@ -36167,7 +36190,7 @@ function finalizeExam(){
   ex.sets.forEach(id=>SETMAP[id].questions.forEach(q=>{ const st=ex.states[q.qid]||{}, k=q.kind==='cr'?'cr':'mc'; parts[k].c += q.kind==='cr' ? crEarned(q,st.rubric)/q.points : (st.choice===q.answer?1:0); parts[k].n++; }));
   // answers, highlights and time per set are kept so the mock can be reopened and reviewed later
   const answers = {};
-  ex.sets.forEach(id=>SETMAP[id].questions.forEach(q=>{ const st=ex.states[q.qid]; if(!st) return; answers[q.qid] = q.kind==='cr' ? {r:st.rubric, t:st.text||''} : {c:st.choice==null?null:st.choice}; }));
+  ex.sets.forEach(id=>SETMAP[id].questions.forEach(q=>{ const st=ex.states[q.qid]; if(!st) return; answers[q.qid] = q.kind==='cr' ? {r:st.rubric, t:st.text||''} : Object.assign({c:st.choice==null?null:st.choice}, Array.isArray(st.o) ? {o:st.o} : {}); }));
   const time = {}; Object.entries(ex.time||{}).forEach(([id,s])=>time[id]=Math.round(s));
   ex.result = {date:ex.submittedAt, level:ex.level, total, correct:r1(correct), score:pct(correct,total), duration:Math.round(ex.duration), byTopic, sets:ex.sets, answers, time, hl:ex.hl||{}, parts};
   if(ex.form) ex.result.form = ex.form;
@@ -36742,13 +36765,13 @@ document.addEventListener('keydown',e=>{
     if(k==='Enter'){ if(!onBtn) click('#next'); return; }
     if(k==='ArrowRight') return click('#next');
     if(k==='ArrowLeft') return click('#prev');
-    if(idx>=0){ const q=set.questions.find(q=>q.kind==='mc' && !(p.states[q.qid]&&p.states[q.qid].revealed)); if(q && idx<q.options.length){ e.preventDefault(); answerPractice(q.qid,idx); } }
+    if(idx>=0){ const q=set.questions.find(q=>q.kind==='mc' && !(p.states[q.qid]&&p.states[q.qid].revealed)); if(q && idx<q.options.length){ e.preventDefault(); answerPractice(q.qid,optOrder(q,p.states[q.qid])[idx]); } }
     return;
   }
   if(S.view==='exam' && S.exam && (S.exam.phase==='running'||S.exam.phase==='review')){
     if(k==='ArrowRight') return click('#next');
     if(k==='ArrowLeft') return click('#prev');
-    if(S.exam.phase==='running' && S.exam.level===1 && idx>=0){ const q=SETMAP[S.exam.sets[S.exam.pos]].questions[0]; if(idx<q.options.length){ e.preventDefault(); selectExam(q.qid,idx,true); } }
+    if(S.exam.phase==='running' && S.exam.level===1 && idx>=0){ const q=SETMAP[S.exam.sets[S.exam.pos]].questions[0]; if(idx<q.options.length){ e.preventDefault(); selectExam(q.qid,optOrder(q,S.exam.states[q.qid])[idx],true); } }
   }
 });
 if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ applyTheme(); if(S.view==='progress') drawChart(); });
