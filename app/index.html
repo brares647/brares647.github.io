@@ -962,6 +962,9 @@ window.CFA_DATA = {
   beyond(map){ this.items.forEach(it=>{ if(map[it.id]) it.beyond=map[it.id]; }); },
   /* correct difficulty tags after review: map id -> 'basic' | 'core' (no tag) | 'exam' | 'hard' */
   retag(map){ this.items.forEach(it=>{ const d=map[it.id]; if(!d) return; if(d==='core') delete it.diff; else it.diff=d; }); },
+  /* move questions written under one topic to the topic whose outline covers them, keeping their ids (and so their history);
+     map id -> topic. filedAs keeps the old topic, so a fixed mock can swap them for a question of the topic they filled */
+  retopic(map){ this.items.forEach(it=>{ const t=map[it.id]; if(!t || t===it.topic) return; it.filedAs=it.topic; it.topic=t; }); },
   set(level, topic, id, vignette, rows){
     this.items.push({id, level, topic, type:'set', vignette, questions:rows.map((r,i)=>this.rotate({stem:r[0], options:r[1], answer:r[2], explanation:r[3], calc:!!r[4]}, id+'#'+(i+1)))});
   },
@@ -5715,6 +5718,10 @@ CFA_DATA.beyond({
 /* difficulty tags corrected after the December 2026 review: "hard" items that are ordinary exam-level questions, and
    "exam" items that are one-step recall */
 CFA_DATA.retag({"L1-DER-101":"exam","L1-DER-102":"exam","L1-DER-103":"exam","L1-DER-104":"exam","L1-DER-105":"exam","L1-DER-241":"exam","L1-DER-242":"exam","L1-DER-243":"exam","L1-DER-246":"exam","L1-DER-247":"exam","L1-DER-248":"exam","L1-DER-249":"exam","L1-DER-250":"exam","L1-ALT-101":"exam","L1-ALT-104":"exam","L1-ALT-105":"exam","L1-ALT-242":"exam","L1-ALT-244":"exam","L1-ALT-245":"exam","L1-ALT-248":"exam","L1-ALT-249":"exam","L1-ALT-250":"exam","L1-FI-103":"exam","L1-FI-104":"exam","L1-FI-105":"exam","L1-FSA-101":"exam","L1-FSA-102":"exam","L1-FSA-104":"exam","L1-PM-101":"exam","L1-PM-104":"exam","L1-PM-242":"exam","L1-PM-243":"exam","L1-PM-105":"core","L1-PM-131":"core","L1-PM-132":"core","L1-PM-202":"core","L1-PM-217":"core","L1-PM-59":"core","L1-QM-101":"exam","L1-QM-103":"exam","L1-QM-371":"exam","L1-QM-372":"exam","L1-QM-378":"exam","L1-QM-377":"basic","L1-QM-379":"basic","L1-QM-359":"core","L1-QM-360":"core","L1-QM-361":"core","L1-EQ-101":"exam","L1-EQ-102":"exam","L1-EQ-104":"exam","L1-EQ-58":"core","L1-EQ-164":"core","L1-EQ-335":"basic","L1-EQ-336":"basic","L1-ETH-101":"exam","L1-ETH-102":"exam","L1-ETH-103":"exam","L1-ETH-104":"exam","L1-ETH-105":"exam","L1-ETH-161":"core","L1-ETH-166":"core","L1-ETH-205":"core","L1-ETH-206":"core","L1-ETH-207":"core","L1-ETH-332":"core","L1-ECON-104":"exam","L1-FI-57":"core","L1-FI-61":"core","L1-FI-62":"core","L1-FI-136":"core","L1-FI-167":"core","L1-FI-168":"core","L1-FI-205":"core","L1-FI-206":"core","L1-DER-58":"core","L1-DER-62":"core","L1-DER-203":"core","L1-DER-211":"core","L1-DER-215":"core","L1-DER-222":"core","L1-DER-234":"core","L1-FSA-207":"core","L1-FSA-208":"core","L1-FSA-167":"core","L1-FSA-64":"core"});
+/* topics corrected after the December 2026 review against the 2027 outline: index calculations belong to Quantitative
+   Methods (Benchmarking Returns), machine learning to Quantitative Methods (financial data science), behavioral biases to
+   Portfolio Construction, money markets, bond indexes and covenants to Fixed Income */
+CFA_DATA.retopic({"L1-EQ-04":"Quantitative Methods","L1-EQ-05":"Quantitative Methods","L1-EQ-53":"Quantitative Methods","L1-EQ-101":"Quantitative Methods","L1-EQ-113":"Quantitative Methods","L1-EQ-203":"Quantitative Methods","L1-EQ-303":"Quantitative Methods","L1-EQ-317":"Quantitative Methods","L1-PM-151":"Quantitative Methods","L1-PM-20":"Quantitative Methods","L1-EQ-08":"Portfolio Construction","L1-EQ-58":"Portfolio Construction","L1-EQ-124":"Portfolio Construction","L1-EQ-182":"Fixed Income","L1-EQ-186":"Fixed Income","L1-FSA-192":"Fixed Income"});
 const T2E = "Ethical and Professional Standards";
 
 CFA_DATA.set(2,T2E,"L2-ETH-01",
@@ -34307,13 +34314,14 @@ Object.keys(TOPICS).forEach(l=>{ const order = (D.topics&&D.topics[l])||[]; TOPI
    has been taken, its questions join practice. Level I keeps three fixed mocks, which leaves enough exam-level
    questions for practice. */
 if(D.mockForms && D.mockForms[1]) D.mockForms[1] = D.mockForms[1].slice(0,3);
-/* a fixed Level I mock never asks a question tagged beyond the 2027 outline: each one is replaced by an unused question
-   of the same topic and difficulty (any difficulty but Intro if none is left), or dropped when the topic has none */
+/* a fixed Level I mock never asks a question tagged beyond the 2027 outline, nor one moved to another topic (which would
+   change the mock's topic weights): each one is replaced by an unused question of the topic it was filed under and the same
+   difficulty (any difficulty but Intro if none is left), or dropped when the topic has none */
 if(D.mockForms && D.mockForms[1]){
   const used = new Set(D.mockForms[1].flatMap(f=>f.s1.concat(f.s2))), byId = Object.fromEntries(SETS.map(s=>[s.id,s]));
   const tierOfS = s=>({intro:0,basic:1,exam:3,hard:4})[s.diff] ?? 2;
-  const ok = (x,s)=>x.level===1 && x.topic===s.topic && !x.beyond && x.diff!=='intro' && !used.has(x.id);
-  const swap = id=>{ const s = byId[id]; if(!s || !s.beyond) return id;
+  const ok = (x,s)=>x.level===1 && x.topic===(s.filedAs||s.topic) && !x.beyond && x.diff!=='intro' && !used.has(x.id);
+  const swap = id=>{ const s = byId[id]; if(!s || !(s.beyond || s.filedAs)) return id;
     const alt = SETS.find(x=>ok(x,s) && tierOfS(x)===tierOfS(s)) || SETS.find(x=>ok(x,s)); if(!alt) return null; used.add(alt.id); return alt.id; };
   D.mockForms[1].forEach(f=>{ f.s1 = f.s1.map(swap).filter(Boolean); f.s2 = f.s2.map(swap).filter(Boolean); });
 }
