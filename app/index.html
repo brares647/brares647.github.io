@@ -737,7 +737,7 @@ label.rub:hover{background:var(--surface-2)}
 .modal{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-3);animation:pop .2s cubic-bezier(.2,.8,.2,1)}
 .modal-body{padding:24px 24px 8px}
 .modal-body p{color:var(--text-2);margin-top:8px}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px 24px}
+.modal-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:16px 24px 24px}
 .modal-body.report label{display:block;font-size:13px;font-weight:500;margin:16px 0 8px}
 .modal-body.report select{width:100%}
 .modal-body.report textarea{min-height:96px}
@@ -880,9 +880,10 @@ label.rub:hover{background:var(--surface-2)}
 @media (max-width:820px),(max-height:500px) and (pointer:coarse){.toast{width:max-content;max-width:calc(100vw - 32px);top:calc(var(--top-h) + 8px);bottom:auto}}
 /* a message never swallows a tap meant for what is under it */
 .toast{pointer-events:none}.toast button{pointer-events:auto}
-@media (max-width:340px){.tab{font-size:10px;letter-spacing:-.02em}.trow{grid-template-columns:minmax(0,1fr) 40px 34px 12px;gap:8px;padding:12px 14px}}
+@media (max-width:360px){.modal-actions{padding:16px}.sess-r{gap:4px}.sess-r .btn.sm:not(.icon){padding:0 8px}.seg.inline.rvtabs{display:flex}.seg.inline.rvtabs button{flex:1 1 auto;padding:0 2px;font-size:12px}}
+@media (max-width:340px){.sess-r .btn.sm:not(.icon){padding:0 6px}.sess-in{padding:0 6px;gap:0}.sess-head .btn.icon{width:32px}.sess-r .timer{padding:0 4px}.tab{font-size:10px;letter-spacing:-.02em}.trow{grid-template-columns:minmax(0,1fr) 40px 34px 12px;gap:8px;padding:12px 14px}}
 /* iPhone: Safari zooms the page when a field with text under 16px is tapped */
-@media (max-width:1000px) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,select.select,textarea{font-size:16px!important}}
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,select.select,textarea{font-size:16px!important}}
 /* a window taller than the screen (small phone, phone held sideways) scrolls, so its buttons can be reached */
 .overlay:not(.sheet) .modal{max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain}
 /* heights that follow Safari's address bar as it opens and closes */
@@ -894,9 +895,9 @@ label.rub:hover{background:var(--surface-2)}
   @media (max-width:600px){.calc{max-height:92dvh}}
 }
 /* a phone held sideways: nothing under the camera cut-out, and the calculator uses the full height */
-@media (min-width:601px) and (max-height:500px){.calc{bottom:8px;right:max(24px,env(safe-area-inset-right));max-height:calc(100vh - 16px)}}
+@media (min-width:601px) and (max-height:500px){.calc{bottom:8px;right:max(24px,env(safe-area-inset-right));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}.calc .cd{position:sticky;top:-12px;z-index:1;flex:none;padding:4px 12px}.calc .ckeys{gap:4px}.calc .ck{height:36px}}
 @supports (padding:max(0px,1px)){
-  @media (max-width:820px),(max-height:500px) and (pointer:coarse){.shell{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.tabbar{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}}
+  @media (max-width:820px),(max-height:500px) and (pointer:coarse){.shell{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.tabbar{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}.overlay.sheet .modal{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.overlay.sheet .modal > .btn.icon,.overlay.sheet .modal > [aria-label="Close"]{margin-right:env(safe-area-inset-right)}}
 }
 </style>
 </head>
@@ -6146,8 +6147,8 @@ CFA_DATA.retopic({"L1-EQ-04":"Quantitative Methods","L1-EQ-05":"Quantitative Met
 <script>
 /* Files loaded only when needed (addresses kept current by cfa-audit/tools/pack.js) */
 window.CFA_FILES = {levels:'levels-2-3.js?v=2b00bdef', lessons:'lessons.js?v=98107b0d'};
-/* Level II and III questions: only with one of those levels chosen, or with answers from them in this browser */
-window.CFA_NEED_LEVELS = ()=>{ try{ const raw = localStorage.getItem('cfa-practice-v1')||''; return /"L[23]-/.test(raw) || +((JSON.parse(raw||'{}').settings||{}).level||1) !== 1; }catch(e){ return false; } };
+/* Level II and III questions come with the page only when one of those levels is chosen; otherwise setLevel() fetches them */
+window.CFA_NEED_LEVELS = ()=>{ try{ return [2,3].includes(+(JSON.parse(localStorage.getItem('cfa-practice-v1')||'{}').settings||{}).level); }catch(e){ return false; } };
 if((window.CFA_LEVELS_WANTED = CFA_NEED_LEVELS())) document.write('<script src="'+CFA_FILES.levels+'"><\/script>');
 </script>
 <script>
@@ -13442,8 +13443,13 @@ if(/^#learn\/LM-/.test(location.hash)) document.write('<script src="'+CFA_FILES.
 /* =========================== App ============================ */
 (function(){
 'use strict';
-if(window.CFA_LEVELS_WANTED && !window.CFA_LEVELS_IN){ // offline before the file was ever saved: stop here, touch nothing
-  document.getElementById('app').innerHTML = '<div class="boot" role="alert"><b>The Level II and III questions could not be loaded</b><span>Check the connection, then try again. Your progress is safe.</span><button class="btn" onclick="location.reload()">Try again</button></div>'; return;
+if(window.CFA_LEVELS_WANTED && !window.CFA_LEVELS_IN){ // the file did not arrive: stop here, touch nothing, and leave a way back to Level I
+  const box = document.getElementById('app');
+  box.innerHTML = '<div class="boot" role="alert"><b>The Level II and III questions could not be loaded</b><span>Check the connection, then try again. Your progress is safe.</span><button class="btn primary" type="button">Try again</button><button class="btn" type="button">Open Level I</button></div>';
+  const b = box.querySelectorAll('button');
+  b[0].onclick = ()=>{ b[0].disabled = true; fetch(CFA_FILES.levels, {cache:'reload'}).catch(()=>{}).then(()=>location.reload()); };
+  b[1].onclick = ()=>{ try{ const d = JSON.parse(localStorage.getItem('cfa-practice-v1')); d.settings.level = 1; localStorage.setItem('cfa-practice-v1', JSON.stringify(d)); }catch(e){} location.reload(); };
+  return;
 }
 const $ = (s,el)=>(el||document).querySelector(s);
 const $$ = (s,el)=>Array.from((el||document).querySelectorAll(s));
@@ -13540,10 +13546,10 @@ function md(text){
 
 /* ---------- data ---------- */
 const D = window.CFA_DATA || {items:[],topics:{}};
-/* Level III pathway: the candidate picks one of three; items of the other two are hidden everywhere but stay in SETMAP so old history still resolves */ const PATHWAYS = {pm:"Portfolio Management Pathway", pw:"Private Wealth Pathway", prm:"Private Markets Pathway"}, PATH_LABELS = {pm:'Portfolio Management', pw:'Private Wealth', prm:'Private Markets'}, PATH_KEY = 'cfa-practice-pathway'; let PATH3 = 'pm'; try{ const v = localStorage.getItem(PATH_KEY); if(PATHWAYS[v]) PATH3 = v; }catch(e){} const PATHWAY_TOPIC = PATHWAYS[PATH3]; const SETS = D.items.filter(s=>s.topic===PATHWAY_TOPIC || !Object.values(PATHWAYS).includes(s.topic));
+/* Level III pathway: the candidate picks one of three; items of the other two are hidden everywhere but stay in SETMAP so old history still resolves */ const PATHWAYS = {pm:"Portfolio Management Pathway", pw:"Private Wealth Pathway", prm:"Private Markets Pathway"}, PATH_LABELS = {pm:'Portfolio Management', pw:'Private Wealth', prm:'Private Markets'}, PATH_KEY = 'cfa-practice-pathway'; let PATH3 = 'pm'; try{ const v = localStorage.getItem(PATH_KEY); if(PATHWAYS[v]) PATH3 = v; }catch(e){} const PATHWAY_TOPIC = PATHWAYS[PATH3]; const inPath = s=>s.topic===PATHWAY_TOPIC || !Object.values(PATHWAYS).includes(s.topic); const SETS = D.items.filter(inPath);
 const QMAP = {};   // qid -> question
 const SETMAP = {}; // set id -> set
-D.items.forEach(set=>{
+const indexSets = list=>list.forEach(set=>{
   SETMAP[set.id] = set;
   if(!set.questions){ set.questions = [{stem:set.stem,options:set.options,answer:set.answer,explanation:set.explanation,calc:set.calc,diff:set.diff,beyond:set.beyond}]; }
   set.questions.forEach((q,i)=>{
@@ -13554,9 +13560,37 @@ D.items.forEach(set=>{
     QMAP[q.qid] = q;
   });
 });
-/* the fixed Level III mocks are built with Portfolio Management items; on another pathway each one is replaced by an unused item of the same kind from that pathway, or dropped when none is left */ if(PATH3!=='pm' && D.mockForms && D.mockForms[3]){ const mine = {cr:SETS.filter(s=>s.topic===PATHWAY_TOPIC && s.type==='cr').map(s=>s.id), set:SETS.filter(s=>s.topic===PATHWAY_TOPIC && s.type!=='cr').map(s=>s.id)}; const kind = id=>{ const s=SETMAP[id]; return s && s.topic===PATHWAYS.pm ? (s.type==='cr'?'cr':'set') : null; }; D.mockForms[3] = D.mockForms[3].map(f=>{ const sub = ids=>ids.map(id=>{ const k=kind(id); return k ? (mine[k].shift()||null) : id; }).filter(Boolean); return Object.assign({}, f, {s1:sub(f.s1), s2:sub(f.s2)}); }); } const TOPICS = {1:[],2:[],3:[]};
+indexSets(D.items);
+/* the fixed Level III mocks are built with Portfolio Management items; on another pathway each one is replaced by an unused item of the same kind from that pathway, or dropped when none is left */ function pathMocks(){ if(PATH3==='pm' || !D.mockForms || !D.mockForms[3]) return; const mine = {cr:SETS.filter(s=>s.topic===PATHWAY_TOPIC && s.type==='cr').map(s=>s.id), set:SETS.filter(s=>s.topic===PATHWAY_TOPIC && s.type!=='cr').map(s=>s.id)}; const kind = id=>{ const s=SETMAP[id]; return s && s.topic===PATHWAYS.pm ? (s.type==='cr'?'cr':'set') : null; }; D.mockForms[3] = D.mockForms[3].map(f=>{ const sub = ids=>ids.map(id=>{ const k=kind(id); return k ? (mine[k].shift()||null) : id; }).filter(Boolean); return Object.assign({}, f, {s1:sub(f.s1), s2:sub(f.s2)}); }); }
+if(window.CFA_LEVELS_IN) pathMocks();
+const TOPICS = {1:[],2:[],3:[]};
+function listTopics(){
 SETS.forEach(s=>{ if(!TOPICS[s.level].includes(s.topic)) TOPICS[s.level].push(s.topic); });
 Object.keys(TOPICS).forEach(l=>{ const order = (D.topics&&D.topics[l])||[]; TOPICS[l].sort((a,b)=>order.indexOf(a)-order.indexOf(b)); });
+}
+listTopics();
+/* The two side files, fetched once each. A file that arrives but does not hold what it should (a block page of some network,
+   a damaged copy) counts as not arrived; the next try skips the browser's saved copy. */
+const PARTS = {};
+function loadPart(name, arrived){
+  if(arrived()) return Promise.resolve();
+  const p = PARTS[name] || (PARTS[name] = {tries:0});
+  return p.now || (p.now = (p.tries++ ? fetch(CFA_FILES[name], {cache:'reload'}).catch(()=>{}) : Promise.resolve()).then(()=>new Promise((ok,no)=>{
+    const s = document.createElement('script'), fail = ()=>{ p.now = null; s.remove(); no(new Error(name)); };
+    s.onerror = fail; s.onload = ()=>arrived() ? ok() : fail();
+    s.src = CFA_FILES[name]; document.head.appendChild(s);
+  })));
+}
+const loadLessons = ()=>loadPart('lessons', ()=>D.lessonsIn);
+let LEVELS_READY = !!window.CFA_LEVELS_IN;
+function loadLevels(){
+  if(LEVELS_READY) return Promise.resolve();
+  return loadPart('levels', ()=>window.CFA_LEVELS_IN).then(()=>{
+    if(LEVELS_READY) return;
+    LEVELS_READY = true;
+    const more = D.items.filter(s=>!SETMAP[s.id]); indexSets(more); more.filter(inPath).forEach(s=>SETS.push(s)); pathMocks(); listTopics();
+  });
+}
 /* Mock questions stay unseen: practice, module practice and checks (Learn), and custom mocks leave out the questions of every fixed mock not taken yet
    (DB.settings.keepMocks, on unless switched off), so a first attempt at a full mock still measures fresh; once a mock
    has been taken, its questions join practice. Level I keeps three fixed mocks, which leaves enough exam-level
@@ -13887,8 +13921,16 @@ function applyTheme(){
 }
 function setTheme(t){ DB.settings.theme=t; save(); applyTheme(); paintChrome(); if(S.view==='progress') drawChart(); }
 const mockInProgress = ()=> !!S.exam && ['running','break','grade'].includes(S.exam.phase);
+let LEVEL_WANTED = 0; // the level tapped last, while its questions are on their way
 async function setLevel(l){
+  LEVEL_WANTED = l;
   if(LV()===l || MODAL_OPEN) return;
+  if(l!==1 && !LEVELS_READY){
+    const busy = isFocus(), slow = setTimeout(()=>toast(`Loading ${LEVELS[l]}…`, 20000), 250);
+    try{ await loadLevels(); }catch(e){ clearTimeout(slow); toast(`${LEVELS[l]} could not be loaded. Check the connection and try again.`, 5000); return; }
+    clearTimeout(slow); $$('.toast').forEach(t=>{ if(t.textContent.startsWith('Loading ')) t.remove(); });
+    if(LEVEL_WANTED!==l || LV()===l || MODAL_OPEN || (isFocus() && !busy)) return; // something else was tapped or started meanwhile
+  }
   if(mockInProgress()){ // a mock in progress belongs to its level: switching means discarding it
     const ex = S.exam, grading = ex.phase==='grade';
     const ok = await modal({title:`Discard your ${LEVELS[ex.level]} mock?`, body: grading
@@ -13896,15 +13938,15 @@ async function setLevel(l){
       : `It is still in progress. If you switch to ${LEVELS[l]} now, this mock is discarded: no result is saved and none of its answers go into your history. To keep it, stay and submit it first.`,
       ok:'Discard and switch', cancel:'Keep the mock', danger:true});
     if(!ok || S.exam!==ex) return;
-    clearInterval(timerHandle); timerHandle=null; S.exam=null;
+    clearInterval(timerHandle); timerHandle=null; S.exam=null; saveExam();
     toast('Mock discarded');
   }
   DB.settings.level = l; save();
   S.pconf=null; S.econf=null; S.review.open=null; S.review.topic=''; S.review.q='';
   S.practice=null; // answers are already saved to history
-  if(l!==1 && !window.CFA_LEVELS_IN){ S.exam=null; saveExam(); $('#app').innerHTML = '<div class="boot" role="status"><span class="boot-spin" aria-hidden="true"></span><b>Loading '+LEVELS[l]+'</b></div>'; location.reload(); return; } // the page starts again with those questions
   S.cards=null;
   if(S.exam && (S.exam.phase==='report'||S.exam.phase==='review')) S.exam=null; // a running or ungraded exam is kept
+  if(HELD_EXAM && !S.exam) restoreExam();
   render(true);
 }
 const isFocus = ()=> (S.view==='practice' && !!S.practice && S.practice.pos<S.practice.sets.length) || (S.view==='exam' && !!S.exam && (S.exam.phase==='running'||S.exam.phase==='review'));
@@ -15548,6 +15590,7 @@ function vFormulas(app){
     if(!shown.length){ $('#flist').innerHTML = `<div class="panel"><div class="empty">${icon('search')}<b>No matches</b><span class="small">Try another topic or search term.</span></div></div>`; return; }
     /* the first topic at once, the others one per frame, so the page opens without a pause on a phone */
     const box = $('#flist'), one = t=>`<div class="panel"><div class="panel-head"><h2>${esc(t)}</h2></div>${shown.filter(f=>f.topic===t).map(f=>`<div class="frow"><div class="fhead"><b>${esc(f.name)}</b>${cardStatus(f)}</div>${fBlock(f)}</div>`).join('')}</div>`, rest = topics.filter(t=>shown.some(f=>f.topic===t));
+    if(POPPING || !ROUTED){ box._turn = null; box.innerHTML = rest.map(one).join(''); return; } // Back or reload: the whole list at once, so the browser finds the old scroll position
     box.innerHTML = one(rest.shift());
     const turn = box._turn = {}, more = ()=>{ if(!rest.length || box._turn!==turn || !box.isConnected) return; box.insertAdjacentHTML('beforeend', one(rest.shift())); setTimeout(more, 0); };
     setTimeout(more, 0);
@@ -15766,14 +15809,8 @@ function learnTopic(app, g, all){
   $('#lmMap').onclick = ()=>{ S.learn.topic=null; render(true); window.scrollTo(0,0); };
   $$('[data-mod]',app).forEach(b=>b.onclick=()=>{ S.learn.open=b.dataset.mod; render(true); window.scrollTo(0,0); });
 }
-let RELOADING = false; // the app itself reloads the page, with everything saved: no question asked
-let LESSONS = null; // the lesson file is fetched once
-function loadLessons(){
-  if(D.lessonsIn) return Promise.resolve();
-  return LESSONS || (LESSONS = new Promise((ok,no)=>{ const s = document.createElement('script'); s.src = CFA_FILES.lessons; s.onload = ok; s.onerror = ()=>{ LESSONS = null; s.remove(); no(); }; document.head.appendChild(s); }));
-}
 function learnModule(app, m){
-  const wait = !D.lessonsIn && (m.mins || m.sol), waitMsg = '<p class="muted" data-lwait role="status">Loading the lesson…</p>';
+  const wait = !D.lessonsIn && (m.mins || m.sol), waitMsg = wait ? '<p class="muted" data-lwait role="status">Loading the lesson…</p>' : '<p class="muted">This lesson is not available right now. Reload the page in a few minutes.</p>';
   const st = modStats(m), sib = D.modules.filter(x=>x.topic===m.topic), i = sib.indexOf(m);
   const prev = sib.slice(0,i).reverse().find(x=>x.ideas), next = sib.slice(i+1).find(x=>x.ideas);
   const fs = (m.formulas||[]).map(id=>FMAP[id]).filter(Boolean);
@@ -15795,9 +15832,13 @@ function learnModule(app, m){
   $('#lmBack').onclick = ()=>{ S.learn.open=null; S.learn.topic = learnGroups().findIndex(x=>x.name===m.topic)+1 || null; render(true); window.scrollTo(0,0); };
   if(st.n){ $('#lmGo').onclick = ()=>startModule(m); if($('#lmAll')) $('#lmAll').onclick = ()=>startModule(m, true); }
   $$('#lmCheck,[data-check]',app).forEach(b=>b.onclick=()=>startCheck(m));
+  $$('[data-mod]',app).forEach(b=>b.onclick=()=>{ S.learn.open=b.dataset.mod; render(true); window.scrollTo(0,0); });
+  $$('[data-goto]',app).forEach(b=>b.onclick=()=>go(b.dataset.goto));
   if(wait){
+    const focus = S.learn.focus; S.learn.focus = null; // belongs to this module only
+    const again = ()=>{ S.learn.focus = focus; render(); };
     const here = ()=>S.view==='learn' && S.learn.open===m.id && !!$('[data-lwait]');
-    loadLessons().then(()=>{ if(here()) render(); }, ()=>{ if(here()) $$('[data-lwait]').forEach(e=>{ e.innerHTML = 'The lesson could not be loaded. Check the connection. <button class="btn sm" type="button">Try again</button>'; $('button',e).onclick = ()=>render(); }); });
+    loadLessons().then(()=>{ if(here()) again(); }, ()=>{ if(here()) $$('[data-lwait]').forEach(e=>{ e.innerHTML = 'The lesson could not be loaded. Check the connection. <button class="btn sm" type="button">Try again</button>'; $('button',e).onclick = again; }); });
     return;
   }
   if(S.learn.focus){ const id = S.learn.focus; S.learn.focus = null; setTimeout(()=>focusLesson(app, SETMAP[id]), 60); }
@@ -15830,8 +15871,6 @@ function focusLesson(app, set){
   const det = el.closest('details'); if(det) det.open = true;
   el.scrollIntoView({block:'center'});
   if(best>=0){ el.classList.add('lm-hit'); el.setAttribute('title','The part of the lesson that explains the question you came from'); }
-  $$('[data-mod]',app).forEach(b=>b.onclick=()=>{ S.learn.open=b.dataset.mod; render(true); window.scrollTo(0,0); });
-  $$('[data-goto]',app).forEach(b=>b.onclick=()=>go(b.dataset.goto));
 }
 
 /* =========================== PROGRESS ============================ */
@@ -15873,8 +15912,10 @@ function vProgress(app){
       if(!ok) return;
     }
     DB = d; if(mockInProgress()) DB.settings.level = S.exam.level; // a mock in progress keeps its level
-    save(); if(!window.CFA_LEVELS_IN && CFA_NEED_LEVELS()){ saveExam(); RELOADING = true; location.reload(); return; } // a running mock is kept and comes back
-    applyTheme(); render(); toast('Progress imported');
+    let note = 'Progress imported';
+    if(LV()!==1) try{ await loadLevels(); }catch(e){ note = `Progress imported. ${LEVELS[LV()]} could not be loaded, so this is Level I: check the connection and choose it again.`; DB.settings.level = 1; }
+    save();
+    applyTheme(); render(); toast(note, note.length>40 ? 6000 : 0);
   }; rd.readAsText(f); };
   /* a mock that was abandoned, or taken by mistake, can be removed from the history; answers already given stay in the
      question history, and a fixed mock with no other attempt counts as not taken again (its questions leave practice) */
@@ -15978,31 +16019,53 @@ window.addEventListener('storage', e=>{
 });
 /* the browser also asks before the tab is closed or reloaded while one is running, on its break
    or waiting for its essays to be graded */
-window.addEventListener('beforeunload', e=>{ const ex = S.exam; if(!RELOADING && ex && ['running','break','grade'].includes(ex.phase)){ e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e=>{ const ex = S.exam; if(ex && ['running','break','grade'].includes(ex.phase)){ e.preventDefault(); e.returnValue = ''; } });
 /* a mock in progress is also kept in this browser every few seconds and whenever the page is hidden, so a reload, a
    closed tab or a phone discarding the tab does not lose it. It comes back where it was; the time the page was closed
    is not counted. */
 const EXAM_KEY = KEY + '-exam';
 /* ask the browser to keep this site's storage (it may otherwise clear it, for example Safari after 7 days without a visit) */
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+/* Several tabs share the one saved mock. Only the tab that holds it may write or remove it (EXAM_MINE); a saved mock of a
+   level that is not open here is left alone until that level is (HELD_EXAM); and when the same mock goes on in another tab,
+   the hidden tab lets go of its older copy and takes the saved one when it is looked at again (EXAM_ELSEWHERE). */
+let EXAM_MINE = false, HELD_EXAM = false, EXAM_ELSEWHERE = false, EXAM_YIELDS = false;
 function saveExam(){
   try{
     const ex = S.exam;
     if(ex && ['running','break','grade'].includes(ex.phase)){
+      if(document.hidden && EXAM_YIELDS) return;
       if(ex.phase==='running' && !ex.pausedAt && S.view==='exam') paceTick(ex);
       localStorage.setItem(EXAM_KEY, JSON.stringify(Object.assign({}, ex, {pausedAt: ex.phase==='running' ? (ex.pausedAt || Date.now()) : ex.pausedAt, paceAt:null})));
-    } else localStorage.removeItem(EXAM_KEY);
+      EXAM_MINE = true; HELD_EXAM = false;
+    } else if(EXAM_MINE){ localStorage.removeItem(EXAM_KEY); EXAM_MINE = false; }
   }catch(e){}
 }
+function restoreExam(){
+  HELD_EXAM = false;
+  try{
+    const ex = JSON.parse(localStorage.getItem(EXAM_KEY) || 'null'); if(!ex) return;
+    const whole = Array.isArray(ex.sets) && ex.sets.length && ['running','break','grade'].includes(ex.phase);
+    if(whole && [1,2,3].includes(ex.level) && (ex.level!==DB.settings.level || (ex.level!==1 && !LEVELS_READY))){ HELD_EXAM = true; return; }
+    if(whole && ex.sets.every(id=>SETMAP[id])){ S.exam = ex; EXAM_MINE = true; }
+    else localStorage.removeItem(EXAM_KEY);
+  }catch(e){ try{ localStorage.removeItem(EXAM_KEY); }catch(_){} }
+}
+window.addEventListener('storage', e=>{
+  if(e.key!==EXAM_KEY || !document.hidden || !mockInProgress()) return;
+  let o = null; try{ o = JSON.parse(e.newValue || 'null'); }catch(_){}
+  const cur = S.exam, done = x=>Array.isArray(x.sets) && x.sets.join()===cur.sets.join() && x.date > Date.now()-6e4;
+  if(o ? o.start===cur.start : EXAM_MINE && DB.exams.some(done)){ clearInterval(timerHandle); timerHandle = null; S.exam = null; EXAM_MINE = false; EXAM_ELSEWHERE = true; } // goes on, or was finished, in the other tab
+  else if(o){ EXAM_MINE = false; EXAM_YIELDS = true; } // a different mock was started there: this one is saved again when its tab is back in view
+});
 setInterval(saveExam, 4000);
 window.addEventListener('pagehide', saveExam);
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') saveExam(); });
-try{
-  const ex = JSON.parse(localStorage.getItem(EXAM_KEY) || 'null');
-  if(ex && Array.isArray(ex.sets) && ex.sets.length && ex.sets.every(id=>SETMAP[id]) && ['running','break','grade'].includes(ex.phase) && ex.level===DB.settings.level){
-    S.exam = ex; S.examRestored = true;
-  } else localStorage.removeItem(EXAM_KEY);
-}catch(e){ try{ localStorage.removeItem(EXAM_KEY); }catch(_){} }
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ saveExam(); return; }
+  EXAM_YIELDS = false;
+  if(EXAM_ELSEWHERE){ EXAM_ELSEWHERE = false; if(!S.exam) restoreExam(); if(S.view==='exam') render(true); else paintChrome(); }
+});
+restoreExam(); S.examRestored = !!S.exam;
 
 /* ---------- boot ---------- */
 $$('.logo').forEach(el=>el.innerHTML=icon('logo'));

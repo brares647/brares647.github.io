@@ -8,6 +8,13 @@ const FONTS = 'https://fonts.gstatic.com';
 /* the side files the page names, with their version: "lessons.js?v=1a2b3c4d" */
 const parts = html => [...new Set(html.match(/\b(?:lessons|levels-2-3)\.js\?v=\w+/g) || [])].map(f => APP + f);
 const isPart = url => url.pathname === APP + 'lessons.js' || url.pathname === APP + 'levels-2-3.js';
+/* A side file is kept only if it is the one its address promises: "v" is the start of the file's SHA-1 (cfa-audit/tools/pack.js).
+   While a new version is being published the server can still send the old file, and some networks send a page of their own. */
+async function right(address, res) {
+  if (!res.ok) return false;
+  const sum = new Uint8Array(await crypto.subtle.digest('SHA-1', await res.clone().arrayBuffer())), v = new URL(address, location).searchParams.get('v');
+  return !!v && [...sum].map(b => b.toString(16).padStart(2, '0')).join('').startsWith(v);
+}
 
 /* save a page and the files it names; the page goes last, so the saved page never points at a missing file */
 async function keep(cache, res) {
@@ -15,8 +22,8 @@ async function keep(cache, res) {
   if (files.length < 2) return false; // not the app (an error page, a login page of some network)
   await Promise.all(files.map(async f => {
     if (await cache.match(f)) return;
-    const r = await fetch(f);
-    if (!r.ok) throw new Error(f + ' ' + r.status);
+    const r = await fetch(f, { cache: 'no-cache' });
+    if (!await right(f, r)) throw new Error(f + ' is not ready');
     await cache.put(f, r);
   }));
   const before = await cache.match(APP), old = before ? parts(await before.text()) : [];
@@ -61,16 +68,17 @@ self.addEventListener('fetch', e => {
   if (url.origin === FONTS) { e.respondWith(savedFirst(e, req)); return; }
   if (url.origin !== location.origin) return;
   if (url.pathname === APP || url.pathname === APP + 'index.html') {
-    e.respondWith(caches.match(APP, { cacheName: CACHE }).then(hit => { if (hit) { e.waitUntil(update()); return hit; } return fetch(req); }));
+    e.respondWith(caches.match(APP, { cacheName: CACHE }).then(hit => { if (hit) { e.waitUntil(update()); return hit; } return fetch(req); }, () => fetch(req)));
   } else if (isPart(url) && url.search) e.respondWith(savedFirst(e, req));
   else e.respondWith(fetch(req).then(res => {
     if (res.ok && res.type === 'basic') { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(url.pathname, copy)).catch(() => {})); }
     return res;
   }).catch(() => caches.match(url.pathname, { cacheName: CACHE }).then(hit => hit || Response.error())));
 });
-function savedFirst(e, req) {
-  return caches.match(req, { cacheName: CACHE }).then(hit => hit || fetch(req).then(res => {
-    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})); }
-    return res;
-  }));
+async function savedFirst(e, req) {
+  const part = isPart(new URL(req.url)), cache = await caches.open(CACHE).catch(() => null), hit = cache && await cache.match(req).catch(() => null);
+  if (hit) return hit;
+  const res = await (part ? fetch(req.url, { cache: 'no-cache' }) : fetch(req));
+  if (cache && res.ok) { const copy = res.clone(); e.waitUntil((async () => { if (!part || await right(req.url, copy)) await cache.put(req, copy); })().catch(() => {})); }
+  return res;
 }
