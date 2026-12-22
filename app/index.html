@@ -13728,9 +13728,12 @@ function paintParts(box, parts){
   const add = p=>(p.into ? box.querySelector(p.into) : box).insertAdjacentHTML('beforeend', p.html||p); // a part is a piece of HTML, or {into, html} to continue an element already drawn
   box.innerHTML = ''; add(parts[0]);
   if(POPPING || !ROUTED){ box._turn = null; parts.slice(1).forEach(add); return; }
-  let i = 1, begun = false; const turn = box._turn = {};
+  let i = 1; const turn = box._turn = {};
   const more = ()=>{ if(i>=parts.length || box._turn!==turn || !box.isConnected) return; add(parts[i++]); setTimeout(more, 0); };
-  const begin = ()=>{ if(!begun){ begun = true; more(); } };
+  afterPaint(more);
+}
+function afterPaint(fn){
+  let begun = false; const begin = ()=>{ if(!begun){ begun = true; fn(); } };
   requestAnimationFrame(()=>setTimeout(begin, 0)); setTimeout(begin, 200); // the timer covers a tab in the background, which gets no frames
 }
 document.addEventListener('touchstart', ()=>{}, {passive:true}); // iOS shows :active only on pages that listen for touches
@@ -15884,6 +15887,26 @@ function learnModule(app, m){
     return;
   }
   if(S.learn.focus){ const id = S.learn.focus; S.learn.focus = null; setTimeout(()=>focusLesson(app, SETMAP[id]), 60); }
+  else firstScreen(app);
+}
+/* A long lesson takes a phone a moment to lay out. So everything well below the first screen is taken out before the
+   browser lays the page out, and put back, a piece at a time, once that screen is painted. The elements are the same
+   ones, with their buttons already wired. After Back or a reload, or on the way to a paragraph, the page stays whole. */
+let VIEW_SIZE = [innerWidth, innerHeight]; // kept here: asking for it while a new page is being built makes the browser lay everything out
+window.addEventListener('resize', ()=>{ VIEW_SIZE = [innerWidth, innerHeight]; });
+function firstScreen(app){
+  const page = $('.content', app), text = $('.lm-lesson:not(.lm-sol) .lm-text', app);
+  if(POPPING || !ROUTED || !page || !text) return;
+  let room = Math.max(1600, Math.min(VIEW_SIZE[0], 720) * VIEW_SIZE[1] / 130), n = 0; // characters: well over one screen of text
+  const blocks = [...text.children];
+  while(n<blocks.length && room>0) room -= Math.max(120, blocks[n++].textContent.length);
+  if(n>=blocks.length) return;
+  const after = e=>{ const l = []; for(;e;e=e.nextSibling) l.push(e); return l; }; // with the spaces between elements, so the page ends up exactly as written
+  const cut = (box, list, size)=>{ const out = []; for(let i=0;i<list.length;i+=size) out.push([box, list.slice(i,i+size)]); return out; };
+  const rest = cut(text, after(blocks[n]), 14).concat(cut(page, after(text.closest('details').nextSibling), 4));
+  rest.forEach(([,els])=>els.forEach(e=>e.remove()));
+  const more = ()=>{ const p = rest.shift(); if(!p) return; p[0].append(...p[1]); if(page.isConnected) setTimeout(more, 0); };
+  afterPaint(more);
 }
 /* Opened from a question ("Lesson: …"): scroll to the lesson paragraph, list item or worked example that shares the most
    distinctive words with the question and its correct answer, and mark it. Rare words count more (weight by how few
