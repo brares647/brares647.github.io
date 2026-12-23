@@ -14328,7 +14328,7 @@ const calcShown = ()=> !!calcEl && !calcEl.hidden;
 const fromList = ()=> !!(history.state && history.state.listed); // the step before this Review question is the list it was opened from
 function pushLayer(){
   LAYER_AT = performance.now(); if(LAYER) return;
-  try{ history.pushState({layer:1, listed:fromList()}, '', location.href); LAYER = true; }catch(e){}
+  try{ history.pushState({layer:1, listed:history.state && history.state.listed}, '', location.href); LAYER = true; }catch(e){}
 }
 function closeLayer(){
   const y = LAST_Y;
@@ -14340,7 +14340,7 @@ const routeOf = ()=> S.view==='home' ? '' : '#'+S.view+(S.view==='review' && S.r
 function syncRoute(replace){
   const want = routeOf();
   if((location.hash||'') === want) return false;
-  const url = want || (location.pathname + location.search), st = ROUTED && !POPPING && !replace && S.view==='review' && S.review.open ? {listed:1} : null;
+  const url = want || (location.pathname + location.search), st = ROUTED && !POPPING && !replace && S.view==='review' && S.review.open ? {listed:S.review.map?'map':1} : null;
   try{ if(ROUTED && !POPPING && !replace && !LAYER) history.pushState(st, '', url); else history.replaceState(st, '', url); }catch(e){}
   LAYER = false;
   return true;
@@ -15750,7 +15750,7 @@ function vReview(app){
     const set=SETMAP[r.open]; const states={};
     set.questions.forEach(q=>{ states[q.qid]={revealed:true, choice:null, browse:true}; });
     app.innerHTML = `<div class="content wide${set.vignette?'':' stage rv-one'}">
-      <div class="row" style="justify-content:space-between;margin-bottom:24px"><button class="btn ghost sm" id="back">${icon('arrowL')}Back to list</button><button class="btn primary sm" id="prac">${icon('zap')}Practice this ${set.type==='mc'?'question':'set'}</button></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:24px"><button class="btn ghost sm" id="back">${icon('arrowL')}${fromList() && history.state.listed==='map' ? 'Back to Today' : 'Back to list'}</button><button class="btn primary sm" id="prac">${icon('zap')}Practice this ${set.type==='mc'?'question':'set'}</button></div>
       <div>${renderSet(set,1,states,'review')}</div>
     </div>`;
     $('#back').onclick=()=>{ if(fromList()) return history.back(); r.open=null; render(true); }; // back to the same row of the list
@@ -16587,7 +16587,7 @@ function weekStrip(s, g){
 function standLine(l, by){
   const parts = [['ok','ready'],['warn','close'],['bad', by.bad.length===1?'needs work':'need work'],['none',`under ${READY_MIN} answers`]].filter(([k])=>by[k].length);
   const at = DB.exams.map(e=>e.level).lastIndexOf(l), e = DB.exams[at];
-  return `<span class="qm-sum">${parts.map(([k,n],i)=>`<span><b class="${k}">${by[k].length}</b> ${i?'':by[k].length===1?'topic ':'topics '}${n}</span>`).join('')}${e?`<button type="button" class="btn ghost" data-exam="${at}" title="Open the results of ${fmtDate(e.date)}">Last mock ${e.score}%</button>`:''}</span>`;
+  return `<span class="qm-sum">${parts.map(([k,n],i)=>`<span><b class="${k}">${by[k].length}</b> ${i?'':by[k].length===1?'topic ':'topics '}${n}</span>`).join('')}${!e?'':canOpenExam(e)?`<button type="button" class="btn ghost" data-exam="${at}" title="Open the results of ${fmtDate(e.date)}">Last mock ${e.score}%</button>`:`<span>Last mock <b>${e.score}%</b></span>`}</span>`;
 }
 function mapSection(l, ts, by){
   const maps = buildMaps(l), all = maps.reduce((a,m)=>a+m.qs.length,0), seen = maps.reduce((a,m)=>a+m.qs.filter(x=>x.st==='ok'||x.st==='bad').length,0);
@@ -16624,7 +16624,7 @@ function bindMap(l){
     const f = find(e); if(!f) return; const {s, st} = f.x;
     if(st==='held') return toast('Kept for a full mock you have not taken, so the mock stays new.');
     if(st==='new') return startPractice({level:l}, [s.id]);
-    S.view = 'review'; S.review.open = s.id; render(true); window.scrollTo(0,0);
+    S.view = 'review'; S.review.open = s.id; S.review.map = true; render(true); S.review.map = false; window.scrollTo(0,0);
   });
 }
 /* Learn: under each topic, one bar per lesson, filled once the lesson is learned */
