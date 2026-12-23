@@ -13983,7 +13983,7 @@ async function setLevel(l){
   S.practice=null; // answers are already saved to history
   S.cards=null;
   if(S.exam && (S.exam.phase==='report'||S.exam.phase==='review')) S.exam=null; // a running or ungraded exam is kept
-  if(HELD_EXAM && !S.exam) restoreExam();
+  if(HELD_EXAM && !S.exam) takeExam();
   render(true);
 }
 const isFocus = ()=> (S.view==='practice' && !!S.practice && S.practice.pos<S.practice.sets.length) || (S.view==='exam' && !!S.exam && (S.exam.phase==='running'||S.exam.phase==='review'));
@@ -15061,6 +15061,7 @@ const sessQuestions = ex => { const [lo,hi]=sessRange(ex); return examQuestionLi
 function vExam(app){
   const ex = S.exam;
   if(ex){ if(ex.phase==='running') return examRun(app); if(ex.phase==='break') return examBreak(app); if(ex.phase==='grade') return examGrade(app); if(ex.phase==='report') return examReport(app); if(ex.phase==='review') return examReview(app); }
+  if(!ex && EXAM_ELSEWHERE){ if(examAway(app)) return; if(S.exam) return vExam(app); }
   const l = LV();
   let c = S.econf; if(!c || c.level!==l) c = S.econf = {level:l};
   c.n = c.n || EXAM_PRESETS[l][0][0]; c.mix = c.mix||'mixed'; c.path = c.path||'pm';
@@ -15154,9 +15155,10 @@ function launchExam(level, ids1, ids2, twoSessions, form){
     ex.sessSec = ex.sessions.map(([a,b])=>examSeconds(level, ids.slice(a,b)));
   }
   ex.endAt = Date.now() + (ex.sessions ? ex.sessSec[0] : total)*1000;
-  S.exam = ex;
+  S.exam = ex; EXAM_YIELDS = false;
   S.vigCollapsed = null;
   render(true); window.scrollTo(0,0);
+  saveExam();
 }
 function examQuestionList(ex){ const out=[]; ex.sets.forEach((id,si)=>SETMAP[id].questions.forEach(q=>out.push({q,si}))); return out; }
 function startNumOf(ex,pos){ let n=1; for(let i=0;i<(pos==null?ex.pos:pos);i++) n+=SETMAP[ex.sets[i]].questions.length; return n; }
@@ -15351,7 +15353,7 @@ function endSession(timeUp){
   const ex = S.exam; if(!ex || ex.phase!=='running') return;
   paceTick(ex, true);
   ex.used += Math.min((Date.now()-ex.sessStart)/1000, ex.sessSec[ex.sess]);
-  ex.phase = 'break';
+  ex.phase = 'break'; saveExam();
   S.view='exam'; render(true); window.scrollTo(0,0);
   if(timeUp) modal({title:'Session time is up', body:`Session ${ex.sess+1} ended automatically.`, ok:'Continue', cancel:null});
 }
@@ -15359,7 +15361,7 @@ function startNextSession(){
   const ex = S.exam; if(!ex || ex.phase!=='break') return;
   ex.sess++; ex.pos = ex.sessions[ex.sess][0];
   ex.sessStart = Date.now(); ex.endAt = Date.now() + ex.sessSec[ex.sess]*1000;
-  ex.phase = 'running'; S.vigCollapsed = null;
+  ex.phase = 'running'; S.vigCollapsed = null; saveExam();
   render(true); window.scrollTo(0,0);
 }
 function examBreak(app){
@@ -15408,7 +15410,7 @@ function submitExam(timeUp){
   ex.submittedAt = Date.now(); ex.duration = Math.min(ex.used + (ex.submittedAt-ex.sessStart)/1000, ex.totalSec); // break time is not counted
   const hasCR = ex.sets.some(id=>SETMAP[id].type==='cr');
   ex.phase = hasCR ? 'grade' : 'report';
-  if(!hasCR) finalizeExam();
+  if(hasCR) saveExam(); else finalizeExam();
   S.view='exam'; render(true); window.scrollTo(0,0);
   if(timeUp) modal({title:'Time is up', body:'Your exam was submitted automatically.', ok:'Continue', cancel:null});
 }
@@ -15439,7 +15441,7 @@ function finalizeExam(){
   const time = {}; Object.entries(ex.time||{}).forEach(([id,s])=>time[id]=Math.round(s));
   ex.result = {date:ex.submittedAt, level:ex.level, total, correct:r1(correct), score:pct(correct,total), duration:Math.round(ex.duration), byTopic, sets:ex.sets, answers, time, hl:ex.hl||{}, parts};
   if(ex.form) ex.result.form = ex.form;
-  DB.exams.push(ex.result); save();
+  DB.exams.push(ex.result); save(); saveExam(); // the saved mock goes at once, so no other window can submit it again
 }
 const THIN_TOPIC = 8; // topic scores from fewer questions than this are flagged as a rough signal
 /* time spent on each set against the exam's own allowance (90 s per L1 question, 3 min per L2/L3 question, 4 min per essay part) */
@@ -16091,46 +16093,104 @@ window.addEventListener('beforeunload', e=>{ const ex = S.exam; if(ex && ['runni
 const EXAM_KEY = KEY + '-exam';
 /* ask the browser to keep this site's storage (it may otherwise clear it, for example Safari after 7 days without a visit) */
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
-/* Several tabs share the one saved mock. Only the tab that holds it may write or remove it (EXAM_MINE); a saved mock of a
-   level that is not open here is left alone until that level is (HELD_EXAM); and when the same mock goes on in another tab,
-   the hidden tab lets go of its older copy and takes the saved one when it is looked at again (EXAM_ELSEWHERE). */
-let EXAM_MINE = false, HELD_EXAM = false, EXAM_ELSEWHERE = false, EXAM_YIELDS = false;
-function saveExam(){
+/* Several tabs and windows share the one saved mock, and only one of them holds it: the one named in HOLD_KEY. Only that
+   one may write or remove the saved mock. The mock goes with the user: a tab that is looked at again, or a window that is
+   clicked, asks for it; the holder then saves its last answers and lets go, and the newcomer reads that copy. Until then
+   the other windows say where the mock is (examAway).
+   EXAM_MINE = this tab wrote the saved mock. HELD_EXAM = the saved mock is of a level that is not open here, so it is left
+   alone until that level is. EXAM_ELSEWHERE = another tab has a mock in progress (2 = it was this tab's before).
+   EXAM_YIELDS = a different mock was started in another tab: this one is saved again when this tab is used again. */
+let EXAM_MINE = false, HELD_EXAM = false, EXAM_ELSEWHERE = 0, EXAM_YIELDS = false, EXAM_ASKED = 0;
+const HOLD_KEY = EXAM_KEY + '-tab', TAB_ID = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const readJSON = k=>{ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } };
+/* ask = this tab waits for the holder to save its last answers (a copy marked with this tab's id), then reads them */
+const holdExam = (start, ask)=> localStorage.setItem(HOLD_KEY, JSON.stringify({start, by:TAB_ID, ask:!!ask}));
+/* idle = the tab that wrote it was out of sight or closing, so there is nothing newer to wait for */
+const writeExam = (ex, idle, to)=> localStorage.setItem(EXAM_KEY, JSON.stringify(Object.assign({}, ex, {pausedAt: ex.phase==='running' ? (ex.pausedAt || Date.now()) : ex.pausedAt, paceAt:null, idle: !!idle || document.hidden, to})));
+function saveExam(closing){
   try{
-    const ex = S.exam;
-    if(ex && ['running','break','grade'].includes(ex.phase)){
-      if(document.hidden && EXAM_YIELDS) return;
+    const ex = S.exam, h = readJSON(HOLD_KEY);
+    if(mockInProgress()){
+      if(h && h.by!==TAB_ID && h.start===ex.start) return letGoExam(h);
+      if(EXAM_YIELDS) return;
       if(ex.phase==='running' && !ex.pausedAt && S.view==='exam') paceTick(ex);
-      localStorage.setItem(EXAM_KEY, JSON.stringify(Object.assign({}, ex, {pausedAt: ex.phase==='running' ? (ex.pausedAt || Date.now()) : ex.pausedAt, paceAt:null})));
-      EXAM_MINE = true; HELD_EXAM = false;
-    } else if(EXAM_MINE){ localStorage.removeItem(EXAM_KEY); EXAM_MINE = false; }
+      if(!h || h.by!==TAB_ID || h.start!==ex.start) holdExam(ex.start);
+      writeExam(ex, closing===true);
+      EXAM_MINE = true; HELD_EXAM = false; EXAM_ELSEWHERE = 0;
+    } else if(EXAM_MINE){ EXAM_MINE = false; if(!h || h.by===TAB_ID){ localStorage.removeItem(EXAM_KEY); localStorage.removeItem(HOLD_KEY); } }
   }catch(e){}
 }
+/* another tab took this mock: hand over the last answers if it is waiting for them, and stop here */
+function letGoExam(h){
+  const ex = S.exam;
+  if(h.ask){ if(ex.phase==='running' && !ex.pausedAt && S.view==='exam') paceTick(ex); try{ writeExam(ex, false, h.by); }catch(e){} }
+  clearInterval(timerHandle); timerHandle = null; S.exam = null; EXAM_MINE = false; EXAM_ELSEWHERE = 2;
+  if(S.view!=='exam') return paintChrome();
+  if(MODAL_OPEN) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); // a dialog about the mock goes with it
+  render();
+}
+/* take the mock over from the tab that has it; true = it is here already, otherwise it follows in a moment */
+function takeExam(){
+  const o = readJSON(EXAM_KEY);
+  if(!o || o.idle){ restoreExam(); return true; }
+  if(EXAM_ASKED) return false;
+  try{ holdExam(o.start, true); }catch(e){}
+  EXAM_ASKED = setTimeout(arriveExam, 1500); // no answer: the holder was closed or is asleep
+  return false;
+}
+function arriveExam(){
+  if(!EXAM_ASKED) return;
+  clearTimeout(EXAM_ASKED); EXAM_ASKED = 0;
+  const h = readJSON(HOLD_KEY); if(S.exam || (h && h.by!==TAB_ID)) return;
+  restoreExam(); if(S.view==='exam') render(true); else paintChrome();
+}
 function restoreExam(){
-  HELD_EXAM = false;
+  HELD_EXAM = false; EXAM_ELSEWHERE = 0;
   try{
     const ex = JSON.parse(localStorage.getItem(EXAM_KEY) || 'null'); if(!ex) return;
     const whole = Array.isArray(ex.sets) && ex.sets.length && ['running','break','grade'].includes(ex.phase);
     if(whole && [1,2,3].includes(ex.level) && (ex.level!==DB.settings.level || (ex.level!==1 && !LEVELS_READY))){ HELD_EXAM = true; return; }
-    if(whole && ex.sets.every(id=>SETMAP[id])){ S.exam = ex; EXAM_MINE = true; }
+    if(whole && ex.sets.every(id=>SETMAP[id])){ S.exam = ex; EXAM_MINE = true; EXAM_YIELDS = false; holdExam(ex.start); writeExam(ex); }
     else localStorage.removeItem(EXAM_KEY);
-  }catch(e){ try{ localStorage.removeItem(EXAM_KEY); }catch(_){} }
+  }catch(e){ if(!S.exam) try{ localStorage.removeItem(EXAM_KEY); }catch(_){} }
+}
+/* the Mock exam screen while another window has the mock; false = there is none, or it has just been taken over */
+function examAway(app){
+  const o = readJSON(EXAM_KEY); if(!o || o.level!==LV()) return false;
+  if(o.idle && !document.hidden){ takeExam(); return false; }
+  app.innerHTML = `<div class="content">
+    <div class="page-head"><div><div class="eyebrow">${LEVELS[o.level]} mock exam</div><h1>Your mock is open in another window</h1><p>It goes on there with all your answers. You can also continue it here; the other window then stops, so no answer is lost.</p></div></div>
+    <div class="actionbar"><div class="ab-text">One window at a time keeps your mock.</div><button class="btn primary lg" id="takeMock">Continue here ${icon('arrowR')}</button></div>
+  </div>`;
+  $('#takeMock').onclick = ()=>{ if(takeExam()) render(true); };
+  return true;
 }
 window.addEventListener('storage', e=>{
-  if(e.key!==EXAM_KEY || !document.hidden || !mockInProgress()) return;
-  let o = null; try{ o = JSON.parse(e.newValue || 'null'); }catch(_){}
-  const cur = S.exam, done = x=>Array.isArray(x.sets) && x.sets.join()===cur.sets.join() && x.date > Date.now()-6e4;
-  if(o ? o.start===cur.start : EXAM_MINE && DB.exams.some(done)){ clearInterval(timerHandle); timerHandle = null; S.exam = null; EXAM_MINE = false; EXAM_ELSEWHERE = true; } // goes on, or was finished, in the other tab
-  else if(o){ EXAM_MINE = false; EXAM_YIELDS = true; } // a different mock was started there: this one is saved again when its tab is back in view
+  if(e.key===EXAM_KEY && EXAM_ASKED && (readJSON(EXAM_KEY)||{to:TAB_ID}).to===TAB_ID) return arriveExam();
+  if(e.key===EXAM_KEY && e.newValue==null && EXAM_ELSEWHERE){ EXAM_ELSEWHERE = 0; if(S.view==='exam' && !S.exam && !MODAL_OPEN) render(); return; } // finished or discarded there
+  if(e.key!==HOLD_KEY || !e.newValue) return;
+  const h = readJSON(HOLD_KEY); if(!h || h.by===TAB_ID) return;
+  if(!mockInProgress()){ if(!EXAM_ELSEWHERE){ EXAM_ELSEWHERE = 1; if(S.view==='exam' && !S.exam && !MODAL_OPEN) setTimeout(()=>{ if(EXAM_ELSEWHERE && S.view==='exam' && !S.exam && !MODAL_OPEN) render(); }, 50); } }
+  else if(h.start===S.exam.start) letGoExam(h);
+  else { EXAM_MINE = false; EXAM_YIELDS = true; }
 });
+/* this tab is looked at again, or its window was clicked */
+function examBack(){
+  if(EXAM_YIELDS || mockInProgress()){ EXAM_YIELDS = false; saveExam(); }
+  if(!EXAM_ELSEWHERE || S.exam || !(S.view==='exam' || EXAM_ELSEWHERE===2)) return;
+  const o = readJSON(EXAM_KEY);
+  if(o && !o.idle && (S.view!=='exam' || !document.hasFocus())) return; // in use in a window beside this one
+  if(takeExam()){ if(S.view==='exam') render(true); else paintChrome(); }
+}
 setInterval(saveExam, 4000);
-window.addEventListener('pagehide', saveExam);
-document.addEventListener('visibilitychange', ()=>{
-  if(document.hidden){ saveExam(); return; }
-  EXAM_YIELDS = false;
-  if(EXAM_ELSEWHERE){ EXAM_ELSEWHERE = false; if(!S.exam) restoreExam(); if(S.view==='exam') render(true); else paintChrome(); }
-});
-restoreExam(); S.examRestored = !!S.exam;
+window.addEventListener('pagehide', ()=>saveExam(true));
+window.addEventListener('blur', ()=>saveExam());
+window.addEventListener('focus', examBack);
+document.addEventListener('visibilitychange', ()=> document.hidden ? saveExam() : examBack());
+{ const o = readJSON(EXAM_KEY); // opened in the background: the mock is taken when this tab is looked at; in use in another window: asked for
+  if(o && (document.hidden || !o.idle) && o.level===LV() && (o.level===1 || LEVELS_READY)){ EXAM_ELSEWHERE = 2; if(!document.hidden) takeExam(); }
+  else restoreExam(); }
+S.examRestored = !!S.exam || EXAM_ELSEWHERE===2;
 
 /* ---------- boot ---------- */
 $$('.logo').forEach(el=>el.innerHTML=icon('logo'));
