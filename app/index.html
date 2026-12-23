@@ -988,6 +988,7 @@ html[data-theme="dark"] .actionbar{background:#29292c}
 .sess-foot [data-calc]{border-color:transparent;width:48px}.sess-foot #next{min-width:140px}
 .sess-bar{height:3px;background:var(--surface-2)}.sess-bar i{border-radius:2px}
 .content.stage,.sess-in.stage,.sess-foot-in.stage{max-width:668px}.content.stage{padding-top:0}.single{max-width:620px}
+@media (max-width:1099px){
 .exam-grid.has-rail{display:flex;flex-direction:column;gap:clamp(12px,2.6vh,24px)}.exam-grid.has-rail > #setbox{width:100%}
 .stage .rail{display:none!important}.navbtn.has-rail{display:inline-flex}
 /* one step per question on top; a long session (.many) shows the plain progress bar instead */
@@ -1000,6 +1001,7 @@ html[data-theme="dark"] .actionbar{background:#29292c}
 #prail .pal button.right::before{background:var(--ok)}#prail .pal button.wrongp::before{background:var(--bad)}
 body:has(#prail:not(.many)) .sess-bar{display:none}
 body:not(:has(#prail:not(.many))) .content.stage{padding-top:20px}
+}
 .setmeta{margin-bottom:4px}.setmeta .tag{height:auto;padding:0;border:0;background:none;font-size:15px;color:var(--text-2)}
 .stage .setmeta .mono,.stage .qhead .tag,.stage .qnum{display:none}
 .stage .single{position:relative}.stage .setmeta{position:absolute;margin:0;min-height:36px}.stage .setmeta .pace{margin-left:14px}
@@ -1088,6 +1090,105 @@ html:has(.actionbar){scroll-padding-bottom:96px}
 }
 @media (max-width:600px) and (max-height:700px){.ck{height:32px}}
 @media (max-width:600px) and (max-height:700px){.ck{font-size:13px}.ck.num{font-size:15px}}
+
+/* =========================== WIDE SCREENS ============================
+   From 1100px the page uses the whole window: two or three columns instead of one narrow strip. Phones and tablets keep
+   the rules above. */
+@media (min-width:1100px){
+  :root{--page:1840px;--gap:64px}
+  .mtop{padding-inline:max(40px,calc((100% - var(--page))/2 + 40px))}
+  .content:not(.wide):not(.stage),.content.wide,.content.home.hn:not(.wide),.content.stage,.sess-in,.sess-in.stage,.sess-foot-in,.sess-foot-in.stage{max-width:var(--page);padding-left:40px;padding-right:40px}
+  .content{padding-top:18px;padding-bottom:48px}
+  h1{font-size:30px}
+  .page-head p,.notice{max-width:none;text-wrap:wrap}
+  .subnav{margin-bottom:18px}
+  .content > .panel,.content > .setup-grid,.content > .hn-topics,.panel + .panel:not(.tile){margin-top:26px}
+
+  /* long lists of topics or modules run in two columns, down and then across */
+  .content > .panel:not(.pg-side):has(> .trow ~ .trow ~ .trow ~ .trow ~ .trow){columns:2;column-gap:var(--gap)}
+  .content > .panel:has(> .trow ~ .trow ~ .trow ~ .trow ~ .trow) > .panel-head{column-span:all}
+  .content > .panel > .trow{break-inside:avoid;border-top:0;border-bottom:1px solid var(--border)}
+
+  /* Today: what to do on the left, the topics on the right */
+  .content.home.hn:not(.wide){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,9fr);grid-template-rows:auto auto auto 1fr;column-gap:var(--gap);align-items:start}
+  .hn > *{grid-column:1}.hn > .hn-topics{grid-column:2;grid-row:1/span 4;margin-top:0;padding-top:16px}.hn > .notice{grid-column:1/-1;margin-top:20px!important}
+  .hn-top{padding-top:10px}.hn h1{font-size:34px}
+  .hn-then{flex-direction:column;align-items:flex-start;margin-left:-9px}.hn-then > span{display:none}
+  .hn-plan .plan .panel-head{flex-wrap:wrap}
+
+  /* Learn */
+  .lm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 48px}
+  .lm-card{padding:14px 0;font-size:17px}
+  /* a lesson: the text on the left, key ideas, traps, formulas and reading beside it */
+  .content:has(> .lm-lesson[open]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);align-items:start;grid-auto-rows:auto}
+  .content:has(> .lm-lesson[open]) > *{grid-column:2}
+  .content:has(> .lm-lesson[open]) > :is(.subnav,.lm-nav,.page-head,.lm-pager){grid-column:1/-1}
+  .content:has(> .lm-lesson[open]){grid-template-rows:repeat(14,auto) 1fr auto auto}
+  .content:has(> .lm-lesson[open]) > .lm-lesson{grid-column:1;grid-row:4/span 12}.content:has(> .lm-lesson[open]) > .lm-next{grid-column:1;grid-row:16}.content:has(> .lm-lesson[open]) > .lm-pager{grid-row:17}
+  .content > .lm-nav + .page-head{margin-top:2px;align-items:center}
+  .lm-text{font-size:17px}.lm-text :is(p,li),.lm-traps li{max-width:74ch}
+
+  /* Formulas */
+  .content:has(> #flist){align-items:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap)}
+  .content:has(> #flist) > *{grid-column:1/-1}.content:has(> #flist) > .page-head{grid-column:1}.content:has(> #flist) > .hero{grid-column:2;margin-top:0}
+  #flist > .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);align-items:start}#flist > .panel > :not(.frow){grid-column:1/-1}
+  .toolbar .search{flex:1;max-width:460px}.fnotes{max-width:none}
+
+  /* Practice setup: topics on the left, the session and Start on the right */
+  .content.setup2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:var(--gap);align-items:start}
+  .setup2 > .panel{display:contents}
+  .setup2 > *,.setup2 > .panel > *{grid-column:2}.setup2 > :is(.subnav,.page-head){grid-column:1/-1}
+  .setup2 > .panel > .fold-topics{grid-column:1;grid-row:3/span 5;margin-top:16px}
+  .fold-topics{position:relative}.setup2 .fold-topics .panel-head{position:absolute;top:0;right:0;padding:0}.fold-topics > summary small{flex:none;text-align:left}.fold-topics .check{min-height:0;padding-top:9px;padding-bottom:9px}
+  .fold-topics > summary{pointer-events:none;min-height:36px;padding:4px 0}.fold-topics > summary .chev{display:none}.fold-topics[open] > summary small{visibility:visible}
+  .setup2 > .panel > .srow:first-of-type,.setup2 > .panel > .fold-topics + .srow{border-top:0;margin-top:16px}
+  .content.setup2 > .actionbar{margin-top:20px;position:sticky}
+
+  /* Mock setup: the full mocks on the left, your own on the right */
+  .content.exam-setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:var(--gap);align-items:start}
+  .exam-setup > .page-head{grid-column:1/-1}
+  .exam-setup > .setup-grid,.exam-setup .setup-main,.exam-setup .setup-aside{display:contents}
+  .exam-setup .setup-main > .panel{grid-column:1;grid-row:2/span 2;margin-top:26px}.exam-setup .panel-head p + *,.exam-setup .choices{margin-top:12px}.exam-setup .setup-main > .panel + .panel{grid-column:2;grid-row:2}
+  .exam-setup .setup-aside > .panel{grid-column:1;grid-row:4;margin-top:20px}
+  .exam-setup > .actionbar{grid-column:2;grid-row:3;margin-top:20px}
+  .exam-setup .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  /* results of a session or a mock */
+  .content:has(> .hero):has(> .tiles){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);align-items:center}
+  .content:has(> .hero):has(> .tiles) > *{grid-column:1/-1}
+  .content:has(> .hero):has(> .tiles) > .hero{grid-column:1}.content:has(> .hero):has(> .tiles) > .tiles{grid-column:2}
+
+  /* Review: one line per question */
+  .lrow .lmain{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;gap:0 24px}.lrow .lmeta{margin-top:0;flex-wrap:nowrap;overflow:hidden}
+
+  /* Progress: the topics beside everything else */
+  .content.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);align-items:start}
+  .content.prog{grid-template-columns:minmax(0,11fr) minmax(0,9fr);grid-template-rows:auto auto auto auto 1fr}
+  .split :is(.explain-body,.explain-body p){max-width:none}
+  .content.prog > *{grid-column:1/-1;order:2}.content.prog > :is(.page-head,.tiles){order:0}
+  .content.prog > .pg-half{grid-column:1;order:1}.content.prog > .pg-side{grid-column:2;grid-row:3/span 3;order:1}
+
+  /* a question: the question on the left; the explanation and the list of questions on the right */
+  .exam-grid.has-rail{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,5fr);gap:var(--gap);align-items:start}
+  .content.stage{padding-top:20px!important}
+  .stage .single{max-width:none}
+  .stem,.stage .single .stem{font-size:20px}.opt,.stage .single .opt{font-size:17px;padding-top:13px;padding-bottom:13px}
+  .sidecol{background:var(--surface-2);border-radius:12px;padding:20px 24px}
+  .stage .rail{display:block!important;position:static!important}.stage .sidecol .np{padding:0}.navbtn.has-rail{display:none}
+  .sidecol .rail .pal button{background:var(--bg)}.sidecol .rail .pal button.ans{background:var(--accent-soft)}.sidecol .rail .pal button.right{background:var(--ok-soft)}.sidecol .rail .pal button.wrongp{background:var(--bad-soft);color:color-mix(in srgb,var(--bad) 65%,var(--text))}
+  .exside .explain{margin-top:0}.exside:not(:empty) + .rail{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+  .sidecol .why button{background:var(--bg)}
+  .sess-foot{container-type:inline-size}.sess-foot-in.stage{padding-right:calc(40px + var(--gap) + (min(100cqw,var(--page)) - 80px - var(--gap))*5/14)}
+  .stage .qhead,.stage .setmeta{min-height:44px}
+  .sidecol .pal{grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:6px;max-height:none}
+}
+@media (min-width:1100px) and (max-width:1339px){
+  :root{--gap:40px}
+}
+@media (min-width:1700px){
+  .hn-groups{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+  .lm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -14512,10 +14613,11 @@ function renderSet(set, startNum, states, mode){
 function rerenderSet(set, states, mode, num, bind){
   const box = $('#setbox'); if(!box) return;
   const y = window.scrollY; const vig = $('.vig',box); const vy = vig ? vig.scrollTop : 0;
-  box.innerHTML = renderSet(set, num, states, mode); tidyQuestion();
+  box.innerHTML = renderSet(set, num, states, mode);
   const v2 = $('.vig',box); if(v2) v2.scrollTop = vy;
-  window.scrollTo(0,y);
   bind && bind();
+  tidyQuestion();
+  window.scrollTo(0,y);
   S.justRevealed = null;
 }
 
@@ -16308,8 +16410,12 @@ S.examRestored = !!S.exam || EXAM_ELSEWHERE===2;
 /* Runs after every screen is drawn. Keeps in view what is used every time and folds the rest, so each screen has one thing
    to do. What the reader opened stays open while the app is open (S.*Open). */
 const dueNow = l=>SETS.filter(s=>s.level===l && s.questions.some(isDue)).length;
+const desk = ()=>matchMedia('(min-width:1100px)').matches;
 function finishScreen(){
   const c = $('#app > .content'); if(!c) return;
+  c.classList.toggle('prog', S.view==='progress');
+  if(S.view==='progress'){ const long = $$(':scope > .panel', c).filter(p=>$$(':scope > .trow', p).length>5); if(long[0]) long[0].classList.add('pg-side'); $$(':scope > .panel', c).forEach(p=>{ if($('#chart,table,.empty,.erow', p)) p.classList.add('pg-half'); }); } // wide screens: scores and past exams on the left, topics on the right
+  if(S.view==='progress' && desk() && $('#chart')) drawChart(); // measured again: its column is narrower than the page
   // labels above a title: gone when they only repeat what the screen says already
   $$('.eyebrow').forEach(e=>{ if(/^Level I{1,3}( mock exam| · practice)?( · \d+ (curriculum|formulas).*)?$/.test(e.textContent.trim())) e.classList.add('dup');
     else if($('#lmBack',c) && !e.textContent.includes('·')) e.classList.add('dup'); // the link back to the topic says it already
@@ -16340,6 +16446,7 @@ function foldSetup(c){
   c.classList.add('setup2');
   const topics = fold('Topics', pick.length===all.length ? 'All '+all.length : pick.length && pick.length<3 ? pick.map(t=>esc(short(t))).join(', ') : `${pick.length} of ${all.length}`, 'topicsOpen', [...panels[0].children]);
   topics.classList.add('fold-topics'); panels[0].remove();
+  if(desk()){ topics.ontoggle = null; topics.open = true; topics.firstElementChild.tabIndex = -1; } // in its own column: always open
   const rows = $$('.srow', c), rest = rows.filter(r=>!$('[data-n],[data-s]', r));
   if(rest.length) rows[0].parentNode.appendChild(fold('More options', rest.map(r=>{ const on = $('.seg .on', r); return on ? esc($('.lbl b', r).textContent)+': '+esc(on.textContent.toLowerCase()) : ''; }).filter(Boolean).join(' · '), 'moreOpen', rest));
   panels[1].insertAdjacentElement('afterbegin', topics);
@@ -16357,8 +16464,24 @@ function foldPlan(){
    to the plain progress bar when the session is too long for it */
 function tidyQuestion(){
   $$('#setbox .learn').forEach(b=>{ const links = $$('.learn-link',b); if(links.length<2 || $('details',b)) return; b.appendChild(fold('More reading', plural(links.length-1,'page'), '', links.slice(1))); });
-  const rail = $('#prail'), p = S.practice; if(rail && p) rail.classList.toggle('many', p.sets.length > (innerWidth<821 ? 12 : 40));
+  const rail = $('#prail'), p = S.practice; if(rail && p) rail.classList.toggle('many', !desk() && p.sets.length > (innerWidth<821 ? 12 : 40));
+  sideColumn();
 }
+
+/* wide screens: the explanation and the list of questions stand beside the question; on a narrower window they go back */
+function sideColumn(){
+  const grid = $('.exam-grid.has-rail') || $('.rv-one > div:last-child'); if(!grid) return;
+  const block = $('.single .qblock', grid); let col = $('.sidecol', grid); if(!block) return;
+  if(!desk()){ if(col){ block.append(...$('.exside',col).children); const r = $('.rail',col); if(r) grid.appendChild(r); col.remove(); } return; }
+  if(!col){ col = document.createElement('div'); col.className = 'sidecol'; col.innerHTML = '<div class="exside"></div>'; const r = $('.rail',grid); if(r) col.appendChild(r); grid.appendChild(col); grid.classList.add('exam-grid','has-rail'); }
+  const parts = $$(':scope > .explain, :scope > .learn', block); if(parts.length) $('.exside',col).replaceChildren(...parts);
+}
+
+/* the window crosses the width where the page changes from one column to two: only move what is on screen, nothing typed is lost */
+matchMedia('(min-width:1100px)').addEventListener('change', ()=>{
+  tidyQuestion();
+  const t = $('.fold-topics'); if(t && desk()){ t.ontoggle = null; t.open = true; }
+});
 
 /* ---------- boot ---------- */
 $$('.logo').forEach(el=>el.innerHTML=icon('logo'));
