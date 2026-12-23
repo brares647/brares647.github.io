@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CFA Practice Bank</title>
 <meta name="description" content="Free CFA exam practice for Levels I, II and III: original questions, timed mock exams in two sessions, and Level III essays with grading rubrics. 2027 curriculum.">
-<meta name="theme-color" content="#1a4be0">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5.5' fill='%231a4be0'/%3E%3Cpath d='M4 17 9.5 11.5l4 4L20 9M15 9h5v5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.json">
@@ -979,7 +979,7 @@ html[data-theme="dark"] .actionbar{background:#29292c}
 .setup2 .checklist{grid-template-columns:1fr}.content.setup2 > * + *{margin-top:18px}.content.setup2 > .subnav + *{margin-top:0}
 .fold-topics > summary{border-top:0}.fold-topics .panel-head{padding:4px 0}.fold-topics .panel-head > div:first-child{display:none}
 .check{font-size:15px}.check .cname{white-space:normal;overflow:visible}.check .meta{text-align:right}
-.setup-grid{display:block}.setup-grid > * + *{margin-top:20px}
+.setup-grid{display:block}.setup-main,.setup-aside{position:static}.setup-grid > * + *{margin-top:20px}
 
 /* questions */
 .sess-head{border-bottom:0}.sess-in{height:54px}.sess-title,.sess-in .tag,.sess-r .live{display:none}.sess-pos{font-size:15px}
@@ -1013,6 +1013,7 @@ body:not(:has(#prail:not(.many))) .content.stage{padding-top:20px}
 @media (hover:hover){.opt:hover{border-color:var(--text-2);background:none}}
 .opts > .opt:not(.locked):hover,.opts > .optwrap:has(> .opt:not(.locked)):hover{transform:none;box-shadow:none}.opts > .optwrap:has(> .opt:not(.locked)):hover > .opt{box-shadow:none}
 .opt.sel,.stage .single .opt.sel{border-color:var(--accent);background:var(--accent-soft)}.opt.sel .let{background:none;color:var(--text)}
+.opt.correct,.stage .single .opt.correct{border-color:var(--ok-line)}.opt.wrong,.stage .single .opt.wrong{border-color:var(--bad-line)}
 .opt.locked.dim{opacity:1;border-color:var(--border);color:var(--text-2)}
 .opt.correct .let,.opt.wrong .let{background:none}.opt.correct .let{color:var(--ok)}.opt.wrong .let{color:var(--bad)}
 .explain{margin-top:20px;border:0;border-radius:0;background:none}
@@ -1054,6 +1055,8 @@ body:not(:has(#prail:not(.many))) .content.stage{padding-top:20px}
   .seg.inline.rvtabs{grid-template-columns:auto auto auto auto}
   .sess-r .timer .ic{display:none}.sess-head .btn.sm:not(.icon){padding:0 10px}.sess-l{gap:6px}
   .stage .setmeta:has(.pace){position:static;padding-right:56px;margin-bottom:-36px}.stage .setmeta:has(.pace) .pace{margin-left:auto}
+  /* practice has up to three buttons beside the topic, a mock has one */
+  .stage .single:has([data-report]) .setmeta{position:static;padding-right:144px;margin-bottom:-36px;line-height:1.2}.stage .single:has([data-report]) .setmeta:has(.pace){flex-direction:column;align-items:flex-start;gap:2px}.stage .single:has([data-report]) .setmeta .pace{margin-left:0}.stage .single:has([data-report]) .setmeta .tag{white-space:normal;min-width:0;overflow-wrap:anywhere}
 }
 /* small phones: the number says what the little bar says */
 @media (max-width:480px){
@@ -1062,6 +1065,14 @@ body:not(:has(#prail:not(.many))) .content.stage{padding-top:20px}
 }
 @media (max-width:370px){.sess-in{gap:6px;padding:0 8px}#submitTop{padding:0 10px;font-size:13px}.sess-pos{font-size:14px}}
 @media (max-width:340px){.sess-in{gap:4px}.sess-pos{font-size:12px;letter-spacing:-.02em}}
+
+/* ---------- found while testing on 23 December ---------- */
+.content.stage.rv-one{padding-top:20px}
+.overlay{z-index:160}.np-head h3{display:flex;align-items:center;gap:6px}
+html:has(.actionbar){scroll-padding-bottom:96px}
+@media (hover:none){.keys{display:none}}
+@media (min-width:601px) and (min-height:501px){.calc{max-height:calc(100dvh - 100px)}}
+@media (max-width:820px){.overlay.sheet .modal{padding-bottom:env(safe-area-inset-bottom)}html:has(.actionbar){scroll-padding-bottom:160px}.seg.inline.rvtabs{column-gap:4px}}
 </style>
 </head>
 <body>
@@ -13931,7 +13942,7 @@ function modal(o){
       else if(e.key==='Enter'){ e.stopPropagation(); const f=document.activeElement; if(f && ov.contains(f) && f.tagName==='BUTTON') return; e.preventDefault(); if(!opt.danger && !opt.guard) close(true); }
     };
     ov.addEventListener('click',e=>{ if(e.target===ov) return close(false); const b=e.target.closest('[data-r]'); if(b) close(b.dataset.go!=null ? {go:+b.dataset.go} : b.dataset.r==='1'); });
-    document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
+    document.addEventListener('keydown',onKey,true); MODAL_OPEN=true; pushLayer();
     document.body.appendChild(ov); $((opt.danger||opt.guard) && opt.cancel ? '.modal-actions [data-r="0"]' : '.modal-actions [data-r="1"]',ov).focus(); // guard = irreversible but not destructive: opens on Cancel, keeps the normal button colour
   });
 }
@@ -13960,7 +13971,7 @@ function reportIssue(qid){
     toast('Opening your email app. The report is also copied, in case it does not open.');
   };
   ov.addEventListener('click',e=>{ if(e.target===ov) return close(); const b=e.target.closest('[data-r]'); if(!b) return; if(b.dataset.r==='1') send(); else close(); });
-  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
+  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true; pushLayer();
   document.body.appendChild(ov); $('#rIssue',ov).focus();
 }
 function sheet(html, bind){
@@ -13969,7 +13980,7 @@ function sheet(html, bind){
   const close = ()=>{ ov.remove(); document.removeEventListener('keydown',onKey,true); MODAL_OPEN=false; };
   const onKey = e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } };
   ov.addEventListener('click',e=>{ if(e.target===ov || e.target.closest('[data-close]')) close(); });
-  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
+  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true; pushLayer();
   document.body.appendChild(ov); bind && bind(ov,close);
 }
 function toast(msg, ms){
@@ -14052,7 +14063,7 @@ function toggleCalc(force){
   if(!calcEl) calcBuild();
   const open = force==null ? calcEl.hidden : force;
   calcEl.hidden = !open;
-  if(open){ calcPaint(); calcEl.focus({preventScroll:true}); }
+  if(open){ calcPaint(); calcEl.focus({preventScroll:true}); if(innerWidth<821) pushLayer(); }
   $$('[data-calc]').forEach(b=>b.setAttribute('aria-pressed', open));
 }
 document.addEventListener('click', e=>{ if(e.target.closest('[data-calc]')) toggleCalc(); });
@@ -14084,6 +14095,7 @@ function applyTheme(){
   const t = DB.settings.theme||'auto';
   const dark = t==='dark' || (t==='auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  $('meta[name="theme-color"]').content = dark ? '#14171a' : '#ffffff'; // the phone's own bar takes the page's colour
 }
 function setTheme(t){ DB.settings.theme=t; save(); applyTheme(); paintChrome(); if(S.view==='progress') drawChart(); }
 const mockInProgress = ()=> !!S.exam && ['running','break','grade'].includes(S.exam.phase);
@@ -14123,7 +14135,9 @@ async function leaveExamOk(){
 }
 async function go(v){
   if(S.view==='exam' && examRunning() && v!=='exam' && !(await leaveExamOk())) return;
+  if(v==='review') S.review.open = null; // the Review tab is the list
   if(v==='learn' && S.view==='learn'){ S.learn.open = null; S.learn.topic = null; } // the Learn tab inside a module or topic goes back to the map
+  if(v==='practice' && S.practice && S.practice.pos>=S.practice.sets.length) S.practice = null; // the summary was read: Practice opens on its setup
   S.view=v; render(true); window.scrollTo(0,0);
 }
 function render(anim){
@@ -14134,6 +14148,7 @@ function render(anim){
   app.classList.toggle('anim', !!anim);
   ({home:vHome,learn:vLearn,practice:vPractice,exam:vExam,review:vReview,formulas:vFormulas,progress:vProgress}[S.view])(app);
   finishScreen();
+  if(calcShown() && !$('[data-calc]')) toggleCalc(false);
   ensureTimer();
   syncRoute(pushed); // a screen may settle on another address while it is drawn
 }
@@ -14143,26 +14158,54 @@ function render(anim){
    A practice session stays in memory when you step back from it; a running mock still asks before it is left. */
 const VIEWS = ['home','learn','practice','exam','review','formulas','progress'];
 let ROUTED = false, POPPING = false;
-const routeOf = ()=> S.view==='home' ? '' : '#'+S.view+(S.view!=='learn' ? '' : S.learn.open ? '/'+S.learn.open : S.learn.topic ? '/T'+S.learn.topic : '');
+/* Something open over a screen (a dialog, the navigator, the calculator on a phone) adds one history step with the same
+   address: Back takes that step and closes it. Closed any other way, the step stays behind, and the next screen or the
+   next Back uses it up. LAYER: the current step is such a step. */
+let LAYER = !!(history.state && history.state.layer), LAYER_AT = 0, LEAVING = false, LAST_Y = 0;
+window.addEventListener('scroll', ()=>{ LAST_Y = window.scrollY; }, {passive:true});
+const calcShown = ()=> !!calcEl && !calcEl.hidden;
+const fromList = ()=> !!(history.state && history.state.listed); // the step before this Review question is the list it was opened from
+function pushLayer(){
+  LAYER_AT = performance.now(); if(LAYER) return;
+  try{ history.pushState({layer:1, listed:fromList()}, '', location.href); LAYER = true; }catch(e){}
+}
+function closeLayer(){
+  const y = LAST_Y;
+  if(MODAL_OPEN) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); else toggleCalc(false);
+  window.scrollTo(0,y); requestAnimationFrame(()=>window.scrollTo(0,y)); // the browser puts back the scroll position of the step it returns to
+  if(calcShown() && innerWidth<821) pushLayer();
+}
+const routeOf = ()=> S.view==='home' ? '' : '#'+S.view+(S.view==='review' && S.review.open ? '/'+S.review.open : S.view==='exam' && S.exam && S.exam.phase==='review' ? '/review' : S.view!=='learn' ? '' : S.learn.open ? '/'+S.learn.open : S.learn.topic ? '/T'+S.learn.topic : '');
 function syncRoute(replace){
   const want = routeOf();
   if((location.hash||'') === want) return false;
-  const url = want || (location.pathname + location.search);
-  try{ if(ROUTED && !POPPING && !replace) history.pushState(null, '', url); else history.replaceState(null, '', url); }catch(e){}
+  const url = want || (location.pathname + location.search), st = ROUTED && !POPPING && !replace && S.view==='review' && S.review.open ? {listed:1} : null;
+  try{ if(ROUTED && !POPPING && !replace && !LAYER) history.pushState(st, '', url); else history.replaceState(st, '', url); }catch(e){}
+  LAYER = false;
   return true;
 }
 function readRoute(){
   const m = /^#([a-z]+)(?:\/([A-Za-z0-9-]+))?(?:\/([A-Za-z0-9-]+))?$/.exec(location.hash||''); // #learn/LM-ALT-05/L1-ALT-12: a module, opened at the part that explains that question
-  if(!m || !VIEWS.includes(m[1])) return {view:'home', mod:null, grp:null};
+  if(!m || !VIEWS.includes(m[1])) return {view:'home', mod:null, grp:null, rev:null};
   if(m[1]==='learn' && m[3] && SETMAP[m[3]]) S.learn.focus = m[3];
   const lm = m[1]==='learn' && m[2];
-  return {view:m[1], mod: lm && MODS[m[2]] ? m[2] : null, grp: lm && /^T\d+$/.test(m[2]) ? +m[2].slice(1) : null};
+  const rs = m[1]==='review' && m[2] && SETMAP[m[2]];
+  return {view:m[1], rev: rs && rs.level===LV() ? m[2] : null, ans: m[1]==='exam' && m[2]==='review', mod: lm && MODS[m[2]] ? m[2] : null, grp: lm && /^T\d+$/.test(m[2]) ? +m[2].slice(1) : null};
 }
 window.addEventListener('popstate', async ()=>{
+  const was = LAYER; LAYER = !!(history.state && history.state.layer);
+  if(was && !LAYER && (MODAL_OPEN || calcShown())) return closeLayer();
+  if(MODAL_OPEN){ closeLayer(); syncRoute(); return; }
+  if((location.hash||'') === routeOf()){ if(was && !LAYER) history.back(); return; } // a step left behind: go on to the screen before it
   const r = readRoute();
-  if(r.view===S.view && (S.view!=='learn' || (r.mod===S.learn.open && r.grp===S.learn.topic))) return;
-  if(MODAL_OPEN) return;
-  if(S.view==='exam' && examRunning() && r.view!=='exam' && !(await leaveExamOk())){ syncRoute(); return; } // stayed: put the exam address back
+  if(S.view==='exam' && examRunning() && r.view!=='exam' && !LEAVING){
+    syncRoute(); // the mock keeps its address while it asks
+    if(!(await leaveExamOk())) return;
+    LEAVING = true; const n = LAYER ? -2 : -1; LAYER = false; history.go(n); return;
+  }
+  LEAVING = false;
+  S.review.open = r.rev;
+  if(S.exam && r.view==='exam' && S.exam.result && (S.exam.phase==='report' || S.exam.phase==='review')) S.exam.phase = r.ans && S.exam.result.answers ? 'review' : 'report';
   POPPING = true;
   S.view = r.view; S.learn.open = r.mod; S.learn.topic = r.grp;
   render(true);
@@ -14446,7 +14489,7 @@ function renderSet(set, startNum, states, mode){
 function rerenderSet(set, states, mode, num, bind){
   const box = $('#setbox'); if(!box) return;
   const y = window.scrollY; const vig = $('.vig',box); const vy = vig ? vig.scrollTop : 0;
-  box.innerHTML = renderSet(set, num, states, mode);
+  box.innerHTML = renderSet(set, num, states, mode); tidyQuestion();
   const v2 = $('.vig',box); if(v2) v2.scrollTop = vy;
   window.scrollTo(0,y);
   bind && bind();
@@ -14496,7 +14539,7 @@ function vHome(app){
       ${due?`<p class="hn-due">${icon('clock')}${nudgeText(due)}</p>`:''}</section>
     <section class="hn-topics"><h2>Your topics</h2>
       <div class="hn-groups">${GROUPS.filter(([k])=>by[k].length).map(([k,name])=>`<div class="hn-g g-${k}"><h3>${name}</h3>${by[k].map(row).join('')}</div>`).join('')}</div>
-      ${missedSets?`<div class="hn-more"><button class="btn ghost" id="redo">Redo ${missedSets>redoN?`${redoN} of ${missedSets}`:missedSets} missed</button><button class="btn ghost" data-goto="review">Look through them</button></div>`:''}</section>
+      ${missedSets?`<div class="hn-more"><button class="btn ghost" id="redo">Redo ${missedSets>redoN?`${redoN} of ${missedSets}`:missedSets} missed</button><button class="btn ghost" data-goto="review" data-missed>Look through them</button></div>`:''}</section>
     ${pl?`<details class="more hn-plan"><summary><span>Study plan</span>${icon('chevR','chev')}</summary>${planPanel(l, ts)}</details>`:''}
     ${backupNotice()}
     <p class="notice">These questions were written independently for practice and are not official CFA Institute materials. CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute, which does not endorse or sponsor this app. Your progress is stored only in this browser. <a href="/">About CFA Practice</a></p>
@@ -14628,7 +14671,7 @@ function editPlan(l){
   };
   ov.addEventListener('click',e=>{ if(e.target===ov) return close(); const b=e.target.closest('[data-r]'); if(!b) return;
     if(b.dataset.r==='1') saveIt(); else if(b.dataset.r==='del'){ delete DB.plans[l]; save(); close(); render(); toast('Study plan removed'); } else close(); });
-  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
+  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true; pushLayer();
   document.body.appendChild(ov); $('#pDate',ov).focus();
 }
 const MINI_N = {1:5, 2:2, 3:2}; // a "quick 5" session: 5 questions at Level I, 2 item sets at II and III
@@ -14773,7 +14816,7 @@ function editGoal(){
     if(want && Notification.permission!=='granted'){ busy = true; Notification.requestPermission().then(p=>finish(p==='granted'), ()=>finish(false)); }
     else finish(want);
   });
-  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true;
+  document.addEventListener('keydown',onKey,true); MODAL_OPEN=true; pushLayer();
   document.body.appendChild(ov); $('#gN',ov).focus();
 }
 /* Daily reminder, inside the app (no server, so nothing can reach a closed tab). From the chosen time on, while today's
@@ -15521,11 +15564,11 @@ function vReview(app){
   if(r.open && SETMAP[r.open]){
     const set=SETMAP[r.open]; const states={};
     set.questions.forEach(q=>{ states[q.qid]={revealed:true, choice:null, browse:true}; });
-    app.innerHTML = `<div class="content wide">
+    app.innerHTML = `<div class="content wide${set.vignette?'':' stage rv-one'}">
       <div class="row" style="justify-content:space-between;margin-bottom:24px"><button class="btn ghost sm" id="back">${icon('arrowL')}Back to list</button><button class="btn primary sm" id="prac">${icon('zap')}Practice this ${set.type==='mc'?'question':'set'}</button></div>
       <div>${renderSet(set,1,states,'review')}</div>
     </div>`;
-    $('#back').onclick=()=>{ r.open=null; render(true); };
+    $('#back').onclick=()=>{ if(fromList()) return history.back(); r.open=null; render(true); }; // back to the same row of the list
     $('#prac').onclick=()=>startPractice({level:set.level},[set.id]);
     return;
   }
@@ -15680,8 +15723,8 @@ function cardsView(app, l){
     <div class="panel fcard">
       <div class="setmeta"><span class="tag">${esc(f.topic)}</span>${cardStatus(f)}</div>
       <h2 class="fcard-name">${esc(f.name)}</h2>
-      ${s.flipped ? `${fBlock(f)}<div class="row fcard-act"><button class="btn lg" id="no">${icon('x')}Didn't know</button><button class="btn primary lg" id="yes">${icon('check')}Knew it</button></div><p class="faint small">Keys: 1 didn't know · 2 knew it</p>`
-        : `<p class="muted">Recall the formula, then check it.</p><div class="row fcard-act"><button class="btn primary lg" id="flip">${icon('eye')}Show formula</button></div><p class="faint small">Key: Space or Enter</p>`}
+      ${s.flipped ? `${fBlock(f)}<div class="row fcard-act"><button class="btn lg" id="no">${icon('x')}Didn't know</button><button class="btn primary lg" id="yes">${icon('check')}Knew it</button></div><p class="faint small keys">Keys: 1 didn't know · 2 knew it</p>`
+        : `<p class="muted">Recall the formula, then check it.</p><div class="row fcard-act"><button class="btn primary lg" id="flip">${icon('eye')}Show formula</button></div><p class="faint small keys">Key: Space or Enter</p>`}
     </div>
   </div>`;
   $('#back').onclick = ()=>{ S.cards=null; render(true); };
@@ -16050,6 +16093,19 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
 setTimeout(remindTick, 2500);
 
 /* =========================== global events ============================ */
+let STEP_AT = -1e4, PICK_AT = -1e4, PICK = '';
+document.addEventListener('keydown', ()=>{ STEP_AT = -1e4; }, true);
+document.addEventListener('click', e=>{
+  if(!e.detail) return; // keyboard
+  const now = performance.now(), stop = ()=>{ e.stopImmediatePropagation(); e.preventDefault(); };
+  if(e.target.classList.contains('overlay')){ if(now-LAYER_AT<350) stop(); return; }
+  const mock = S.view==='exam' && examRunning(), step = e.target.closest('#next,#prev');
+  if(step){ if(S.view==='practice' || mock){ if(now-STEP_AT<300) stop(); else STEP_AT = now; } return; }
+  STEP_AT = -1e4; // anything tapped in between makes the next tap a real one
+  const o = mock && e.target.closest('.opt[data-q]'); if(!o) return;
+  const k = o.dataset.q+o.dataset.i; if(k===PICK && now-PICK_AT<300) stop(); else{ PICK = k; PICK_AT = now; }
+}, true);
+document.addEventListener('click',e=>{ if(e.target.closest('[data-missed]')) S.review.tab = 'missed'; }, true); // before the button's own click opens Review
 document.addEventListener('click',e=>{
   const t = e.target.closest('[data-bm],[data-report],[data-exam],[data-formula],[data-vigtoggle],[data-setlvl],[data-v],[data-settheme],#themeTop');
   if(!t) return;
@@ -16063,14 +16119,14 @@ document.addEventListener('click',e=>{
   }
   if(t.hasAttribute('data-vigtoggle')){ const v=t.closest('.vig'); const c=v.classList.toggle('collapsed'); t.textContent=c?'Expand':'Collapse'; S.vigCollapsed=c?v.dataset.set:null; return; }
   if(t.dataset.setlvl){ setLevel(+t.dataset.setlvl); return; }
-  if(t.dataset.v){ if(t.tagName==='A'){ if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button!==0) return; e.preventDefault(); } go(t.dataset.v); return; } // new-tab clicks are left to the browser
+  if(t.dataset.v){ if(t.tagName==='A'){ if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button!==0) return; e.preventDefault(); } if(t.dataset.v==='review' && t.closest('.subnav') && dueNow(LV())) S.review.tab = 'due'; go(t.dataset.v); return; } // new-tab clicks are left to the browser
   if(t.dataset.settheme){ setTheme(t.dataset.settheme); return; }
   if(t.id==='themeTop'){ const o=['auto','light','dark']; setTheme(o[(o.indexOf(DB.settings.theme||'auto')+1)%3]); toast('Theme: '+DB.settings.theme); }
 });
 document.addEventListener('keydown',e=>{
   if(MODAL_OPEN || e.metaKey || e.ctrlKey || e.altKey) return;
   const tg = e.target; if(tg && /^(TEXTAREA|INPUT|SELECT)$/.test(tg.tagName)) return;
-  const k = e.key; const onBtn = !!(tg && tg.closest && tg.closest('button'));
+  const k = e.key; const onBtn = !!(tg && tg.closest && tg.closest('button,a,summary'));
   let idx = LETTERS.indexOf(k.toUpperCase()); if(idx<0) idx = ['1','2','3','4'].indexOf(k);
   const click = sel=>{ const b=$(sel); if(b && !b.disabled){ e.preventDefault(); b.click(); } };
   if(S.view==='formulas' && S.cards && S.cards.pos<S.cards.ids.length){
@@ -16230,7 +16286,7 @@ function finishScreen(){
 function subNav(c){
   const l = LV(), v = S.view;
   const tabs = v==='learn' || v==='formulas' && !S.cards ? [['learn','Lessons',0],['formulas','Formulas',cardsDue(l)]]
-    : v==='practice' && (!S.practice || S.practice.pos>=S.practice.sets.length) || v==='review' && !S.review.open ? [['practice','New session',0],['review','Review',dueNow(l)]] : null;
+    : v==='practice' && (!S.practice || S.practice.pos>=S.practice.sets.length) || v==='review' && !S.review.open ? [['practice',S.practice && S.practice.pos<S.practice.sets.length ? 'Continue session' : 'New session',0],['review','Review',dueNow(l)]] : null;
   if(tabs) c.insertAdjacentHTML('afterbegin', `<nav class="subnav" aria-label="${tabs[0][0]==='learn'?'Learn':'Practice'}">${tabs.map(([k,name,n])=>`<a href="${viewHref(k)}" data-v="${k}" class="${v===k?'on':''}" ${v===k?'aria-current="page"':''}>${name}${n?` <span class="cnt">${n} due</span>`:''}</a>`).join('')}</nav>`);
 }
 /* a closed section: title, a short value on the right, and the elements to put inside; key names the S field that remembers it */
@@ -16255,6 +16311,7 @@ function foldRules(c){
   $('.panel-head',a).remove(); a.appendChild(fold('How it works', '', 'rulesOpen', [...a.children]));
 }
 function foldPlan(){
+  const h = $('.hn-plan'); if(h){ h.open = !!S.hnPlanOpen; h.ontoggle = ()=>{ S.hnPlanOpen = h.open; }; }
   const p = $('.plan'), body = p && p.children[2]; if(!body || !body.children.length) return;
   const d = fold('Full schedule', plural(body.children.length,'stage'), 'planOpen', []); p.replaceChild(d, body); d.appendChild(body);
 }
@@ -16262,12 +16319,12 @@ function foldPlan(){
    to the plain progress bar when the session is too long for it */
 function tidyQuestion(){
   $$('#setbox .learn').forEach(b=>{ const links = $$('.learn-link',b); if(links.length<2 || $('details',b)) return; b.appendChild(fold('More reading', plural(links.length-1,'page'), '', links.slice(1))); });
-  const rail = $('#prail'), p = S.practice; if(rail && p) rail.classList.toggle('many', p.sets.length > (innerWidth<821 ? 12 : 30));
+  const rail = $('#prail'), p = S.practice; if(rail && p) rail.classList.toggle('many', p.sets.length > (innerWidth<821 ? 12 : 40));
 }
 
 /* ---------- boot ---------- */
 $$('.logo').forEach(el=>el.innerHTML=icon('logo'));
-{ const r = readRoute(); S.view = r.view; S.learn.open = r.mod; S.learn.topic = r.grp; } // open the screen named in the address (reload, bookmark)
+{ const r = readRoute(); S.view = r.view; S.learn.open = r.mod; S.learn.topic = r.grp; S.review.open = r.rev; } // open the screen named in the address (reload, bookmark)
 if(S.examRestored){ S.view = 'exam'; setTimeout(()=>toast('Your mock was restored where you left it. The time the page was closed was not counted.', 6000), 400); }
 applyTheme();
 render(true);
