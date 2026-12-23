@@ -856,7 +856,7 @@ h2{font-size:19px;font-weight:600;letter-spacing:var(--tight)}
 h3{font-weight:600}
 h1,h2,h3{text-wrap:balance}
 p,li,.fnotes,.explain-body{text-wrap:pretty}
-.eyebrow.dup,.foot-hint,.tile-label .ic{display:none!important}
+.eyebrow.dup,.tile-label .ic{display:none!important}
 
 /* top menu */
 .shell{display:block}.mainwrap{min-height:100vh}
@@ -1073,6 +1073,21 @@ html:has(.actionbar){scroll-padding-bottom:96px}
 @media (hover:none){.keys{display:none}}
 @media (min-width:601px) and (min-height:501px){.calc{max-height:calc(100dvh - 100px)}}
 @media (max-width:820px){.overlay.sheet .modal{padding-bottom:env(safe-area-inset-bottom)}html:has(.actionbar){scroll-padding-bottom:160px}.seg.inline.rvtabs{column-gap:4px}}
+@media (max-width:820px),(hover:none){.foot-hint{display:none!important}}
+.foot-hint{gap:6px}.foot-hint kbd{min-width:18px;height:18px;font-size:12px;border-color:var(--border)}
+.modal-body [data-ics]{margin-top:12px}.rem-ics{margin-top:8px}
+/* the calculator on a phone leaves room for the question above it */
+@media (max-width:600px){
+  .calc{gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:12px 12px 0 0}
+  .calc-h{position:absolute;top:10px;right:10px;z-index:1}.calc-h b{display:none}
+  .cd{position:relative;flex:none;min-height:48px;padding:16px 48px 0 12px;border-radius:8px}
+  .cd-ind{position:absolute;top:3px;left:12px;min-height:0;font-size:11px;line-height:14px;gap:6px}
+  .cd-main{margin:0;min-height:30px}.cd-val{line-height:30px}
+  .cd-err{position:absolute;top:2px;right:48px;min-height:0;font-size:12px;line-height:14px}
+  .ckeys{gap:3px}.ck{height:36px;gap:1px;border-radius:6px}
+}
+@media (max-width:600px) and (max-height:700px){.ck{height:32px}}
+@media (max-width:600px) and (max-height:700px){.ck{font-size:13px}.ck.num{font-size:15px}}
 </style>
 </head>
 <body>
@@ -14059,10 +14074,18 @@ function calcPaint(){
   [['second',d.second],['inv',d.inv],['compute',d.compute],['bgn',d.bgn],['aos',d.aos]].forEach(([k,on])=>$(`[data-ind="${k}"]`, calcEl).classList.toggle('on', !!on));
   calcEl.classList.toggle('is-2nd', !!d.second);
 }
+function calcRoom(open){
+  const low = open && innerWidth<=600;
+  document.body.style.paddingBottom = low ? calcEl.offsetHeight+'px' : '';
+  if(!low) return;
+  const top = 64, stem = $$('.stem').find(x=>x.getBoundingClientRect().bottom > top); if(!stem) return;
+  const r = stem.getBoundingClientRect();
+  if(r.top < top || r.bottom > innerHeight-calcEl.offsetHeight) window.scrollBy(0, r.top-top);
+}
 function toggleCalc(force){
   if(!calcEl) calcBuild();
   const open = force==null ? calcEl.hidden : force;
-  calcEl.hidden = !open;
+  calcEl.hidden = !open; calcRoom(open);
   if(open){ calcPaint(); calcEl.focus({preventScroll:true}); if(innerWidth<821) pushLayer(); }
   $$('[data-calc]').forEach(b=>b.setAttribute('aria-pressed', open));
 }
@@ -14781,6 +14804,14 @@ function streakOf(days, goal, t){
   return out;
 }
 /* streak:end */
+function reminderFile(at){
+  const p = n=>String(n).padStart(2,'0'), d = new Date(), day = d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()), page = location.origin+'/app/';
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CFA Practice//Daily reminder//EN','BEGIN:VEVENT','UID:daily-reminder@cfa-practice','DTSTAMP:'+d.toISOString().slice(0,19).replace(/[-:]/g,'')+'Z',
+    'DTSTART:'+day+'T'+at.replace(':','')+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:CFA Practice','DESCRIPTION:'+page,'URL:'+page,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:CFA Practice','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/calendar'}));
+  a.download = 'cfa-practice-reminder.ics'; a.click();
+}
 function editGoal(){
   if(MODAL_OPEN) return;
   const canNotify = 'Notification' in window, perm = canNotify ? Notification.permission : 'unsupported';
@@ -14792,14 +14823,17 @@ function editGoal(){
       <h3 class="rem-h">Daily reminder</h3><p>From this time on, while today's target is still open, the app reminds you: a note on Today and a message when you open it.</p>
       <label for="gAt">Remind me from</label><input type="time" class="select" id="gAt" value="${esc(DB.settings.remindAt||REMIND_DEFAULT)}">
       <label class="rem-cb"><span class="cbx"><input type="checkbox" id="gNotify" ${DB.settings.notify&&perm==='granted'?'checked':''} ${canNotify&&perm!=='denied'?'':'disabled'}><span class="cbox">${icon('check')}</span></span><span>Also show a browser notification at that time while the app is open in a tab, even in the background</span></label>
-      <p class="small faint">${!canNotify ? 'This browser cannot show notifications.' : perm==='denied' ? 'Notifications are blocked for this site in the browser settings.' : 'The browser asks once for permission. No site can notify you once its tab is closed, and phones pause background tabs, so this works best on a computer.'}</p>
+      <p class="small faint">${!canNotify ? 'This browser cannot show notifications.' : perm==='denied' ? 'Notifications are blocked for this site in the browser settings.' : 'The browser asks once for permission. It works while the app is open on a computer. Phones pause it in the background, so there use your calendar.'}</p>
+      <button class="btn sm" type="button" data-ics>${icon('calendar')}Add to my calendar</button><p class="small faint rem-ics">Saves a daily event with an alert at this time. Open the file to add it. Delete the event to stop it.</p>
     </div><div class="modal-actions"><button class="btn" type="button" data-r="0">Cancel</button><button class="btn primary" type="button" data-r="1">Save</button></div></div>`;
   const prev = document.activeElement;
   const close = ()=>{ ov.remove(); document.removeEventListener('keydown',onKey,true); MODAL_OPEN=false; try{ if(prev&&prev.focus&&document.contains(prev)) prev.focus({preventScroll:true}); }catch(e){} };
   const onKey = e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==='Enter' && (e.target.id==='gN' || e.target.id==='gAt')){ e.preventDefault(); $('[data-r="1"]',ov).click(); } };
   const readGoal = ()=>{ const v = Math.round(+$('#gN',ov).value), bad = !(v>=1 && v<=GOAL_MAX), err = $('#gErr',ov); err.textContent = bad ? `Enter between 1 and ${GOAL_MAX} questions a day.` : ''; err.hidden = !bad; return bad ? null : v; };
   let busy = false;
-  ov.addEventListener('click',e=>{ if(e.target===ov) return close(); const b=e.target.closest('[data-r]'); if(!b) return;
+  ov.addEventListener('click',e=>{ if(e.target===ov) return close();
+    if(e.target.closest('[data-ics]')){ const v = $('#gAt',ov).value, er = $('#gErr',ov), ok = TIME_RE.test(v); er.textContent = ok ? '' : 'Choose a time for the reminder.'; er.hidden = ok; if(ok) reminderFile(v); return; }
+    const b=e.target.closest('[data-r]'); if(!b) return;
     if(b.dataset.r!=='1') return close();
     if(busy) return;
     const g = readGoal(); if(g==null) return;
@@ -14837,8 +14871,12 @@ function remindTick(){
   if(document.visibilityState==='visible'){ toast(nudgeText(r), 6000); }
   else {
     if(!(DB.settings.notify && 'Notification' in window && Notification.permission==='granted')) return; // wait until the tab is seen
-    try{ const nt = new Notification('CFA Practice', {body: nudgeText(r), tag: 'cfa-daily'}); nt.onclick = ()=>{ try{ window.focus(); }catch(e){} nt.close(); }; }
-    catch(e){ return; } // some phone browsers allow no notifications from a page: the message waits for the tab
+    const note = {body: nudgeText(r), tag: 'cfa-daily', icon: '/icon-192.png'};
+    const done = ()=>{ DB.settings.nudged = k; save(); };
+    const plain = ()=>{ try{ const nt = new Notification('CFA Practice', note); nt.onclick = ()=>{ try{ window.focus(); }catch(e){} nt.close(); }; done(); }catch(e){} }; // refused: the message waits for the tab
+    if(!('serviceWorker' in navigator)){ plain(); return; }
+    navigator.serviceWorker.getRegistration('/app/').then(g=> g && g.active ? g.showNotification('CFA Practice', note).then(done) : plain()).catch(plain);
+    return;
   }
   DB.settings.nudged = k; save();
 }
@@ -14975,7 +15013,7 @@ function practiceSession(app){
       `<button class="btn ghost icon sm" id="quit" title="End session" aria-label="End session">${icon('x')}</button><span class="sess-title">Practice</span><span class="tag hide-sm">${LEVELS[p.level]}</span><span class="sess-pos">${p.pos+1} / ${p.sets.length}</span>`,
       `${p.timed?`<span class="timer" id="ptimer" title="Time left at exam pace">${icon('clock')}<span id="ptimerTxt"></span></span>`:''}<span class="live" id="scoreSoFar">${liveScore(p)}</span>`, practiceProgress(p), stage)
     + `<div class="content wide${stage?' stage':''}"><div class="exam-grid${stage?' has-rail':''}"><div id="setbox">${renderSet(set,practiceNum(p),p.states,'practice')}</div>${stage?`<aside class="rail panel" id="prail">${practiceRail(p)}</aside>`:''}</div></div>`
-    + sessFoot(`<div class="foot-l"><button class="btn" id="prev" aria-label="Previous" ${p.pos===0?'disabled':''}>${icon('chevL')}<span class="hide-sm">Previous</span></button>${calcBtn()}</div><div class="foot-hint"><kbd>A</kbd><kbd>B</kbd><kbd>C</kbd> answer · <kbd>←</kbd><kbd>→</kbd> move</div><button class="btn primary" id="next">${last?'Finish':'Next'} ${last?icon('check'):icon('arrowR')}</button>`, stage);
+    + sessFoot(`<div class="foot-l"><button class="btn" id="prev" aria-label="Previous" ${p.pos===0?'disabled':''}>${icon('chevL')}<span class="hide-sm">Previous</span></button>${calcBtn()}</div><div class="foot-hint"><kbd>A</kbd><kbd>B</kbd><kbd>C</kbd> answer <kbd>←</kbd><kbd>→</kbd> move</div><button class="btn primary" id="next">${last?'Finish':'Next'} ${last?icon('check'):icon('arrowR')}</button>`, stage);
   bindPracticeSet(); practicePaceSlot(p);
   if(stage){
     $('#prail').onclick = e=>{ const b=e.target.closest('[data-pi]'); if(!b) return; p.pos=+b.dataset.pi; render(true); window.scrollTo(0,0); };
@@ -15378,7 +15416,7 @@ function examRun(app){
       `<span class="live hide-sm"><b id="hdrAnswered">${answered} / ${ql.length}</b> answered</span><span class="timer ${left<300?'low':''}" id="timer">${icon('clock')}<span id="timerTxt">${fmtTime(left)}</span></span><button class="btn sm navbtn ${rail?'has-rail':''}" id="navBtn" aria-label="Navigator">${icon('grid')}<span class="hide-sm">Navigator</span></button><button class="btn sm" id="submitTop">${moreSessions(ex)?'End session':'Submit'}</button>`,
       pct(answered,ql.length), rail)
     + `<div class="content wide${rail?' stage':''}"><div class="exam-grid ${rail?'has-rail':''}"><div id="setbox">${renderSet(set,startNumOf(ex),ex.states,'exam')}</div>${rail?`<aside class="rail panel">${navPanel(ex)}</aside>`:''}</div></div>`
-    + sessFoot(`<div class="foot-l"><button class="btn" id="prev" aria-label="Previous" ${ex.pos===lo?'disabled':''}>${icon('chevL')}<span class="hide-sm">Previous</span></button>${calcBtn()}</div><button class="btn ${ex.flags[set.id]?'':'ghost'}" id="flag" aria-pressed="${!!ex.flags[set.id]}">${icon('flag')}${ex.flags[set.id]?'Flagged':'Flag'}</button><button class="btn primary" id="next" ${ex.pos===hi-1?'disabled':''}>Next ${icon('arrowR')}</button>`, rail);
+    + sessFoot(`<div class="foot-l"><button class="btn" id="prev" aria-label="Previous" ${ex.pos===lo?'disabled':''}>${icon('chevL')}<span class="hide-sm">Previous</span></button>${calcBtn()}</div><div class="foot-hint">${ex.level===1?'<kbd>A</kbd><kbd>B</kbd><kbd>C</kbd> answer ':''}<kbd>←</kbd><kbd>→</kbd> move</div><button class="btn ${ex.flags[set.id]?'':'ghost'}" id="flag" aria-pressed="${!!ex.flags[set.id]}">${icon('flag')}${ex.flags[set.id]?'Flagged':'Flag'}</button><button class="btn primary" id="next" ${ex.pos===hi-1?'disabled':''}>Next ${icon('arrowR')}</button>`, rail);
   if(rail) tidyQuestion();
   if(ex.flags[set.id]) $('#flag .ic').style.color='var(--warn)';
   bindPal(app); bindHl(app, true);

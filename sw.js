@@ -82,3 +82,11 @@ async function savedFirst(e, req) {
   if (cache && res.ok) { const copy = res.clone(); e.waitUntil((async () => { if (!part || await right(req.url, copy)) await cache.put(req, copy); })().catch(() => {})); }
   return res;
 }
+/* the daily reminder: a tap brings the open app to the front, or opens it */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window' })).find(c => new URL(c.url).pathname.startsWith(APP));
+    return open ? open.focus() : self.clients.openWindow(APP);
+  })());
+});
