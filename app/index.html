@@ -1101,6 +1101,7 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .content:not(.wide):not(.stage),.content.wide,.content.home.hn:not(.wide),.content.stage,.sess-in,.sess-in.stage,.sess-foot-in,.sess-foot-in.stage{max-width:var(--page);padding-left:40px;padding-right:40px}
   .content{padding-top:18px;padding-bottom:48px}
   h1{font-size:30px}
+  #lvlTop button::before{content:"Level ";white-space:pre}#lvlTop button{gap:0}
   .page-head p,.notice{max-width:none;text-wrap:wrap}
   .subnav{margin-bottom:18px}
   .content > .panel,.content > .setup-grid,.content > .hn-topics,.panel + .panel:not(.tile){margin-top:26px}
@@ -1111,27 +1112,36 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .content > .panel > .trow{break-inside:avoid;border-top:0;border-bottom:1px solid var(--border)}
 
   /* Today: one strip with what to do now, then the map of all questions */
-  .hn-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:28px;align-items:center;margin-top:0;padding:20px 26px;border-radius:14px;background:var(--surface-2)}
+  .hn-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:28px;align-items:center;margin-top:0;padding:16px 26px;border-radius:14px;background:var(--surface-2)}
   .hn h1{font-size:28px;line-height:1.2}.hn-top > h1{grid-area:1/1;align-self:end}.hn-top > p:not(.hn-due){grid-area:2/1;align-self:start;margin-top:3px;max-width:46ch}
   .hn-go{grid-area:1/2/span 2;margin:0;display:flex;gap:12px}.btn.second{background:var(--surface-3);color:var(--text);border-color:transparent}
   .btn.second.qsplit .qsplit__n{background:var(--bg);border-color:transparent}
-  .hn-day{grid-area:1/4/span 2;margin:0;display:grid;grid-template-columns:auto auto;gap:0 22px;justify-content:end;font-size:15px}.hn-day button{min-height:32px}
-  .hn-day [data-goal]{grid-column:1/-1;gap:16px;justify-content:space-between}.hn-day i{order:1;width:150px}
-  .hn-then{grid-area:3/1/auto/-1;margin:12px 0 -8px;padding-top:6px;border-top:1px solid var(--border)}.hn-then > span{margin-right:0}
+  .hn-day{grid-area:1/4/span 2;margin:0;display:grid;grid-template-columns:auto auto;gap:2px 24px;align-items:center;justify-content:end;font-size:15px}.hn-day button{min-height:32px}
+  .hn-day [data-goal]{gap:14px}.hn-day i{order:1;width:90px}.hn-run{grid-column:1}.hn-day [data-plan]{grid-column:2;justify-self:start}
+  .hn-then{grid-area:3/1/auto/-1;margin:10px 0 -10px;padding-top:2px;border-top:1px solid var(--border)}.hn-then > span{margin-right:0}
   .hn-top > .hn-due{grid-area:4/1/auto/-1;margin-top:10px}
-  .content > .hn-map{position:relative;margin-top:24px}
-  .qm-head{display:flex;align-items:center;gap:4px 20px;min-height:44px;margin-bottom:8px;font-size:15px;color:var(--text-2)}.qm-head h2{font-size:20px;color:var(--text);white-space:nowrap}.qm-head .hn-more{margin:0}
+  .content > .hn-map{position:relative;margin-top:6px}
+  .qm-head{display:flex;align-items:center;gap:4px 20px;min-height:44px;margin-bottom:2px;font-size:15px;color:var(--text-2)}.qm-head h2{font-size:20px;color:var(--text);white-space:nowrap}.qm-head .hn-more{margin:0}
   .qm-key{display:flex;gap:18px;margin-left:auto;font-size:14px}.qm-key span{display:flex;align-items:center;gap:7px}.qm-key i{width:12px;height:12px;border-radius:3px;background:var(--q-new)}
   .qm-key .k-ok{background:var(--q-ok)}.qm-key .k-bad{background:var(--q-bad)}.qm-key .k-held{background:none;box-shadow:inset 0 0 0 1.5px var(--q-new)}
-  .qm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 36px}
-  .qm-t > button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:36px;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  .qm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 36px}
+  .qm-t > button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:32px;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
   .qm-t b{font-size:16px;font-weight:600;white-space:nowrap}.qm-t small{margin-left:auto;font-size:14px;color:var(--text-2);white-space:nowrap}.qm-p{font-size:14px;white-space:nowrap}.qm-p.ok{color:var(--ok)}.qm-p.warn{color:var(--warn)}.qm-p.bad{color:var(--bad)}
   .qm{display:block;width:100%;height:auto;cursor:pointer}.qm path{stroke-width:3;stroke-linejoin:round}
   .q-ok{fill:var(--q-ok);stroke:var(--q-ok)}.q-bad{fill:var(--q-bad);stroke:var(--q-bad)}.q-new{fill:var(--q-new);stroke:var(--q-new)}
   .qm .q-held{fill:var(--bg);stroke:var(--q-new);stroke-width:1.4}.qm .q-at{fill:none;stroke:var(--text);stroke-width:2}
   .qm-tip{position:absolute;z-index:5;width:300px;padding:12px 14px;border-radius:10px;background:var(--text);color:var(--bg);font-size:14px;line-height:1.45;pointer-events:none}
   .qm-tip > *{display:block}.qm-tip small{font-size:13px;opacity:.85}.qm-tip span{margin-top:6px}
-  .hn-plan,.content > .backup{margin-top:24px}.content.home > .notice{margin-top:24px}
+  .hn-more{display:contents}
+  .hn-wk{display:flex;gap:4px;align-items:center}.hn-day .hn-wk i{order:0;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:500;color:var(--text-2);background:var(--surface-3)}
+  .hn-day .hn-wk .ok{background:var(--accent-btn);color:#fff}.hn-day .hn-wk .now{background:none;box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent-text)}.hn-day .hn-wk .next{background:none;box-shadow:inset 0 0 0 1px var(--border-2)}.hn-day .hn-wk .rest{background:none;box-shadow:none;outline:1px dashed var(--border-2);outline-offset:-1px}
+  /* the study plan: one line, the whole schedule on a click */
+  .content > .hn-plan{margin-top:4px;border:0!important}.hn-plan > summary{padding-inline:26px;min-height:44px;border:0}.hn-plan[open] > summary > small{visibility:visible}.hn-plan .panel-head h2{display:none}.hn-plan > summary > small{display:flex;flex:1;gap:4px 22px;text-align:left;font-size:15px;color:var(--text-2);visibility:visible}.hn-plan summary small b{font-weight:600;color:var(--text)}
+  .hn-plan .ok,.qm-sum .ok{color:var(--ok)}.hn-plan summary .warn,.qm-sum .warn{color:var(--warn)}.hn-plan summary .bad,.qm-sum .bad{color:var(--bad)}
+  .hn-plan > .panel{padding:0 26px}.hn-plan .panel > :last-child{columns:2;column-gap:var(--gap)}.hn-plan .panel > :last-child > .trow{break-inside:avoid}
+  .qm-sum{display:flex;align-items:center;gap:4px 16px}.qm-sum b{font-weight:600}
+  .stage .qhead .tag.warn:has(svg){display:inline-flex;height:auto;padding:0;margin-right:8px;border:0;background:none;color:var(--text-2);font-size:15px;font-weight:400}.stage .qhead > :is(.grow ~ *,.tag){order:1}
+  .content > .backup{margin-top:24px}.content.home > .notice{margin-top:24px}
 
   /* Learn: the same map, one bar per lesson */
   .lm-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 36px}
@@ -1160,7 +1170,7 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .fold-topics{position:relative}.setup2 .fold-topics .panel-head{position:absolute;top:0;right:0;padding:0}.fold-topics > summary small{flex:none;text-align:left}.fold-topics .check{min-height:0;padding-top:9px;padding-bottom:9px}
   .fold-topics > summary{pointer-events:none;min-height:36px;padding:4px 0}.fold-topics > summary .chev{display:none}.fold-topics[open] > summary small{visibility:visible}
   .setup-side{margin-top:22px;padding:10px 26px 22px;border-radius:14px;background:var(--surface-2)}.setup-side > .panel{margin:0}.setup-side .srow:first-child{border-top:0}
-  .setup-side > .actionbar{position:static;margin:14px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none!important;box-shadow:none}
+  .setup-side > .actionbar{position:static;margin:0;padding:12px 0 14px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none!important;box-shadow:none}
   .setup-side .seg{background:var(--bg)}
 
   /* Mock setup: the full mocks on the left, your own on the right */
@@ -1206,7 +1216,8 @@ html:has(.actionbar){scroll-padding-bottom:96px}
 }
 @media (min-width:1100px) and (max-width:1339px){
   :root{--gap:40px}
-  .hn h1{font-size:23px}.hn-top{column-gap:20px}.hn-day i{width:90px}
+  .hn h1{font-size:25px}.hn-top{grid-template-columns:auto minmax(0,1fr);column-gap:28px}.hn-go{justify-content:flex-end}
+  .hn-day{grid-area:3/1/auto/-1;display:flex;justify-content:space-between;margin-top:8px}.hn-then{grid-area:4/1/auto/-1}.hn-top > .hn-due{grid-area:5/1/auto/-1}
   .qm-head{flex-wrap:wrap}.qm-grid,.lm-grid{column-gap:24px}
   .qm-t > button{flex-wrap:wrap;gap:0 10px;margin-bottom:6px}.qm-t b{width:100%;font-size:15px}.lm-card{font-size:15.5px}
   .lm-sub + .lm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -14679,16 +14690,18 @@ function vHome(app){
   const row = ([t,v,p])=>`<button class="nt-row" data-topic="${esc(t)}" title="Practice ${esc(t)}"><span class="nt-n">${esc(t)}</span><b class="num">${v.attempted?p+'%':'–'}</b><small class="num">${v.attempted} of ${v.total} answered</small></button>`;
   const redoN = l===1 ? 40 : 10, wide = desk();
   const redo = missedSets?`<div class="hn-more"><button class="btn ghost" id="redo">Redo ${missedSets>redoN?`${redoN} of ${missedSets}`:missedSets} missed</button><button class="btn ghost" data-goto="review" data-missed>Look through them</button></div>`:'';
+  const plan = pl?`<details class="more hn-plan"><summary><span>Study plan</span>${wide?planLine(l, po, mk):''}${icon('chevR','chev')}</summary>${planPanel(l, ts)}</details>`:'';
+  const run = streak.cur>1 ? `${streak.cur} days in a row${!wide?'':streak.best>streak.cur?`, best ${streak.best}`:', your best'}` : wide && streak.best>1 ? `Best: ${streak.best} days in a row` : '';
   app.innerHTML = `<div class="content home hn">
     <section class="hn-top"><h1>${first.h}</h1><p>${first.s}</p>
       <div class="hn-go">${first===quick ? quickBtn('primary lg') : `<button class="btn primary lg" ${first.a}>${first.b}</button>${wide?quickBtn('second lg'):''}`}</div>
-      ${first===quick || wide && !rest.length ? '' : `<div class="hn-then"><span>Or</span>${rest.map(r=>`<button class="btn ghost" ${r.a}>${r.t}</button>`).join('')}${wide?'':quickBtn('ghost')}</div>`}
-      <div class="hn-day"><button type="button" data-goal title="Change the daily target and reminder"><i style="--p:${Math.min(100,pct(n,g))}%"></i><span><b class="num">${n} of ${g}</b> today</span></button>${streak.cur>1?`<span>${streak.cur} days in a row</span>`:''}<button type="button" data-plan title="${pl?'Change your exam date':'Get a week-by-week topic plan'}">${exam==null?'Set your exam date':exam<0?'Set your next exam date':exam===0?'Exam today':`${plural(exam,'day')} to the exam`}</button></div>
+      ${(wide ? !rest.length && !redo : first===quick) ? '' : `<div class="hn-then">${rest.length || !wide ? '<span>Or</span>' : ''}${rest.map(r=>`<button class="btn ghost" ${r.a}>${r.t}</button>`).join('')}${wide?redo:quickBtn('ghost')}</div>`}
+      <div class="hn-day"><button type="button" data-goal title="Change the daily target and reminder"><i style="--p:${Math.min(100,pct(n,g))}%"></i><span><b class="num">${n} of ${g}</b> today</span></button>${wide?weekStrip(streak, g):''}${run?`<span${wide?' class="hn-run"':''}>${run}</span>`:''}<button type="button" data-plan title="${pl?'Change your exam date':'Get a week-by-week topic plan'}">${exam==null?'Set your exam date':exam<0?'Set your next exam date':exam===0?'Exam today':`${plural(exam,'day')} to the exam`}</button></div>
       ${due?`<p class="hn-due">${icon('clock')}${nudgeText(due)}</p>`:''}</section>
-    ${wide ? mapSection(l, ts, redo) : `<section class="hn-topics"><h2>Your topics</h2>
+    ${wide ? plan + mapSection(l, ts, by) : `<section class="hn-topics"><h2>Your topics</h2>
       <div class="hn-groups">${GROUPS.filter(([k])=>by[k].length).map(([k,name])=>`<div class="hn-g g-${k}"><h3>${name}</h3>${by[k].map(row).join('')}</div>`).join('')}</div>
       ${redo}</section>`}
-    ${pl?`<details class="more hn-plan"><summary><span>Study plan</span>${icon('chevR','chev')}</summary>${planPanel(l, ts)}</details>`:''}
+    ${wide?'':plan}
     ${backupNotice()}
     <p class="notice">These questions were written independently for practice and are not official CFA Institute materials. CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute, which does not endorse or sponsor this app. Your progress is stored only in this browser. <a href="/">About CFA Practice</a></p>
   </div>`;
@@ -16464,7 +16477,7 @@ function fold(title, value, key, inside){
   d.append(...inside); if(key) d.ontoggle = ()=>{ S[key] = d.open; };
   return d;
 }
-/* Practice setup: how many and from where stay in view; topics and the other choices open on request */
+/* Practice setup: how many and from where stay in view; on a phone topics and the other choices open on request */
 function foldSetup(c){
   const panels = $$(':scope > .panel', c), all = TOPICS[LV()], pick = S.pconf.topics; if(panels.length<2 || $('.fold-topics',c)) return;
   c.classList.add('setup2');
@@ -16472,9 +16485,9 @@ function foldSetup(c){
   topics.classList.add('fold-topics'); panels[0].remove();
   if(desk()){ topics.ontoggle = null; topics.open = true; topics.firstElementChild.tabIndex = -1; } // in its own column: always open
   const rows = $$('.srow', c), rest = rows.filter(r=>!$('[data-n],[data-s]', r));
-  if(rest.length) rows[0].parentNode.appendChild(fold('More options', rest.map(r=>{ const on = $('.seg .on', r); return on ? esc($('.lbl b', r).textContent)+': '+esc(on.textContent.toLowerCase()) : ''; }).filter(Boolean).join(' · '), 'moreOpen', rest));
+  if(rest.length && !desk()) rows[0].parentNode.appendChild(fold('More options', rest.map(r=>{ const on = $('.seg .on', r); return on ? esc($('.lbl b', r).textContent)+': '+esc(on.textContent.toLowerCase()) : ''; }).filter(Boolean).join(' · '), 'moreOpen', rest));
   if(!desk()) return panels[1].insertAdjacentElement('afterbegin', topics);
-  const side = document.createElement('div'); side.className = 'setup-side'; panels[1].before(topics, side); side.append(panels[1], $('.actionbar',c)); // topics in one column, the session and Start in the other
+  const side = document.createElement('div'); side.className = 'setup-side'; panels[1].before(topics, side); side.append($('.actionbar',c), panels[1]); // topics in one column, Start and the choices in the other
 }
 function foldRules(c){
   const a = $('.setup-aside .panel', c); if(!a) return;
@@ -16482,7 +16495,7 @@ function foldRules(c){
 }
 function foldPlan(){
   const h = $('.hn-plan'); if(h){ h.open = !!S.hnPlanOpen; h.ontoggle = ()=>{ S.hnPlanOpen = h.open; }; }
-  const p = $('.plan'), body = p && p.children[2]; if(!body || !body.children.length) return;
+  const p = $('.plan'), body = p && p.children[2]; if(desk() || !body || !body.children.length) return;
   const d = fold('Full schedule', plural(body.children.length,'stage'), 'planOpen', []); p.replaceChild(d, body); d.appendChild(body);
 }
 /* question screens: one link to read more after an answer, the others behind "More reading"; the strip of steps gives way
@@ -16528,10 +16541,38 @@ function mapDrawing(m, i){
   m.qs.forEach((x,k)=>{ d[x.st] += `M${k%MAP_COLS*MAP_STEP+2.5} ${Math.floor(k/MAP_COLS)*MAP_STEP+2.5}h6v6h-6z`; });
   return `<svg class="qm" data-map="${i}" viewBox="0 0 ${MAP_COLS*MAP_STEP-1} ${Math.ceil(m.qs.length/MAP_COLS)*MAP_STEP}" aria-hidden="true">${Object.keys(d).map(k=>d[k]?`<path class="q-${k}" d="${d[k]}"/>`:'').join('')}<path class="q-at" d=""/></svg>`;
 }
-function mapSection(l, ts, redo){
+/* the study plan on one line: the topic of this week, until when, and whether the plan is on time */
+function planLine(l, {p, exam, studyEnd, rows, t, hours}, mk){
+  const late = rows.filter(r=>r.late).length, cur = rows.find(r=>r.now), out = [];
+  if(t>=exam) out.push(t===exam ? 'Your exam is today' : 'Your exam date has passed');
+  else if(t<p.start) out.push(`Starts on ${fmtDayNum(p.start)}`);
+  else {
+    if(t>=studyEnd) out.push(`<b>Review and mocks</b> until ${fmtDayNum(exam-1)}`, `${mk.n} of ${plural(mk.target,'mock')} done`);
+    else if(cur){ out.push(`<b>${esc(cur.topic)}</b> until ${fmtDayNum(cur.to-1)}`); const tm = l===1 && topicModules(cur.topic); if(tm && tm.ms.length) out.push(`${tm.learned} of ${plural(tm.ms.length,'lesson')} learned`); }
+    out.push(late ? `<span class="bad">${plural(late,'topic')} behind</span>` : hours<PLAN_HOURS ? '<span class="warn">On schedule, short on hours</span>' : '<span class="ok">On track</span>');
+  }
+  return `<small>${out.map(x=>`<span>${x}</span>`).join('')}</small>`;
+}
+/* this week, Monday to Sunday: the days on which the daily target was met */
+function weekStrip(s, g){
+  const t = today(), mon = t-((t+3)%7), name = new Intl.DateTimeFormat(undefined,{weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}); let met = 0;
+  const days = Array.from({length:7}, (_,i)=>{
+    const x = mon+i, v = DB.days[isoOfDay(x)], hit = !!v && v.n >= (v.g||g); if(hit) met++;
+    const rest = !hit && x<t && s.rest[x], what = x>t ? 'still to come' : v ? `${v.n} of ${v.g||g} questions` : 'no questions';
+    return `<i class="${hit?'ok':x===t?'now':x>t?'next':rest?'rest':''}" title="${esc(name.format(new Date(x*864e5)))}: ${what}${rest?', a rest day: the streak goes on':''}">${'MTWTFSS'[i]}</i>`;
+  }).join('');
+  return `<span class="hn-wk" role="img" aria-label="This week: target met on ${plural(met,'day')}">${days}</span>`;
+}
+/* how the topics stand, in one line, and the latest mock */
+function standLine(l, by){
+  const parts = [['ok','ready'],['warn','close'],['bad', by.bad.length===1?'needs work':'need work'],['none',`under ${READY_MIN} answers`]].filter(([k])=>by[k].length);
+  const at = DB.exams.map(e=>e.level).lastIndexOf(l), e = DB.exams[at];
+  return `<span class="qm-sum">${parts.map(([k,n],i)=>`<span><b class="${k}">${by[k].length}</b> ${i?'':by[k].length===1?'topic ':'topics '}${n}</span>`).join('')}${e?`<button type="button" class="btn ghost" data-exam="${at}" title="Open the results of ${fmtDate(e.date)}">Last mock ${e.score}%</button>`:''}</span>`;
+}
+function mapSection(l, ts, by){
   const maps = buildMaps(l), all = maps.reduce((a,m)=>a+m.qs.length,0), seen = maps.reduce((a,m)=>a+m.qs.filter(x=>x.st==='ok'||x.st==='bad').length,0);
   const has = k=>maps.some(m=>m.qs.some(x=>x.st===k));
-  return `<section class="hn-topics hn-map"><div class="qm-head"><h2>${LEVELS[l]}, question by question</h2><span class="num">${seen.toLocaleString('en')} of ${all.toLocaleString('en')} answered</span>${redo}
+  return `<section class="hn-topics hn-map"><div class="qm-head"><h2>${LEVELS[l]}, question by question</h2><span class="num">${seen.toLocaleString('en')} of ${all.toLocaleString('en')} answered</span>${seen ? standLine(l, by) : ''}
       <div class="qm-key">${[['ok','known'],['bad','missed'],['new','not seen'],['held','kept for a mock']].filter(([k])=>k!=='held'||has(k)).map(([k,n])=>`<span><i class="k-${k}"></i>${n}</span>`).join('')}</div></div>
     <div class="qm-grid">${maps.map((m,i)=>{ const v = ts[m.topic], p = pct(v.score,v.attempted), rated = v.attempted>=READY_MIN;
       return `<div class="qm-t"><button type="button" data-topic="${esc(m.topic)}" title="Practice ${esc(m.topic)}"><b>${esc(short(m.topic))}</b>${rated?`<span class="qm-p ${p>=70?'ok':p>=60?'warn':'bad'}">${p}%</span>`:''}<small class="num">${v.attempted} / ${v.total}</small></button>${mapDrawing(m,i)}</div>`; }).join('')}</div>
