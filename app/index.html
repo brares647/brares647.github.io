@@ -22,11 +22,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/radiocanada/v26/XRXG3ISXn0dBMcibU6jlAqr3ejLv5OLZYiYXik6dRW_Qfg.woff2" crossorigin>
 <style>
-/* Geist and Geist Mono from Google Fonts (variable files), declared here so no outside style sheet delays the first paint */
-@font-face{font-family:"Geist";font-style:normal;font-weight:400 600;font-display:swap;src:url(https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwSGFWfOw.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Geist";font-style:normal;font-weight:400 600;font-display:swap;src:url(https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Radio Canada (all text) and Geist Mono (code, IDs) from Google Fonts (variable files), declared here so no outside style sheet delays the first paint */
+@font-face{font-family:"Radio Canada";font-style:normal;font-weight:400 700;font-display:swap;src:url(https://fonts.gstatic.com/s/radiocanada/v26/XRXG3ISXn0dBMcibU6jlAqr3ejLv5OLZYiYXik6dRWHQfvT5.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Radio Canada";font-style:normal;font-weight:400 700;font-display:swap;src:url(https://fonts.gstatic.com/s/radiocanada/v26/XRXG3ISXn0dBMcibU6jlAqr3ejLv5OLZYiYXik6dRW_Qfg.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:400 500;font-display:swap;src:url(https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrkdmgPn.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:400 500;font-display:swap;src:url(https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 </style>
@@ -36,14 +36,13 @@ try{var s=(JSON.parse(localStorage.getItem('cfa-practice-v1')||'{}').settings)||
 </script>
 <style>
 :root{
-  --font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font:"Radio Canada",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:"Geist Mono",ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
-  /* palette: "Sheet and biro" from the taste skill (white, near-black ink, one biro blue); greys are hue-neutral */
-  --bg:#ffffff; --side:#f7f7f7; --side-hover:#efefef; --side-active:#e8e8e8;
-  --surface:#ffffff; --surface-2:#f4f4f4; --surface-3:#ebebeb;
-  --border:#e8e8e8; --border-2:#d6d6d6;
-  --text:#111111; --text-2:#525252; --text-3:#686868;
-  --accent:#1a4be0; --accent-hover:#163fc0; --accent-btn:#1a4be0; --accent-btn-hover:#163fc0; --accent-soft:#eaf0fd; --accent-text:#1a4be0; --on-accent:#ffffff; --on-solid:#ffffff;
+  /* palette: white, ink, one blue for what can be pressed or is selected; green, red and orange only for right, wrong and close */
+  --bg:#ffffff; --surface:#ffffff; --surface-2:#f4f6f8; --surface-3:#e5e9ed;
+  --border:#e6eaed; --border-2:#c5ccd3;
+  --text:#1b2128; --text-2:#4d5761; --text-3:#5f6973;
+  --accent:#2a68ad; --accent-hover:#225793; --accent-btn:#2a68ad; --accent-btn-hover:#225793; --accent-soft:#e3eefa; --accent-text:#235a97; --on-accent:#ffffff; --on-solid:#ffffff;
   --ok:#1a7f4b; --ok-soft:#e8f6ee; --ok-line:#9fd8b8;
   --bad:#c4292f; --bad-soft:#fdeded; --bad-line:#f1b3b4;
   --warn:#9a5200; --warn-soft:#fff3e2; --warn-line:#f3cd94; --hl:#fde68a;
@@ -52,15 +51,14 @@ try{var s=(JSON.parse(localStorage.getItem('cfa-practice-v1')||'{}').settings)||
   --shadow-3:0 20px 50px rgba(17,17,26,.18),0 2px 6px rgba(17,17,26,.06);
   --overlay:rgba(15,15,20,.32);
   --ground:#c6d3df; --ground-2:#d6e0e9;
-  --r:8px; --r-lg:16px; --r-xl:20px; --side-w:240px; --top-h:52px;
+  --r:8px; --r-lg:16px; --r-xl:20px; --navh:64px; --top-h:52px;
   color-scheme:light;
 }
 html[data-theme="dark"]{
-  --bg:#111113; --side:#0c0c0e; --side-hover:#18181c; --side-active:#1f1f24;
-  --surface:#18181b; --surface-2:#1f1f23; --surface-3:#29292e;
-  --border:#27272b; --border-2:#37373d;
-  --text:#ededed; --text-2:#a6a6a6; --text-3:#8c8c8c;
-  --accent:#6b8cff; --accent-hover:#8aa4ff; --accent-btn:#2f5ee8; --accent-btn-hover:#2552d6; --accent-soft:rgba(107,140,255,.16); --accent-text:#9db4ff; --on-accent:#ffffff; --on-solid:#111113;
+  --bg:#14171a; --surface:#14171a; --surface-2:#1f2428; --surface-3:#30363c;
+  --border:#282e33; --border-2:#4c555d;
+  --text:#eef1f4; --text-2:#b6bfc7; --text-3:#9ba5ae;
+  --accent:#8fbdec; --accent-hover:#b3d3f4; --accent-btn:#2f6db3; --accent-btn-hover:#3b7ac0; --accent-soft:#1f3954; --accent-text:#93c1f0; --on-accent:#ffffff; --on-solid:#111113;
   --ok:#3fbf7f; --ok-soft:rgba(63,191,127,.12); --ok-line:rgba(63,191,127,.42);
   --bad:#f0585c; --bad-soft:rgba(240,88,92,.12); --bad-line:rgba(240,88,92,.45);
   --warn:#eea23a; --warn-soft:rgba(238,162,58,.12); --warn-line:rgba(238,162,58,.42); --hl:rgba(250,204,21,.3);
@@ -97,23 +95,8 @@ p{margin:0}
 .logo .ic{width:16px;height:16px;stroke-width:2.4}
 .brand span:last-child{transition:color .14s cubic-bezier(.2,.8,.2,1)}
 @media (hover:hover){.brand:hover span:last-child{color:var(--accent-text)}}
-.side-label{font-size:13px;font-weight:500;color:var(--text-3);padding:0 8px;margin:0 0 8px}
-.side-sec .seg{margin:0 8px}
-.side-sec .seg button{padding:0 8px}
-.side-sec{margin-bottom:16px}
-.side-nav{display:flex;flex-direction:column;gap:1px}
-.nav-item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--text-2);font-size:14px;font-weight:500;cursor:pointer;text-align:left;transition:background .12s,color .12s}
-@media (hover:hover){.nav-item:hover{background:var(--side-hover);color:var(--text)}}
-a.brand,a.nav-item,a.tab{text-decoration:none}
-.nav-item.active{background:none;color:var(--accent-text)}
-.nav-item.active .ic{color:var(--accent-text)}
-.nav-count{margin-left:auto;font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums}
+a.brand,a.tab{text-decoration:none}
 .nav-timer{margin-left:auto;font-size:13px;font-weight:500;color:var(--accent-text);background:var(--accent-soft);padding:2px 8px;border-radius:4px;font-variant-numeric:tabular-nums}
-#themeSide button{padding:0 8px;font-size:13px;gap:4px}
-#themeSide .ic{width:14px;height:14px}
-.side-note{font-size:13px;line-height:1.45;color:var(--text-3);padding:0 8px}
-.side-note a{display:block;margin-top:8px;color:var(--accent-text);font-weight:500;text-decoration:none}
-@media (hover:hover){.side-note a:hover{text-decoration:underline;text-underline-offset:4px}}
 .mainwrap{flex:1;min-width:0;display:flex;flex-direction:column}
 #app{flex:1;display:flex;flex-direction:column;min-width:0}
 .content{width:100%;max-width:1060px;margin:0 auto;padding:32px 32px 64px}
@@ -262,31 +245,8 @@ textarea::placeholder,.search input::placeholder{color:var(--text-3)}
 .empty b{color:var(--text);font-weight:500}
 .notice{font-size:14px;line-height:1.55;color:var(--text-2);margin-top:32px;max-width:760px}
 
-/* Home hero, built like the landing page's: the words, beside a card on the blue-grey ground */
-/* Home and Mock exam setup: one column in content order, then a main column plus a right column from 1600px */
-.home-grid,.setup-grid{display:flex;flex-direction:column;gap:16px}
-.home-main,.home-aside,.setup-main,.setup-aside{display:contents}
-.home-hero{order:1}.content.home .tiles{order:2}.hm-notes{order:3;display:flex;flex-direction:column;gap:16px}.hm-notes:empty{display:none}.hm-notes .backup{margin-bottom:0}
-.home-aside > .plan{order:4}.hm-topics{order:5}.hm-mocks{order:6}.hm-keys{order:7}
-/* Home: today's questions against the daily target, the streak and this week (right after the hero on every width) */
-.hm-today{order:1;display:flex;align-items:center;flex-wrap:wrap;gap:16px 28px;padding:16px 20px}
-.hm-today__main{flex:1 1 240px;min-width:0}
-.hm-today__head{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--text-2)}
-.hm-today__head .tile-label{margin-right:4px}
-.hm-today__head b{font-size:22px;font-weight:500;color:var(--text);letter-spacing:-.02em;line-height:1.15}
-.hm-today__head b small{font-size:14px;color:var(--text-3);letter-spacing:0}
-.hm-today .meter{margin:10px 0 8px}
-.hm-today__main > small{display:block;font-size:13px;color:var(--text-2)}
-.hm-streak{display:flex;gap:20px}
-.hm-streak div{display:flex;flex-direction:column}
-.hm-streak b{font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
-.hm-streak span{font-size:13px;color:var(--text-3)}
-.wk{display:flex;gap:6px}
-.wk-d{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:500;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border)}
-.wk-d.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
-.wk-d.rest{background:transparent;border-style:dashed;border-color:var(--border-2);color:var(--text-2)}
-.wk-d.now{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
-.wk-d.next{background:transparent;opacity:.6}
+.setup-grid{display:flex;flex-direction:column;gap:16px}
+.setup-main,.setup-aside{display:contents}.content.home .tiles{order:2}
 .modal-body .rem-h{font-size:16px;font-weight:500;margin-top:24px}
 /* guided path in Learn: the module's check result, the call to check after the lesson, and the study plan's module line */
 .backup.check-note,.backup.lm-next{margin-bottom:0}
@@ -298,46 +258,16 @@ textarea::placeholder,.search input::placeholder{color:var(--text-3)}
 .learn-link .src .ic{width:14px;height:14px}
 .modal-body.report label.rem-cb{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;font-size:14px;font-weight:400;color:var(--text);cursor:pointer}
 .rem-cb .cbx{margin-top:2px}
-.hm-today__main > small.hm-due{display:flex;align-items:center;gap:6px;color:var(--warn);font-weight:500}
-.hm-due .ic{width:14px;height:14px;flex:none}
-@media (max-width:600px){.hm-today{gap:12px 20px;padding:14px 16px}}
 @media (min-width:1440px){
   .content:not(.wide):not(.stage){max-width:1240px}
 }
 @media (min-width:1600px){
   .content.home:not(.wide),.content.exam-setup:not(.wide){max-width:1480px}
-  .home-grid,.setup-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
-  .home-main,.home-aside,.setup-main,.setup-aside{display:flex;flex-direction:column;gap:16px;min-width:0;position:sticky;top:24px}
-  .hm-topics .tlist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .hm-topics .tlist .trow:nth-child(2){border-top:0}
-  .hm-topics .tlist .trow:nth-child(odd){border-right:1px solid var(--border)}
-  .hm-topics .tlist .trow{grid-template-columns:minmax(0,1fr) 64px 40px 12px;gap:12px}
-  .home-aside .plan{margin-bottom:0}
-  .home-aside .trow{grid-template-columns:minmax(0,1fr) 48px 40px;gap:12px}
-  .home-aside .trow .chev{display:none}
+  .setup-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+  .setup-main,.setup-aside{display:flex;flex-direction:column;gap:16px;min-width:0;position:sticky;top:24px}
 }
-.home-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:stretch}
-.home-hero__copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:8px 0}
 .pill{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--border-2);font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
 .pill .faint{font-weight:400}
-.pill-row{display:flex;flex-wrap:wrap;gap:8px}
-.pill--exam{gap:8px;border-color:transparent;background:var(--accent-soft);color:var(--accent-text);font-family:inherit;cursor:pointer;transition:background .14s cubic-bezier(.2,.8,.2,1)}
-.pill--exam .ic{width:14px;height:14px}
-.pill--exam b{font-weight:500}
-.pill--exam span{font-weight:400}
-.pill--set{background:none;border:1px dashed var(--border-2);color:var(--text-2)}
-@media (hover:hover){.pill--set:hover{color:var(--accent-text);border-color:var(--accent)}}
-.home-hero__copy p{font-size:18px;line-height:1.55;color:var(--text-2);max-width:56ch}
-.home-hero__copy .row{margin-top:8px}
-.home-hero__frame{background:var(--ground);border-radius:var(--r-xl);padding:32px;display:flex;align-items:center;justify-content:center}
-.home-hero__card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 16px 48px rgba(17,17,17,.10);padding:24px;display:flex;align-items:center;gap:24px}
-html[data-theme="dark"] .home-hero__card{box-shadow:0 16px 48px rgba(0,0,0,.4)}
-.hh-ready{flex:1;min-width:0;display:grid;gap:8px;font-size:14px}
-.hh-ready > b{font-size:13px;font-weight:500;color:var(--text-2)}
-.hh-ready div{display:flex;align-items:center;gap:8px}
-.hh-ready i{width:10px;height:10px;border-radius:3px;flex:none;background:var(--c,var(--border-2))}
-.hh-ready span{flex:1;color:var(--text)}
-.hh-ready em{font-style:normal;font-weight:500;font-variant-numeric:tabular-nums}
 /* hero */
 .hero{display:flex;align-items:center;gap:32px;padding:24px 32px;background:var(--surface)}
 .hero-main{flex:1;min-width:0}
@@ -790,19 +720,17 @@ label.rub{cursor:pointer}
   select.select,.search,input.field{height:44px}
   .strike{width:40px;height:40px;top:4px;right:4px}
   .np-help{min-height:44px;align-items:center}
-  .pill--exam{min-height:40px}
 }
 /* ---------- press feedback ----------
    Every control answers the finger or the mouse button at once (no transition on the way in). Hover styles sit in
    (hover:hover), so they do not stay on after a tap. iOS needs the empty touchstart listener in the script for this. */
 a,button,label,select,summary,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.btn,.tab,.nav-item,.seg button,.ck,.pal button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.btn:active,.tab:active,.nav-item:active,.seg button:active,.opt:active,.opt:active .let,.choice:active,.lm-card:active,.lrow:active,button.trow:active,button.erow:active,.learn-link:active,.pal button:active,.why button:active,.ck:active{transition-duration:0s}
+.btn,.tab,.seg button,.ck,.pal button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.btn:active,.tab:active,.seg button:active,.opt:active,.opt:active .let,.choice:active,.lm-card:active,.lrow:active,button.trow:active,button.erow:active,.learn-link:active,.pal button:active,.why button:active,.ck:active{transition-duration:0s}
 .tab{transition:color .12s}
 .tab .ic{transition:transform .16s cubic-bezier(.2,.8,.2,1)}
 .tab:active{color:var(--accent-text)}
 .tab:active .ic{transform:scale(.86);transition-duration:0s}
-.nav-item:active{background:var(--side-hover);color:var(--text)}
 .seg button:active{color:var(--text)}
 .lrow:active,button.trow:active,button.erow:active,.learn-link:active{background:var(--surface-2)}
 .opt:not(.locked):active{background:var(--surface-2);border-color:var(--accent)}
@@ -816,7 +744,6 @@ a,button,label,select,summary,[role="button"]{touch-action:manipulation;-webkit-
 
 /* ---------- responsive ---------- */
 @media (max-width:1000px){
-  .home-hero{grid-template-columns:1fr;gap:24px}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* also a phone held sideways, where the side menu would take a third of the screen */
@@ -868,12 +795,7 @@ a,button,label,select,summary,[role="button"]{touch-action:manipulation;-webkit-
 }
 @media (max-width:600px){
   .hero{flex-direction:column;align-items:stretch}
-  .home-hero h1{font-size:32px}
   .pill{border-radius:16px}
-  .home-hero__copy p{font-size:16px}
-  .home-hero__copy .row,.home-hero__copy .row .btn{width:100%}
-  .home-hero__frame{padding:16px}
-  .home-hero__card{padding:16px;gap:16px}
   .opt .oend span{display:none}
   .hero .ring{display:none}
   .hero .row .btn{flex:1 1 auto}
@@ -920,21 +842,219 @@ a,button,label,select,summary,[role="button"]{touch-action:manipulation;-webkit-
 @supports (padding:max(0px,1px)){
   @media (max-width:820px),(max-height:500px) and (pointer:coarse){.shell{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.tabbar{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}.overlay.sheet .modal{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.overlay.sheet .modal > .btn.icon,.overlay.sheet .modal > [aria-label="Close"]{margin-right:env(safe-area-inset-right)}}
 }
+/* =========================== DESIGN ============================
+   White, one main button per screen, no boxes around everything. These rules come last and build on the ones above.
+   Type: Radio Canada everywhere; headings 600, letter-spacing -.018em, balanced lines; running text at most about 75 characters a line.
+   Blue means "can be pressed" or "selected", nothing else. */
+:root{--tight:-.018em;--measure:56ch}
+body{font-size:16px}
+h1{font-size:34px;font-weight:600;letter-spacing:var(--tight);line-height:1.18}
+h2{font-size:22px;font-weight:600;letter-spacing:var(--tight)}
+h3{font-weight:600}
+h1,h2,h3{text-wrap:balance}
+p,li,.fnotes,.explain-body{text-wrap:pretty}
+.eyebrow.dup,.foot-hint,.tile-label .ic{display:none!important}
+
+/* top menu */
+.shell{display:block}.mainwrap{min-height:100vh}
+.mtop{display:flex;position:sticky;top:0;z-index:30;height:var(--navh);align-items:center;gap:8px;padding:0 32px;background:var(--bg);border:0}
+.mtop .brand{align-self:center;padding:0;margin-right:28px;font-weight:600;letter-spacing:var(--tight)}
+body.focus .mtop{display:none}
+#navTop{display:flex;gap:4px;align-self:stretch;align-items:center}
+.nt{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:9px;color:var(--text-2);font-size:15px;font-weight:500;text-decoration:none}
+.nt.active{color:var(--text);background:var(--accent-soft)}
+@media (hover:hover){.nt:hover{color:var(--text)}}
+.nav-badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-btn);color:var(--on-accent);font-size:12px;line-height:20px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.nav-timer{margin:0}
+/* second row of tabs inside Learn and Practice */
+.subnav{display:flex;gap:4px;margin-bottom:32px}
+.subnav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:9px;color:var(--text-2);font-size:16px;font-weight:500;text-decoration:none}
+.subnav a.on{background:var(--accent-soft);color:var(--text)}
+.subnav .cnt{font-size:13px;color:var(--text-2)}.subnav a.on .cnt{color:inherit}
+
+/* controls */
+.seg{border-color:transparent;border-radius:10px;padding:3px}
+.seg button{border-radius:7px}.seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html[data-theme="dark"] .seg button.on{background:#4a4a4e}html[data-theme="dark"] .seg button.on .cnt{color:var(--text)}
+.btn{border-radius:9px;font-weight:600}
+.btn.lg{height:50px;padding:0 24px;border-radius:10px;font-size:17px}
+.btn.ghost{font-weight:500}
+.btn.ghost:not(.icon){color:var(--accent-text);text-decoration:underline;text-decoration-color:var(--border-2);text-decoration-thickness:1px;text-underline-offset:5px}
+@media (hover:hover){.btn.ghost:not(.icon):hover{background:none;text-decoration-color:currentColor}}
+.btn.primary .qsplit__n{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.34)}
+#next .ic,#start .ic{display:none}
+.cbox .ic{color:var(--on-accent)}
+
+/* page, lists and sections without boxes */
+.content{padding-top:40px;padding-bottom:96px}
+.content:not(.wide):not(.stage){max-width:860px}.content.wide{max-width:1480px}
+.content > * + *{margin-top:32px}.content > .subnav + *{margin-top:0}
+.page-head{margin-bottom:0}.page-head p{font-size:17px}
+.notice{margin-top:64px!important;font-size:13px}
+.panel{border:0;border-radius:0;background:none;box-shadow:none}
+.panel-head{padding:0 0 14px;border-bottom:0;min-height:0}.panel-body{padding:4px 0 0}
+.trow,.erow,.lrow,.srow,.frow,.backup{padding-left:0;padding-right:0}
+.trow,.erow{padding-top:15px;padding-bottom:15px;font-size:16px}
+@media (hover:hover){
+  button.trow:hover,button.erow:hover,.lrow:hover{background:none}
+  button.trow:hover .tn span,.lrow:hover .ltext,button.erow:hover b{text-decoration:underline;text-underline-offset:4px}
+}
+.backup{border-top:1px solid var(--border);font-size:15px}
+.hero{padding:0;background:none}.hero .row{margin-top:12px}.hero-figure{letter-spacing:-.02em}
+.tiles{gap:24px}.tile{padding:0}.tile-value{font-size:32px;font-weight:600}
+.num,.tile-value,.nt-row b,.opt{font-variant-numeric:lining-nums tabular-nums}
+.actionbar{border:0;border-radius:16px;padding:8px 8px 8px 20px;box-shadow:0 6px 28px rgba(0,0,0,.13)}
+.actionbar .btn{border-radius:10px}html[data-theme="dark"] .actionbar{background:#29292c}
+.chart .ref{stroke-dasharray:4 4}
+.chart .line{stroke:var(--accent)}.chart .dot{fill:var(--accent)}.chart .area{fill:var(--accent-soft);opacity:.6}
+.vig,.panel-lite,.choice{border-radius:16px}.vig,.vig-head{background:var(--surface-2);border:0}
+.fcard{background:var(--surface-2);border-radius:20px;padding:32px}
+
+/* sections that open on request */
+.more > summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:16px 0;border-top:1px solid var(--border);font-size:16px;font-weight:500;cursor:pointer;list-style:none}
+.more > summary::-webkit-details-marker{display:none}
+.more > summary span{flex:none}
+.more > summary small{flex:1;min-width:0;font-size:15px;font-weight:400;color:var(--text-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more[open] > summary small{visibility:hidden}
+.more > summary .chev{color:var(--text-3);transition:transform .16s cubic-bezier(.2,.8,.2,1)}.more[open] > summary .chev{transform:rotate(90deg)}
+.more .srow:first-of-type,.more .trow:first-child{border-top:1px solid var(--border)}
+
+/* Today */
+.content.home.hn:not(.wide){max-width:980px}
+.hn-top{padding:32px 0 24px}
+.hn h1{font-size:46px;line-height:1.12;max-width:22ch}
+.hn-top > p{margin-top:18px;font-size:19px;color:var(--text-2)}
+.hn-go{margin-top:28px}
+.hn-then{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:14px;color:var(--text-2)}
+.hn-then > span{margin-right:2px}
+.hn-then .btn{font-size:16px;padding:0 10px}
+.hn-then .btn:not(.qsplit__go):not(.qsplit__n){height:auto;min-height:44px;white-space:normal;text-align:left;line-height:1.4}
+.hn-then .qsplit{gap:6px;text-decoration:none!important}.hn-then .qsplit__n{height:28px}
+.hn-day{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;margin-top:36px;font-size:15px;color:var(--text-2)}
+.hn-day button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.hn-day b{color:var(--text);font-weight:600}
+.hn-day i{width:72px;height:8px;border-radius:4px;background:linear-gradient(var(--accent),var(--accent)) 0/var(--p) 100% no-repeat var(--surface-3)}
+@media (hover:hover){.hn-day button:hover{color:var(--text);text-decoration:underline;text-underline-offset:4px}}
+.hn-top > .hn-due{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:15px;line-height:1.45;font-weight:500;color:var(--warn)}.hn-due .ic{width:16px;height:16px;flex:none;margin-top:3px}
+.hn-topics > h2{font-size:26px}
+.hn-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;margin-top:22px}
+.hn-g h3{display:inline-block;font-size:16px;color:var(--text);padding:2px 8px;margin:0 0 6px -8px;border-radius:5px}
+.hn-g.g-bad h3{background:var(--surface-3)}
+.nt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;width:100%;padding:12px 0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);text-align:left;font-size:18px;cursor:pointer}
+.hn-g h3 + .nt-row{border-top:0}
+.nt-row b{font-weight:600}.nt-row small{grid-column:1/-1;font-size:14px;color:var(--text-2)}
+@media (hover:hover){.nt-row:hover .nt-n{text-decoration:underline;text-underline-offset:4px}}
+.hn-more{display:flex;flex-wrap:wrap;gap:0 8px;margin:20px 0 0 -10px}.hn-more .btn{font-size:16px;padding:0 10px}
+.hn-plan .panel-head{padding-top:12px}.plan-status{border-bottom:0}
+@media (min-width:821px){ /* an odd last group takes the full width, in two columns */
+  .hn-g:last-child:nth-child(odd){grid-column:1/-1;columns:2;column-gap:56px}.hn-g:last-child:nth-child(odd) h3{column-span:all}.hn-g .nt-row{break-inside:avoid}
+}
+
+/* Learn */
+.lm-grid{gap:4px 32px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lm-card{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:16px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;box-shadow:none;font-size:16px}
+.lm-card small{grid-column:1;font-size:14px}
+.lm-card-bar{grid-column:2;grid-row:1/3;align-self:center;padding:0;margin:0}.lm-card-bar .meter{display:none}.lm-card-bar span{font-size:16px;font-weight:600;color:var(--text)}
+@media (hover:hover){.lm-card:hover{border-color:var(--border)}.lm-card:hover b{text-decoration:underline;text-underline-offset:4px}}
+.lm-text{padding-left:0;padding-right:0;font-size:17px;line-height:1.65;font-variant-numeric:lining-nums}
+.lm-text :is(p,li),.lm-traps li,.fnotes,.page-head p,.explain-body p,.notice{max-width:var(--measure)}
+.lm-traps{padding-left:22px}.tbl th:first-child,.tbl td:first-child{padding-left:0}
+.lm-ex{border:0;border-radius:14px;background:var(--surface-2);padding:8px 20px 18px}
+.lm-lesson > .panel-head{flex-wrap:nowrap}
+.lm-pager .btn{max-width:48%;height:auto;min-height:44px;padding-block:8px;white-space:normal;line-height:1.4;text-align:left}
+
+/* Practice and mock setup */
+.srow{flex-wrap:wrap;gap:10px 24px;padding-top:20px;padding-bottom:20px}
+.srow .lbl{flex:1 1 200px}.srow .lbl b{font-size:16px}.srow .seg{flex-wrap:wrap;height:auto}
+.setup2 .checklist{grid-template-columns:1fr}.content.setup2 > * + *{margin-top:28px}.content.setup2 > .subnav + *{margin-top:0}
+.fold-topics > summary{border-top:0}.fold-topics .panel-head{padding:4px 0}.fold-topics .panel-head > div:first-child{display:none}
+.check{font-size:15px}.check .cname{white-space:normal;overflow:visible}.check .meta{text-align:right}
+.setup-grid{display:block}.setup-grid > * + *{margin-top:32px}
+
+/* questions */
+.sess-head{border-bottom:0}.sess-in{height:64px}.sess-title,.sess-in .tag,.sess-r .live{display:none}.sess-pos{font-size:15px}
+.sess-foot{border-top:0}.sess-foot .btn{height:48px;border-radius:10px}
+.sess-foot #prev{border-color:transparent;padding:0 14px}.sess-foot #prev .hide-sm{display:none}
+.sess-foot [data-calc]{border-color:transparent;width:48px}.sess-foot #next{min-width:168px}
+.sess-bar{height:3px;background:var(--surface-2)}.sess-bar i{border-radius:2px}
+.content.stage,.sess-in.stage,.sess-foot-in.stage{max-width:768px}.content.stage{padding-top:0}.single{max-width:720px}
+.exam-grid.has-rail{display:flex;flex-direction:column;gap:clamp(20px,6vh,56px)}.exam-grid.has-rail > #setbox{width:100%}
+.stage .rail{display:none!important}.navbtn.has-rail{display:inline-flex}
+/* one step per question on top; a long session (.many) shows the plain progress bar instead */
+.stage #prail{display:block!important;order:-1;width:100%;position:static!important}.stage #prail.many{display:none!important}
+#prail .np{padding:0}#prail :is(.np-head,.legend,.rail-stats){display:none}
+#prail .pal{display:flex;gap:4px;padding:0;overflow:visible}#prail .pal[data-f] > button{display:block!important}
+#prail .pal button{flex:1;min-width:0;height:24px;padding:0;border:0;background:none;font-size:0;box-shadow:none}
+#prail .pal button::before{content:"";display:block;height:6px;border-radius:3px;background:var(--surface-3)}
+#prail .pal button.cur::before{background:var(--border-2);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
+#prail .pal button.right::before{background:var(--ok)}#prail .pal button.wrongp::before{background:var(--bad)}
+body:has(#prail:not(.many)) .sess-bar{display:none}
+body:not(:has(#prail:not(.many))) .content.stage{padding-top:20px}
+.setmeta{margin-bottom:4px}.setmeta .tag{height:auto;padding:0;border:0;background:none;font-size:15px;color:var(--text-2)}
+.stage .setmeta .mono,.stage .qhead .tag,.stage .qnum{display:none}
+.stage .single{position:relative}.stage .setmeta{position:absolute;margin:0;min-height:36px}.stage .setmeta .pace{margin-left:14px}
+.stage .qhead{min-height:36px;margin-bottom:8px}
+.stem,.stage .single .stem{font-size:23px;line-height:1.48;letter-spacing:0;margin-bottom:28px;font-variant-numeric:lining-nums}
+.opts{gap:10px}
+.opt,.stage .single .opt{border:1px solid var(--border-2);border-radius:11px;padding:15px 18px;font-size:18px}
+.opt .let{border:0;background:none;font-size:17px;font-weight:600}
+.optwrap .opt,.stage .single .optwrap .opt{padding-right:50px}
+.optwrap .strike{top:50%;margin-top:-15px}@media (pointer:coarse){.optwrap .strike{margin-top:-20px}}
+@media (hover:hover){.opt:hover{border-color:var(--text-2);background:none}}
+.opts > .opt:not(.locked):hover,.opts > .optwrap:has(> .opt:not(.locked)):hover{transform:none;box-shadow:none}.opts > .optwrap:has(> .opt:not(.locked)):hover > .opt{box-shadow:none}
+.opt.sel,.stage .single .opt.sel{border-color:var(--accent);background:var(--accent-soft)}.opt.sel .let{background:none;color:var(--text)}
+.opt.locked.dim{opacity:1;border-color:var(--border);color:var(--text-2)}
+.opt.correct .let,.opt.wrong .let{background:none}.opt.correct .let{color:var(--ok)}.opt.wrong .let{color:var(--bad)}
+.explain{margin-top:36px;border:0;border-radius:0;background:none}
+.explain-head,.stage .explain-head{padding:0;border:0;font-size:22px;font-weight:600;letter-spacing:var(--tight)}.explain-head .ic{width:22px;height:22px}
+.explain-body,.stage .single .explain-body{padding:12px 0 0;font-size:18px;line-height:1.62;font-variant-numeric:lining-nums}
+.explain-foot,.why{padding:14px 0 0;border:0;font-size:15px}
+.why button{height:36px;padding:0 14px;border-radius:8px;border-color:var(--border-2);background:none;font-size:14px}
+.learn{margin-top:28px;border:0;border-top:1px solid var(--border);border-radius:0;background:none}.learn-head{display:none}
+.learn-link{padding:14px 0;border-top:0}.learn .more > summary{padding:12px 0}
+
+@media (min-width:821px){.sess-in{padding:0 32px}.content.stage{padding-left:24px;padding-right:24px}}
+@media (min-width:821px) and (max-width:1060px){.navbtn .hide-sm{display:none}}
+@media (min-width:821px) and (max-width:1000px){.mtop{padding:0 16px}.nt{padding:0 9px;font-size:14px}.mtop .brand{margin-right:4px}}
+/* phones, also held sideways */
+@media (max-width:820px),(max-height:500px) and (pointer:coarse){
+  #navTop{display:none}.mtop{height:var(--top-h);padding:0 8px 0 20px}
+  .content{padding:20px 20px calc(110px + env(safe-area-inset-bottom))}.content.wide{padding:0 20px 24px}
+  .tabbar{grid-template-columns:repeat(5,1fr);border-top:0;box-shadow:0 -1px 0 var(--border)}
+  .tab{font-size:12px;color:var(--text-2)}.tab.active{color:var(--text);font-weight:600}.tab .ic{width:22px;height:22px}
+  .tab .nav-badge{position:absolute;top:-1px;left:calc(50% + 3px)}
+  .subnav{margin-bottom:20px}.subnav a{flex:1;justify-content:center;padding:0 8px}
+  h1{font-size:29px}
+  .hn-top{padding:12px 0 8px}.hn h1{font-size:36px}.hn-top > p{font-size:18px;margin-top:14px}.hn-go .btn{width:100%}.hn-day{margin-top:24px;gap:0 24px}
+  .lm-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .stem,.stage .single .stem{font-size:20px;margin-bottom:22px}
+  .opt,.stage .single .opt,.explain-body,.stage .single .explain-body{font-size:17px}
+  .sess-in{padding:0 12px;height:56px}
+  .sess-foot-in{gap:4px;padding-left:12px;padding-right:16px}
+  .sess-foot #next{flex:1 1 0;min-width:0;max-width:none;padding:0 12px}.sess-foot #prev,.sess-foot #flag{padding:0 10px}
+  .exam-grid.has-rail{gap:18px}
+  .actionbar{padding-left:20px}
+}
+@media (max-width:820px){
+  .hn-groups{grid-template-columns:minmax(0,1fr);gap:24px}
+  .hn-then{flex-direction:column;align-items:flex-start;gap:0;margin:10px 0 0 -10px}.hn-then > span{display:none}
+  .actionbar,.actionbar *{font-size:14px}.actionbar .btn{font-size:16px}
+  .setup2 .srow{flex-direction:row}.setup2 .srow .lbl{flex:1 1 100%}
+  .check{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 12px}.check .meta{grid-column:2;margin:0;text-align:left;white-space:normal}
+  .seg.inline.rvtabs{grid-template-columns:auto auto auto auto}
+  .sess-r .timer .ic{display:none}.sess-head .btn.sm:not(.icon){padding:0 10px}.sess-l{gap:6px}
+  .stage .setmeta:has(.pace){position:static;padding-right:56px;margin-bottom:-36px}.stage .setmeta:has(.pace) .pace{margin-left:auto}
+}
+@media (max-width:370px){.sess-in{gap:6px;padding:0 8px}#submitTop{padding:0 10px;font-size:13px}.sess-pos{font-size:14px}}
+@media (max-width:340px){.sess-in{gap:4px}.sess-pos{font-size:12px;letter-spacing:-.02em}}
 </style>
 </head>
 <body>
 <div class="shell">
-  <aside class="side" aria-label="Main navigation">
-    <a class="brand" href="./" data-v="home" title="Go to Home"><span>CFA Practice</span></a>
-    <div class="side-sec"><div class="side-label">Level</div><div class="seg" id="lvlSide" role="group" aria-label="CFA level"></div></div>
-    <nav class="side-nav" id="navSide"></nav>
-    <div class="grow"></div>
-    <div class="side-sec"><div class="side-label">Appearance</div><div class="seg" id="themeSide" role="group" aria-label="Theme"></div></div>
-    <p class="side-note">Original practice questions, not CFA Institute material. Progress stays in this browser. <a href="/">About CFA Practice</a></p>
-  </aside>
   <div class="mainwrap">
     <header class="mtop">
-      <a class="brand" href="./" data-v="home" title="Go to Home"><span>CFA Practice</span></a>
+      <a class="brand" href="./" data-v="home" title="Go to Today"><span>CFA Practice</span></a>
+      <nav id="navTop" aria-label="Main navigation"></nav>
       <div class="grow"></div>
       <div class="seg" id="lvlTop" role="group" aria-label="CFA level"></div>
       <button class="btn ghost icon" id="themeTop" title="Change theme"></button>
@@ -13923,31 +14043,25 @@ function toggleCalc(force){
 document.addEventListener('click', e=>{ if(e.target.closest('[data-calc]')) toggleCalc(); });
 
 /* =========================== chrome ============================ */
-const NAV = [['home','Home','home'],['learn','Learn','map'],['practice','Practice','book'],['exam','Mock exam','timer'],['review','Review','review'],['formulas','Formulas','sigma'],['progress','Progress','chart']];
+/* five destinations: Formulas sits in Learn, Review sits in Practice; the last item lists the screens each one covers */
+const NAV = [['home','Today','home',['home']],['learn','Learn','map',['learn','formulas']],['practice','Practice','book',['practice','review']],['exam','Mock exam','timer',['exam']],['progress','Progress','chart',['progress']]];
 function examRunning(){ return !!(S.exam && S.exam.phase==='running'); }
 /* the mock clock stops while the candidate is away from the exam screen and restarts on return */
 const examLeft = ex => (ex.endAt - (ex.pausedAt || Date.now()))/1000;
 function pauseExam(ex){ if(!ex || ex.phase!=='running' || ex.pausedAt) return; paceTick(ex, true); ex.pausedAt = Date.now(); clearInterval(timerHandle); timerHandle = null; }
 function resumeExam(ex){ if(!ex || !ex.pausedAt) return; const d = Date.now()-ex.pausedAt; ex.endAt += d; ex.sessStart += d; ex.pausedAt = null; }
-/* the logo and the menu are real links (Home = the app's own address, the others its #screen), so a middle click,
+/* the logo and the menu are real links (Today = the app's own address, the others its #screen), so a middle click,
    Ctrl+click or "Open link in new tab" opens that screen in a new tab; a plain click still switches screen in place */
 const viewHref = k=> k==='home' ? './' : '#'+k;
 function paintChrome(){
-  const lv = LV(); const st = levelStats(lv);
-  const seg = [1,2,3].map(l=>`<button class="${lv===l?'on':''}" data-setlvl="${l}" title="${LEVELS[l]}" aria-pressed="${lv===l}">${ROMAN[l]}</button>`).join('');
-  $('#lvlSide').innerHTML = [1,2,3].map(l=>`<button class="${lv===l?'on':''}" data-setlvl="${l}" aria-pressed="${lv===l}">${LEVELS[l]}</button>`).join('');
-  $('#lvlTop').innerHTML = seg;
+  const lv = LV(), due = dueNow(lv);
+  $('#lvlTop').innerHTML = [1,2,3].map(l=>`<button class="${lv===l?'on':''}" data-setlvl="${l}" title="${LEVELS[l]}" aria-label="${LEVELS[l]}" aria-pressed="${lv===l}">${ROMAN[l]}</button>`).join('');
   const left = examRunning() ? fmtTime(examLeft(S.exam)) : '';
-  $('#navSide').innerHTML = NAV.map(([k,l,ic])=>{
-    let extra = '';
-    if(k==='exam' && left) extra = `<span class="nav-timer" id="navTimer">${left}</span>`;
-    if(k==='review' && st.missed) extra = `<span class="nav-count" title="Missed questions">${st.missed}</span>`;
-    if(k==='formulas'){ const cd=cardsDue(LV()); if(cd) extra = `<span class="nav-count" title="Formula cards due">${cd}</span>`; }
-    return `<a class="nav-item ${S.view===k?'active':''}" href="${viewHref(k)}" data-v="${k}" ${S.view===k?'aria-current="page"':''}>${icon(ic)}<span>${l}</span>${extra}</a>`;
-  }).join('');
-  $('#tabbar').innerHTML = NAV.map(([k,l,ic])=>`<a class="tab ${S.view===k?'active':''}" href="${viewHref(k)}" data-v="${k}">${icon(ic)}<span>${k==='exam'?'Exam':l}</span>${k==='exam'&&left?'<i class="tab-dot"></i>':''}</a>`).join('');
+  const badge = k=> k==='practice' && due ? `<b class="nav-badge" title="${plural(due,unitOf(lv,1))} due for review">${due}</b>` : '';
+  const link = ([k,,,views], cls, inner)=>{ const on = views.includes(S.view); return `<a class="${cls} ${on?'active':''}" href="${viewHref(k)}" data-v="${k}" ${on?'aria-current="page"':''}>${inner}</a>`; };
+  $('#navTop').innerHTML = NAV.map(n=>link(n, 'nt', n[1]+(n[0]==='exam'&&left ? `<span class="nav-timer" id="navTimer">${left}</span>` : badge(n[0])))).join('');
+  $('#tabbar').innerHTML = NAV.map(n=>link(n, 'tab', `${icon(n[2])}<span>${n[0]==='exam'?'Mock':n[1]}</span>${n[0]==='exam'&&left?'<i class="tab-dot"></i>':badge(n[0])}`)).join('');
   const t = DB.settings.theme||'auto';
-  $('#themeSide').innerHTML = [['auto','monitor','Auto'],['light','sun','Light'],['dark','moon','Dark']].map(([k,ic,l])=>`<button class="${t===k?'on':''}" data-settheme="${k}" title="${l} theme" aria-pressed="${t===k}">${icon(ic)}<span>${l}</span></button>`).join('');
   $('#themeTop').innerHTML = icon(t==='auto'?'monitor':t==='dark'?'moon':'sun');
   $('#themeTop').title = 'Theme: '+t;
 }
@@ -14004,12 +14118,12 @@ function render(anim){
   const app = $('#app');
   app.classList.toggle('anim', !!anim);
   ({home:vHome,learn:vLearn,practice:vPractice,exam:vExam,review:vReview,formulas:vFormulas,progress:vProgress}[S.view])(app);
+  finishScreen();
   ensureTimer();
-  watchColumns();
   syncRoute(pushed); // a screen may settle on another address while it is drawn
 }
 /* ---------- browser history ----------
-   Every screen has its own address (#learn, #learn/LM-QM-04, #practice, ...; Home is the bare /app/), so the browser's
+   Every screen has its own address (#learn, #learn/LM-QM-04, #practice, ...; Today is the bare /app/), so the browser's
    and the mouse's Back and Forward buttons move between screens, and a reload or bookmark reopens the same screen.
    A practice session stays in memory when you step back from it; a running mock still asks before it is left. */
 const VIEWS = ['home','learn','practice','exam','review','formulas','progress'];
@@ -14039,22 +14153,6 @@ window.addEventListener('popstate', async ()=>{
   render(true);
   POPPING = false;
 });
-/* Wide screens: the two columns of Home and the Mock exam setup are sticky. A column shorter than the window stays
-   24px from the top; a taller one scrolls until its bottom is 24px from the window's bottom, then stays. So whichever
-   column ends first keeps filling its side instead of leaving an empty band. */
-const colRO = window.ResizeObserver ? new ResizeObserver(()=>fitColumns()) : null;
-function watchColumns(){
-  if(!colRO) return;
-  colRO.disconnect();
-  $$('.home-main,.home-aside,.setup-main,.setup-aside').forEach(el=>colRO.observe(el));
-  fitColumns();
-}
-function fitColumns(){
-  $$('.home-main,.home-aside,.setup-main,.setup-aside').forEach(el=>{
-    el.style.top = Math.min(24, Math.round(innerHeight - el.offsetHeight - 24)) + 'px';
-  });
-}
-
 /* =========================== shared UI ============================ */
 function ring(p,size,stroke,big,small){
   const r=(size-stroke)/2, c=2*Math.PI*r, off=c*(1-Math.max(0,Math.min(100,p))/100), m=size/2;
@@ -14065,11 +14163,6 @@ function topicRow(name, sub, p, has, o){
   o = o||{};
   const tagName = o.attr ? 'button' : 'div';
   return `<${tagName} class="trow" ${o.attr||''}><div class="tname"><div class="tn"><span>${esc(name)}</span></div>${sub||o.tag?`<small>${o.tag||''}${sub||''}</small>`:''}</div><div class="meter ${has?barCls(p):'none'}" role="img" aria-label="${has?p+'% accuracy':'not attempted'}"><i style="width:${has?Math.max(p,2):0}%"></i></div><div class="val">${has?p+'%':'–'}</div>${o.attr?icon('chevR','chev'):'<span></span>'}</${tagName}>`;
-}
-function examRows(list){
-  if(!list.length) return '';
-  return list.map(e=>{ const tag = canOpenExam(e) ? 'button' : 'div';
-    return `<${tag} class="erow" ${tag==='button'?`data-exam="${DB.exams.indexOf(e)}" title="Open this mock's results"`:''}><span class="score ${barCls(e.score)}">${e.score}%</span><div class="grow"><div>${e.form && formOf(e.form) ? `<b>${esc(formOf(e.form).name)}</b> · ` : ''}${e.correct} / ${e.total} points</div><div class="sub">${fmtDate(e.date)} · ${fmtTime(e.duration)}</div></div>${tag==='button'?icon('chevR','chev'):''}</${tag}>`; }).join('');
 }
 /* a past mock can be reopened when its sets are known and still in the bank */
 const canOpenExam = e => !!(e.sets && e.sets.length && e.sets.every(id=>SETMAP[id]));
@@ -14086,18 +14179,6 @@ function sessHead(left, right, progress, stage){
   return `<div class="sess-head"><div class="sess-in${stage?' stage':''}"><div class="sess-l">${left}</div><div class="sess-r">${right}</div></div><div class="sess-bar"><i id="sessBar" style="width:${progress}%"></i></div></div>`;
 }
 const sessFoot = (inner,stage)=>`<div class="sess-foot"><div class="sess-foot-in${stage?' stage':''}">${inner}</div></div>`;
-/* Push a short question down toward the optical centre of the free area, leaving the space
-   below for the explanation, so the question does not move when it is answered. */
-function placeStage(){
-  const c = $('.content.stage'); if(!c) return;
-  c.style.paddingTop = '';
-  if(matchMedia('(max-width:820px),(max-height:500px) and (pointer:coarse)').matches) return;
-  const sb = $('#setbox'), head = $('.sess-head'), foot = $('.sess-foot');
-  const free = window.innerHeight - (head?head.offsetHeight:0) - (foot?foot.offsetHeight:0);
-  const explain = $$('.explain',sb).reduce((a,e)=>a+e.offsetHeight+14,0);
-  const room = free - (sb.offsetHeight - explain) - 24;
-  if(room>120) c.style.paddingTop = Math.round(Math.min(240, Math.max(24, room*0.36)))+'px';
-}
 const DIFF_LABEL = {intro:['Intro','','Very easy warm-up: a first definition or idea, explained from zero'], basic:['Basic','','Recall of a definition or a one-step idea'], exam:['Exam-level',' accent','Written to the difficulty of the real exam'], hard:['Hard',' bad','Harder than the average exam question: more steps, traps or several ideas combined']};
 function diffTag(q, mode){ const d = mode!=='exam' && DIFF_LABEL[q.diff]; return (d ? `<span class="tag${d[1]}" title="${d[2]}">${d[0]}</span>` : '') + (q.beyond && mode!=='exam' ? `<span class="tag warn" title="${esc(typeof q.beyond==='string' ? q.beyond : 'Not in the 2027 Level I topic outline')}. Kept for practice only: never in a mock.">Beyond 2027 outline</span>` : ''); }
 
@@ -14360,87 +14441,54 @@ function rerenderSet(set, states, mode, num, bind){
 /* =========================== HOME ============================ */
 /* Exam year the bank follows; update together with the questions when CFA Institute publishes a new curriculum. */
 const CURRICULUM_YEAR = 2027;
-/* days left to the exam date of this level's study plan; without a plan, a button to set the date */
-function examChip(l){
-  const p = DB.plans && DB.plans[l];
-  if(!p) return `<button type="button" class="pill pill--exam pill--set" data-plan>${icon('calendar')}Set your exam date</button>`;
-  const d = dayOfISO(p.exam) - today(); if(d < 0) return `<button type="button" class="pill pill--exam pill--set" data-plan>${icon('calendar')}Set your next exam date</button>`;
-  const when = d===0 ? 'Exam today' : d===1 ? 'Exam tomorrow' : `Exam in ${d} days`;
-  return `<button type="button" class="pill pill--exam" data-plan title="Change your exam date">${icon('calendar')}<b>${when}</b><span>${fmtDayNum(dayOfISO(p.exam))}</span></button>`;
-}
 function vHome(app){
   const l = LV(), st = levelStats(l), ts = topicStats(l);
   const sets = SETS.filter(s=>s.level===l);
-  const nq = sets.reduce((a,s)=>a+s.questions.length,0);
-  const nCR = sets.filter(s=>s.type==='cr').length;
-  const fmt = l===1 ? `${nq} multiple-choice questions` : l===2 ? `${sets.length} item sets · ${nq} questions` : `${sets.length-nCR} item sets · ${nCR} constructed-response sets`;
   const unseen = sets.filter(s=>s.questions.some(q=>!isSeen(q))).length;
   const missedSets = sets.filter(s=>s.questions.some(isMissed)).length;
   const dueSets = sets.filter(s=>s.questions.some(isDue));
-  const planNow = (()=>{ const pl = planOf(l, ts); const r = pl && pl.rows.find(x=>x.now); return r && ts[r.topic].attempted < ts[r.topic].total ? r.topic : null; })(); // this week's topic in the study plan
+  const po = planOf(l, ts), pl = DB.plans && DB.plans[l], exam = pl ? dayOfISO(pl.exam)-today() : null;
+  const planNow = (()=>{ const r = po && po.rows.find(x=>x.now); return r && ts[r.topic].attempted < ts[r.topic].total ? r.topic : null; })(); // this week's topic in the study plan
   const quickOpts = QUICK_OPTS[l], quickN = quickCount(l);
-  const cov = pct(st.attempted, st.total);
-  const title = dueSets.length ? `${plural(dueSets.length, l===1?'question':'set')} due for review today` : st.attempted===0 ? 'Start your first session' : unseen ? 'Pick up where you left off' : 'You have covered the whole bank';
-  const text = dueSets.length ? `Questions you miss come back ${SRS_DAYS.slice(0,-1).join(', ')} and ${SRS_DAYS[SRS_DAYS.length-1]} days later. Get them right each time and they leave the queue.` : st.attempted===0 ? `${fmt}. Begin with a short mixed set, or open Practice to choose topics.` : `${st.attempted} of ${st.total} questions attempted. ${unseen ? `${plural(unseen, l===1?'question':'set')} still unseen.` : 'Keep sharpening with missed questions and mock exams.'}`;
-  const exams = DB.exams.filter(e=>e.level===l).slice(-4).reverse();
-  const rd = {ok:0,warn:0,bad:0,none:0}; TOPICS[l].forEach(t=>{ const v=ts[t]; if(v.attempted<READY_MIN){ rd.none++; return; } const p=pct(v.score,v.attempted); rd[p>=70?'ok':p>=60?'warn':'bad']++; });
-  app.innerHTML = `<div class="content home"><div class="home-grid"><div class="home-main">
-    <div class="home-hero">
-      <div class="home-hero__copy">
-        <div class="pill-row"><span class="pill">${LEVELS[l]} · ${CURRICULUM_YEAR} curriculum<span class="faint">${l===3 ? 'Core + '+PATH_LABELS[PATH3]+' pathway · ' : ''}${fmt}</span></span>${examChip(l)}</div>
-        <h1>${title}</h1><p>${text}</p>
-        <div class="row">
-          ${dueSets.length?`<button class="btn primary lg" id="due">${icon('review')}Review due <span class="num">${dueSets.length}</span></button>`:''}
-          ${planNow?`<button class="btn ${dueSets.length?'':'primary '}lg" id="planTopic" title="This week's topic in your study plan">${icon('calendar')}Practice ${esc(short(planNow))}</button>`:''}
-          <div class="btn ${dueSets.length||planNow?'':'primary '}lg qsplit" id="quickWrap"><button type="button" class="qsplit__go" id="quick">${icon('zap')}Practice</button><button type="button" class="qsplit__n" id="quickN" aria-haspopup="listbox" aria-expanded="false" title="Choose how many · scroll to change"><span class="qn-win"><span class="qn-val">${quickN}</span></span><svg class="qn-chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="qsplit__tail" id="quickTail">${unseen?'new':'mixed'} ${unitOf(l,quickN)}</span></div>
-          <button class="btn lg" id="toExam">${icon('timer')}Start a mock exam</button>
-          ${missedSets?`<button class="btn ghost lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missedSets}</span></button>`:''}
-        </div>
-      </div>
-      <div class="home-hero__frame"><div class="home-hero__card">
-        ${ring(cov,116,9,cov+'%','covered')}
-        <div class="hh-ready"><b>Topics against 70%</b>
-          <div><i style="--c:var(--ok)"></i><span>Ready</span><em>${rd.ok}</em></div>
-          <div><i style="--c:var(--warn)"></i><span>At risk</span><em>${rd.warn}</em></div>
-          <div><i style="--c:var(--bad)"></i><span>Gap</span><em>${rd.bad}</em></div>
-          <div><i></i><span>Under ${READY_MIN} answers</span><em>${rd.none}</em></div>
-        </div>
-      </div></div>
-    </div>
-    ${todayPanel()}
-    <div class="tiles">
-      ${tile('Attempted','list',`${st.attempted}<small> / ${st.total}</small>`,'questions')}
-      ${tile('Accuracy','target',st.attempted?st.acc+'%':'–',accSub(l))}
-      ${tile('Missed','xCircle',st.missed,'questions to redo')}
-      ${tile('Bookmarked','bookmark',st.bookmarks,'saved for later')}
-    </div>
-    <div class="hm-notes">${topicNotice(l, ts, st)}${backupNotice()}</div>
-      <div class="panel hm-topics">
-        <div class="panel-head"><div><h2>Topics</h2><p>Select a topic to practice it. After ${READY_MIN} answers a topic is rated against the 70% target: Ready from 70%, At risk from 60%, Gap below.</p></div></div>
-        <div class="tlist">${TOPICS[l].map(t=>{ const v=ts[t]; const p=pct(v.score,v.attempted); return topicRow(t, `${v.attempted} / ${v.total} answered`, p, v.attempted>0, {attr:`data-topic="${esc(t)}" title="Practice ${esc(t)}"`, tag: readyTag(v)}); }).join('')}</div>
-      </div>
-    </div><aside class="home-aside">
-      ${planPanel(l, ts)}
-        <div class="panel hm-mocks">
-          <div class="panel-head"><h2>Recent mock exams</h2>${exams.length?`<button class="btn ghost sm" data-goto="progress">View all ${icon('chevR')}</button>`:''}</div>
-          ${exams.length?examRows(exams):`<div class="empty">${icon('timer')}<b>No mock exams yet</b><span class="small">A timed exam shows where you stand by topic.</span><button class="btn sm" data-goto="exam" style="margin-top:4px">Set one up</button></div>`}
-        </div>
-        <div class="panel hm-keys">
-          <div class="panel-head"><h2>Keyboard</h2></div>
-          <div class="panel-body"><div class="keys">
-            <span><kbd>A</kbd><kbd>B</kbd><kbd>C</kbd></span><span>Answer the next open question</span>
-            <span><kbd>↵</kbd><kbd>→</kbd></span><span>Next question or set</span>
-            <span><kbd>←</kbd></span><span>Previous</span>
-            <span><kbd>Esc</kbd></span><span>Close dialogs and the navigator</span>
-          </div></div>
-        </div>
-    </aside></div>
+  const g = goalOf(), day = DB.days[isoOfDay(today())], n = day ? day.n : 0, streak = streakOf(DB.days, g, today()), due = reminderDue(); // due: past the reminder time with the target open
+  /* What to do today, most useful first: the first step is the headline with the one main button, the next two are links under it.
+     Each step: h headline, s one line about it, b button text, a the button's attributes, t the same step as a link. */
+  const steps = [], nd = dueSets.length, cd = cardsDue(l), mk = mockProgress(l), tm = l===1 && planNow ? topicModules(planNow) : null;
+  if(exam===0) steps.push({h:'Your exam is today', s:'Good luck. A last look at the formulas is enough.', b:'Open formulas', a:'data-goto="formulas"', t:'Open formulas'});
+  if(nd){
+    const some = Math.min(40,nd), mins = Math.max(1, Math.round(dueSets.reduce((a,s)=>a+setSeconds(l,s),0)/60*some/nd));
+    steps.push({h:`${nd} ${unitOf(l,nd)} to review`, s:`You missed ${nd===1?'this':'these'} before. ${some<nd?`${some} at a time, about`:'About'} ${plural(mins,'minute')}.`, b:'Start review', a:'id="due"', t:`Review ${nd} ${unitOf(l,nd)}`});
+  }
+  if(po && po.t>=po.studyEnd && po.t<po.exam && mk.n<mk.target) steps.push({h:'Take a timed mock', s:`${mk.n} of ${mk.target} done. The last weeks before the exam are for mocks and review.`, b:'Set up a mock', a:'data-goto="exam"', t:'Take a timed mock'});
+  if(tm && tm.next) steps.push({h:`Read ${esc(tm.next.name)}`, s:`The next lesson in ${esc(short(planNow))}${tm.next.mins?`, about ${plural(tm.next.mins,'minute')}`:''}.`, b:'Open lesson', a:`data-mod="${tm.next.id}"`, t:`Read ${esc(tm.next.name)}`});
+  else if(planNow) steps.push({h:`This week: ${esc(short(planNow))}`, s:'The topic your study plan has now.', b:'Practice it', a:'id="planTopic"', t:`Practice ${esc(short(planNow))}`});
+  if(cd) steps.push({h:`${cd} formula ${cd===1?'card':'cards'} to repeat`, s:'Two minutes, from memory.', b:'Open cards', a:'data-goto="formulas"', t:`Repeat ${plural(cd,'formula card')}`});
+  const quick = !st.attempted ? {h:'Start with a few questions', s:'A short mixed set. Each answer comes with its explanation.'}
+    : n>=g ? {h:'Done for today', s:'You reached your target. Anything more is a bonus.'}
+    : {h:`${g-n} more ${g-n===1?'question':'questions'} today`, s: l===1 ? 'Picked for you, at your level in each topic.' : 'Picked for you from the sets you have not seen.'};
+  const first = steps[0] || quick, rest = steps.slice(1,3);
+  const quickBtn = cls=>`<div class="btn ${cls} qsplit" id="quickWrap"><button type="button" class="qsplit__go" id="quick">Practice</button><button type="button" class="qsplit__n" id="quickN" aria-haspopup="listbox" aria-expanded="false" title="Choose how many · scroll to change"><span class="qn-win"><span class="qn-val">${quickN}</span></span><svg class="qn-chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="qsplit__tail" id="quickTail">${unseen?'new':'mixed'} ${unitOf(l,quickN)}</span></div>`;
+  /* topics grouped by what they need, with the same limits as readyTag() */
+  const GROUPS = [['bad','Needs work'],['warn','Close'],['none','Not rated yet'],['ok','Ready']], by = {bad:[],warn:[],none:[],ok:[]};
+  TOPICS[l].forEach(t=>{ const v=ts[t], p=pct(v.score,v.attempted); by[v.attempted<READY_MIN?'none':p>=70?'ok':p>=60?'warn':'bad'].push([t,v,p]); });
+  const row = ([t,v,p])=>`<button class="nt-row" data-topic="${esc(t)}" title="Practice ${esc(t)}"><span class="nt-n">${esc(t)}</span><b class="num">${v.attempted?p+'%':'–'}</b><small class="num">${v.attempted} of ${v.total} answered</small></button>`;
+  const redoN = l===1 ? 40 : 10;
+  app.innerHTML = `<div class="content home hn">
+    <section class="hn-top"><h1>${first.h}</h1><p>${first.s}</p>
+      <div class="hn-go">${first===quick ? quickBtn('primary lg') : `<button class="btn primary lg" ${first.a}>${first.b}</button>`}</div>
+      ${first===quick ? '' : `<div class="hn-then"><span>Or</span>${rest.map(r=>`<button class="btn ghost" ${r.a}>${r.t}</button>`).join('')}${quickBtn('ghost')}</div>`}
+      <div class="hn-day"><button type="button" data-goal title="Change the daily target and reminder"><i style="--p:${Math.min(100,pct(n,g))}%"></i><span><b class="num">${n} of ${g}</b> today</span></button>${streak.cur>1?`<span>${streak.cur} days in a row</span>`:''}<button type="button" data-plan title="${pl?'Change your exam date':'Get a week-by-week topic plan'}">${exam==null?'Set your exam date':exam<0?'Set your next exam date':exam===0?'Exam today':`${plural(exam,'day')} to the exam`}</button></div>
+      ${due?`<p class="hn-due">${icon('clock')}${nudgeText(due)}</p>`:''}</section>
+    <section class="hn-topics"><h2>Your topics</h2>
+      <div class="hn-groups">${GROUPS.filter(([k])=>by[k].length).map(([k,name])=>`<div class="hn-g g-${k}"><h3>${name}</h3>${by[k].map(row).join('')}</div>`).join('')}</div>
+      ${missedSets?`<div class="hn-more"><button class="btn ghost" id="redo">Redo ${missedSets>redoN?`${redoN} of ${missedSets}`:missedSets} missed</button><button class="btn ghost" data-goto="review">Look through them</button></div>`:''}</section>
+    ${pl?`<details class="more hn-plan"><summary><span>Study plan</span>${icon('chevR','chev')}</summary>${planPanel(l, ts)}</details>`:''}
+    ${backupNotice()}
     <p class="notice">These questions were written independently for practice and are not official CFA Institute materials. CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute, which does not endorse or sponsor this app. Your progress is stored only in this browser. <a href="/">About CFA Practice</a></p>
   </div>`;
   if(dueSets.length) $('#due').onclick = ()=>startPractice({level:l}, shuffle(dueSets.map(s=>s.id)).slice(0,40));
   quickPicker(l, quickOpts, quickN, n=>`${unseen?'new':'mixed'} ${unitOf(l,n)}`);
-  if(planNow) $('#planTopic').onclick = ()=>startQuick([planNow]);
-  $('#toExam').onclick = ()=>go('exam');
+  if($('#planTopic')) $('#planTopic').onclick = ()=>startQuick([planNow]);
   if(missedSets) $('#redo').onclick = ()=>startPractice({level:l}, shuffle(sets.filter(s=>s.questions.some(isMissed)).map(s=>s.id)).slice(0,l===1?40:10));
   $$('[data-topic]',app).forEach(b=>b.onclick=()=>startQuick([b.dataset.topic]));
   $$('[data-goto]',app).forEach(b=>b.onclick=()=>go(b.dataset.goto));
@@ -14448,40 +14496,18 @@ function vHome(app){
   $$('[data-goal]',app).forEach(b=>b.onclick=editGoal);
   $$('[data-mod]',app).forEach(b=>b.onclick=()=>{ S.learn.open=b.dataset.mod; S.learn.topic=null; go('learn'); }); // the study plan's next module
   $$('[data-backup]',app).forEach(b=>b.onclick=exportProgress);
-  $$('[data-topics]',app).forEach(b=>b.onclick=()=>startQuick(b.dataset.topics.split('|')));
 }
 
 /* =========================== READINESS ============================ */
 /* Each topic is rated against the common 70% target once it has enough answers to mean something. */
-const READY_MIN = 20, NOTICE_MIN = 50, ETHICS = "Ethical and Professional Standards";
+const READY_MIN = 20;
 function readyTag(v){
   if(v.attempted < READY_MIN) return '';
   const p = pct(v.score, v.attempted);
-  return p>=70 ? '<span class="tag ok">Ready</span>' : p>=60 ? '<span class="tag warn">At risk</span>' : '<span class="tag bad">Gap</span>';
+  return p>=70 ? '<span class="tag ok">Ready</span>' : p>=60 ? '<span class="tag warn">Close</span>' : '<span class="tag bad">Needs work</span>';
 }
-/* Home notice for topics left behind. Ethics gets its own message: candidates often leave it for last, and it is 10–15% of every level. */
-function topicNotice(l, ts, st){
-  if(st.attempted < NOTICE_MIN) return '';
-  const cov = t => pct(ts[t].attempted, ts[t].total);
-  const msgs = [], eth = ts[ETHICS]; let ethMsg = false;
-  if(eth){
-    const others = TOPICS[l].filter(t=>t!==ETHICS), avg = others.reduce((a,t)=>a+cov(t),0)/others.length;
-    const before = msgs.length;
-    if(!eth.attempted) msgs.push(`<b>You have not practiced Ethics yet.</b> It is 10–15% of the exam on every level, and its questions are nuanced cases rather than common sense.`);
-    else if(avg >= 20 && cov(ETHICS) < avg/2) msgs.push(`<b>Ethics is falling behind:</b> ${cov(ETHICS)}% of its questions answered, against ${Math.round(avg)}% on average for the other topics.`);
-    else if(eth.attempted >= 10 && pct(eth.score,eth.attempted) < 70) msgs.push(`<b>Ethics is below the 70% target</b> at ${pct(eth.score,eth.attempted)}%. It is 10–15% of the exam, so it is worth regular short sessions.`);
-    ethMsg = msgs.length > before;
-  }
-  const untouched = TOPICS[l].filter(t=>t!==ETHICS && !ts[t].attempted);
-  if(untouched.length) msgs.push(`<b>Not practiced yet:</b> ${untouched.map(t=>esc(short(t))).join(', ')}.`);
-  if(!msgs.length) return '';
-  const ethBtn = ethMsg ? `<button class="btn sm" data-topic="${esc(ETHICS)}">${icon('zap')}Practice Ethics</button>` : '';
-  const restBtn = untouched.length ? `<button class="btn sm" data-topics="${esc(untouched.join('|'))}">${icon('zap')}Practice ${untouched.length===1?esc(short(untouched[0])):'these topics'}</button>` : '';
-  return `<div class="panel backup topicnote">${icon('target')}<div class="grow">${msgs.join('<br>')}</div><div class="row">${ethBtn}${restBtn}</div></div>`;
-}
-
 /* =========================== BACKUP ============================ */
-/* Progress lives only in this browser, so Home asks for a backup file once there is enough to lose. */
+/* Progress lives only in this browser, so Today asks for a backup file once there is enough to lose. */
 const BACKUP_DAYS = 14, BACKUP_MIN = 20; // remind every two weeks, once 20+ answers are recorded
 function exportProgress(){
   DB.settings.lastBackup = Date.now(); save();
@@ -14533,7 +14559,8 @@ function planPanel(l, ts){
   const late = rows.filter(r=>r.late);
   const cur = rows.find(r=>r.now);
   let status;
-  if(t >= exam) status = `<b>Your exam date has passed.</b> Set the date of your next exam to plan again.`;
+  if(t === exam) status = '<b>Your exam is today.</b> Good luck.';
+  else if(t > exam) status = `<b>Your exam date has passed.</b> Set the date of your next exam to plan again.`;
   else if(t >= studyEnd){
     const left = mk.target - mk.n;
     const pace = left>0 ? ` Take about one every ${spanLabel(Math.max(1,Math.floor((exam-t)/left)))} to reach ${mk.target}.` : ' Target reached: keep reviewing your mistakes.';
@@ -14696,30 +14723,6 @@ function streakOf(days, goal, t){
   return out;
 }
 /* streak:end */
-function todayPanel(){
-  const t = today(), g = goalOf(), d = DB.days[isoOfDay(t)], n = d ? d.n : 0, s = streakOf(DB.days, g, t);
-  const done = n>=g, left = g-n, mon = t-((t+3)%7), due = reminderDue(); // past the reminder time with the target open
-  let metWeek = 0; const dayName = new Intl.DateTimeFormat(undefined,{weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}); // one formatter for the seven days
-  const cells = Array.from({length:7}, (_,i)=>{
-    const x = mon+i, v = DB.days[isoOfDay(x)], hit = !!v && v.n >= (v.g||g); if(hit) metWeek++;
-    const cls = hit ? 'ok' : x===t ? 'now' : x>t ? 'next' : s.rest[x] ? 'rest' : '';
-    const label = dayName.format(new Date(x*864e5));
-    const what = x>t ? 'still to come' : v ? `${v.n} of ${v.g||g} questions` : 'no questions';
-    return `<span class="wk-d ${cls}" title="${esc(label)}: ${what}${cls==='rest'?' · rest day, the streak goes on':''}">${'MTWTFSS'[i]}</span>`;
-  }).join('');
-  const sub = done ? (s.cur>1 ? `Target reached · ${s.cur} days in a row` : 'Target reached for today')
-    : s.cur ? `${left} to go to make it ${s.cur+1} days in a row` : `${left} to go${n ? '' : ' · practice, review and mocks all count'}`;
-  return `<div class="panel hm-today">
-    <div class="hm-today__main">
-      <div class="hm-today__head"><span class="tile-label">${icon('target')}Today</span><b class="num">${n}<small> / ${g}</small></b><span>questions</span></div>
-      <div class="meter ${done?'ok':'acc'}" role="img" aria-label="${n} of ${g} questions today"><i style="width:${n?Math.max(2,Math.min(100,pct(n,g))):0}%"></i></div>
-      ${due ? `<small class="hm-due">${icon('clock')}${nudgeText(due)}</small>` : `<small>${sub}</small>`}
-    </div>
-    <div class="hm-streak"><div><b class="num">${s.cur}</b><span>${s.cur===1?'day':'days'} in a row</span></div><div><b class="num">${s.best}</b><span>best</span></div></div>
-    <div class="wk" role="img" aria-label="This week: target met on ${plural(metWeek,'day')}">${cells}</div>
-    <button class="btn ghost sm" type="button" data-goal title="Change the daily target and the time of the daily reminder">${icon('pen')}Target and reminder</button>
-  </div>`;
-}
 function editGoal(){
   if(MODAL_OPEN) return;
   const canNotify = 'Notification' in window, perm = canNotify ? Notification.permission : 'unsupported';
@@ -14728,7 +14731,7 @@ function editGoal(){
       <h2 id="gTitle">Daily target</h2><p>Every question you answer counts: practice, review, mocks and module checks. One missed day a week is forgiven, so a single bad day does not end your streak.</p>
       <label for="gN">Questions per day</label><input type="number" class="select" id="gN" min="1" max="${GOAL_MAX}" step="1" value="${goalOf()}">
       <p class="plan-err" id="gErr" hidden></p>
-      <h3 class="rem-h">Daily reminder</h3><p>From this time on, while today's target is still open, the app reminds you: a note on Home and a message when you open it.</p>
+      <h3 class="rem-h">Daily reminder</h3><p>From this time on, while today's target is still open, the app reminds you: a note on Today and a message when you open it.</p>
       <label for="gAt">Remind me from</label><input type="time" class="select" id="gAt" value="${esc(DB.settings.remindAt||REMIND_DEFAULT)}">
       <label class="rem-cb"><span class="cbx"><input type="checkbox" id="gNotify" ${DB.settings.notify&&perm==='granted'?'checked':''} ${canNotify&&perm!=='denied'?'':'disabled'}><span class="cbox">${icon('check')}</span></span><span>Also show a browser notification at that time while the app is open in a tab, even in the background</span></label>
       <p class="small faint">${!canNotify ? 'This browser cannot show notifications.' : perm==='denied' ? 'Notifications are blocked for this site in the browser settings.' : 'The browser asks once for permission. No site can notify you once its tab is closed, and phones pause background tabs, so this works best on a computer.'}</p>
@@ -14759,7 +14762,7 @@ function editGoal(){
   document.body.appendChild(ov); $('#gN',ov).focus();
 }
 /* Daily reminder, inside the app (no server, so nothing can reach a closed tab). From the chosen time on, while today's
-   target is open: the Home panel shows how many are left, and once a day the app shows a message when it is open and
+   target is open: Today shows how many are left, and once a day the app shows a message when it is open and
    visible, or a browser notification when it sits in a background tab and notifications are allowed. Never during a
    running mock. DB.settings: remindAt 'HH:MM', notify (bool), nudged = the last day (YYYY-MM-DD) it reminded. */
 function reminderDue(){
@@ -14918,7 +14921,7 @@ function practiceSession(app){
   bindPracticeSet(); practicePaceSlot(p);
   if(stage){
     $('#prail').onclick = e=>{ const b=e.target.closest('[data-pi]'); if(!b) return; p.pos=+b.dataset.pi; render(true); window.scrollTo(0,0); };
-    placeStage();
+    tidyQuestion();
   }
   $('#quit').onclick=async()=>{ if(p.done===0 || await modal({title:'End this session?', body:'You will see a summary of what you answered so far.', ok:'End session', cancel:'Keep going'})){ p.pos=p.sets.length; render(true); window.scrollTo(0,0); } };
   $('#prev').onclick=()=>{ p.pos--; S.vigCollapsed=null; render(true); window.scrollTo(0,0); };
@@ -14960,7 +14963,7 @@ function practiceRail(p){
 function bindPracticeSet(){
   const p = S.practice; const root = $('#setbox');
   $$('.opt',root).forEach(b=>b.onclick=()=>answerPractice(b.dataset.q,+b.dataset.i));
-  $$('[data-why]',root).forEach(b=>b.onclick=()=>{ setWhy(b.dataset.why, b.dataset.r); S.justRevealed=null; refreshPractice(); const nb=$(`[data-why="${b.dataset.why}"][data-r="${b.dataset.r}"]`,root); if(nb) nb.focus(); });
+  $$('[data-why]',root).forEach(b=>b.onclick=()=>{ setWhy(b.dataset.why, b.dataset.r); S.justRevealed=null; refreshPractice(); const nb=$(`[data-why="${b.dataset.why}"][data-r="${b.dataset.r}"]`); if(nb) nb.focus(); });
   $$('[data-reveal]',root).forEach(b=>b.onclick=()=>{ const qid=b.dataset.reveal; const st=p.states[qid]=p.states[qid]||{}; const ta=$(`[data-cr="${qid}"]`,root); st.text=ta?ta.value:''; if(st.crStart && st.crSecs==null) st.crSecs=(Date.now()-st.crStart)/1000; st.revealed=true; st.rubric=QMAP[qid].rubric.map(()=>false); st.recorded=false; st.credit=0; S.justRevealed=qid; refreshPractice(); });
   $$('[data-cr]',root).forEach(t=>{ const start=()=>{ const st=p.states[t.dataset.cr]=p.states[t.dataset.cr]||{}; if(!st.crStart && !st.revealed){ st.crStart=Date.now(); ensureCrTimer(); } }; t.onfocus=start; t.oninput=()=>{ start(); p.states[t.dataset.cr].text=t.value; }; });
   $$('[data-rub]',root).forEach(cb=>cb.onchange=()=>{
@@ -15001,7 +15004,7 @@ function practiceSummary(app){
     <div class="panel hero">
       <div class="hero-main"><div class="hero-figure">${p.done?acc+'%':'–'}</div><p style="margin:12px 0 16px">${p.done?`${r1(p.correct)} of ${p.done} answered questions correct.`:'No questions answered in this session.'}${practiceSplitLine(p)}${practicePaceLine(p)}</p>
         ${todayLine(p)}
-        <div class="row"><button class="btn primary lg" id="again"${nextMod?` title="${esc(nextMod.name)}"`:''}>${icon(againIcon)}${againLabel}</button>${mod && !chk && nextMod?`<button class="btn lg" id="againMod">${icon('zap')}Practice again</button>`:''}${!mod?`<button class="btn lg" id="more5">${icon('zap')}${MINI_N[p.level]} more</button>`:''}${missed.length?`<button class="btn lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missed.length}</span></button>`:''}<button class="btn ghost lg" id="home">${mod?'Back to the module':'Home'}</button></div>
+        <div class="row"><button class="btn primary lg" id="again"${nextMod?` title="${esc(nextMod.name)}"`:''}>${icon(againIcon)}${againLabel}</button>${mod && !chk && nextMod?`<button class="btn lg" id="againMod">${icon('zap')}Practice again</button>`:''}${!mod?`<button class="btn lg" id="more5">${icon('zap')}${MINI_N[p.level]} more</button>`:''}${missed.length?`<button class="btn lg" id="redo">${icon('review')}Redo missed <span class="faint num">${missed.length}</span></button>`:''}<button class="btn ghost lg" id="home">${mod?'Back to the module':'Today'}</button></div>
       </div>
     </div>
     ${checkNote}
@@ -15314,11 +15317,11 @@ function examRun(app){
   const what = `<span class="hide-sm">${ex.sessions ? `Session ${ex.sess+1} of 2 · ` : ''}${ex.level===1 ? 'Question' : 'Set'} ${ex.pos-lo+1} of ${hi-lo}</span><span class="show-sm">${ex.sessions ? `S${ex.sess+1} · ` : ''}${ex.pos-lo+1} / ${hi-lo}</span>`;
   app.innerHTML = sessHead(
       `<button class="btn ghost icon sm" id="leave" title="Leave exam (the clock pauses)" aria-label="Leave exam (the clock pauses)">${icon('exit')}</button><span class="sess-title hide-sm">${LEVELS[ex.level]} mock</span><span class="sess-pos">${what}</span>`,
-      `<span class="live hide-sm"><b id="hdrAnswered">${answered} / ${ql.length}</b> answered</span><span class="timer ${left<300?'low':''}" id="timer">${icon('clock')}<span id="timerTxt">${fmtTime(left)}</span></span><button class="btn sm navbtn ${rail?'has-rail':''}" id="navBtn" aria-label="Navigator">${icon('grid')}<span class="hide-sm">Navigator</span></button><button class="btn primary sm" id="submitTop">${moreSessions(ex)?'End session':'Submit'}</button>`,
+      `<span class="live hide-sm"><b id="hdrAnswered">${answered} / ${ql.length}</b> answered</span><span class="timer ${left<300?'low':''}" id="timer">${icon('clock')}<span id="timerTxt">${fmtTime(left)}</span></span><button class="btn sm navbtn ${rail?'has-rail':''}" id="navBtn" aria-label="Navigator">${icon('grid')}<span class="hide-sm">Navigator</span></button><button class="btn sm" id="submitTop">${moreSessions(ex)?'End session':'Submit'}</button>`,
       pct(answered,ql.length), rail)
     + `<div class="content wide${rail?' stage':''}"><div class="exam-grid ${rail?'has-rail':''}"><div id="setbox">${renderSet(set,startNumOf(ex),ex.states,'exam')}</div>${rail?`<aside class="rail panel">${navPanel(ex)}</aside>`:''}</div></div>`
     + sessFoot(`<div class="foot-l"><button class="btn" id="prev" aria-label="Previous" ${ex.pos===lo?'disabled':''}>${icon('chevL')}<span class="hide-sm">Previous</span></button>${calcBtn()}</div><button class="btn ${ex.flags[set.id]?'':'ghost'}" id="flag" aria-pressed="${!!ex.flags[set.id]}">${icon('flag')}${ex.flags[set.id]?'Flagged':'Flag'}</button><button class="btn primary" id="next" ${ex.pos===hi-1?'disabled':''}>Next ${icon('arrowR')}</button>`, rail);
-  if(rail) placeStage();
+  if(rail) tidyQuestion();
   if(ex.flags[set.id]) $('#flag .ic').style.color='var(--warn)';
   bindPal(app); bindHl(app, true);
   const sm = $('.setmeta',app); if(sm){ sm.insertAdjacentHTML('beforeend', `<span class="pace" id="pace" title="Time on this ${ex.level===1?'question':'set'} / time allowed">${icon('clock')}<span id="paceTxt"></span></span>`); paintPace(ex); }
@@ -15464,7 +15467,7 @@ function examReport(app){
     <div class="page-head"><div><div class="eyebrow">${LEVELS[ex.level]} mock exam · ${fmtDate(r.date)}</div><h1>Results</h1></div></div>
     <div class="panel hero">
       <div class="hero-main"><div class="hero-figure">${r.score}%</div><p style="margin:12px 0 16px">${r.correct} of ${r.total} points${weakest&&entries.length>1?` · weakest topic: ${esc(weakest[0])} (${pct(weakest[1].c,weakest[1].n)}%)`:''}</p>
-        <div class="row">${r.answers?`<button class="btn primary lg" id="rev">${icon('eye')}Review answers</button>`:''}<button class="btn lg" id="new">${icon('timer')}New exam</button><button class="btn ghost lg" id="home">Home</button></div>
+        <div class="row">${r.answers?`<button class="btn primary lg" id="rev">${icon('eye')}Review answers</button>`:''}<button class="btn lg" id="new">${icon('timer')}New exam</button><button class="btn ghost lg" id="home">Today</button></div>
       </div>
     </div>
     <div class="tiles">
@@ -15484,13 +15487,13 @@ function examReport(app){
 function examReview(app){
   const ex=S.exam; const set=SETMAP[ex.sets[ex.pos]]; const rail = ex.level===1;
   app.innerHTML = sessHead(
-      `<button class="btn ghost sm" id="back">${icon('arrowL')}<span class="hide-sm">Results</span></button><span class="sess-title">Answer review</span><span class="sess-pos"><span class="hide-sm">${ex.level===1?'Question':'Set'} ${ex.pos+1} of ${ex.sets.length}</span><span class="show-sm">${ex.pos+1} / ${ex.sets.length}</span></span>`,
+      `<button class="btn ghost sm" id="back" aria-label="Results">${icon('arrowL')}<span class="hide-sm">Results</span></button><span class="sess-title">Answer review</span><span class="sess-pos"><span class="hide-sm">${ex.level===1?'Question':'Set'} ${ex.pos+1} of ${ex.sets.length}</span><span class="show-sm">${ex.pos+1} / ${ex.sets.length}</span></span>`,
       `<span class="score ${barCls(ex.result.score)}">${ex.result.score}%</span><button class="btn sm navbtn ${rail?'has-rail':''}" id="navBtn" aria-label="Navigator">${icon('grid')}<span class="hide-sm">Navigator</span></button>`,
       pct(ex.pos+1,ex.sets.length), rail)
     + `<div class="content wide${rail?' stage':''}"><div class="exam-grid ${rail?'has-rail':''}"><div id="setbox">${renderSet(set,startNumOf(ex),ex.states,'review')}</div>${rail?`<aside class="rail panel">${navPanel(ex)}</aside>`:''}</div></div>`
     + sessFoot(`<div class="foot-l"><button class="btn" id="prev" aria-label="Previous" ${ex.pos===0?'disabled':''}>${icon('chevL')}<span class="hide-sm">Previous</span></button>${calcBtn()}</div><div class="foot-hint"><kbd>←</kbd><kbd>→</kbd> move</div><button class="btn primary" id="next" ${ex.pos===ex.sets.length-1?'disabled':''}>Next ${icon('arrowR')}</button>`, rail);
   bindPal(app); bindHl(app, false);
-  if(rail) placeStage();
+  if(rail) tidyQuestion();
   $('#back').onclick=()=>{ ex.phase='report'; render(true); window.scrollTo(0,0); };
   $('#navBtn').onclick=openNavigator;
   $('#prev').onclick=()=>{ ex.pos--; S.vigCollapsed=null; render(true); window.scrollTo(0,0); };
@@ -15836,7 +15839,7 @@ function learnDrill(app){
       ${st.shown?`<div class="lm-text lm-ans">${learnMd(card[3])}</div><div class="row lm-drill-act"><button class="btn ghost" data-mark="0">Not yet</button><button class="btn primary" data-mark="1">${icon('check')}Knew it</button></div>`
         :`<div class="row lm-drill-act"><button class="btn primary lg" id="drReveal">Reveal the answer</button><button class="btn ghost" id="drSkip">Skip</button></div>`}</div>`:''}
   </div>`;
-  const redraw = ()=>{ learnDrill(app); };
+  const redraw = ()=>{ learnDrill(app); finishScreen(); };
   $('#lmMap').onclick = ()=>{ S.learn.topic=null; render(true); window.scrollTo(0,0); };
   $$('[data-track]',app).forEach(b=>b.onclick=()=>{ st.track=b.dataset.track; st.cur=null; st.shown=false; redraw(); });
   if($('#drReveal')) $('#drReveal').onclick = ()=>{ st.shown=true; redraw(); };
@@ -16001,11 +16004,11 @@ function vProgress(app){
 function drawChart(){
   const box = $('#chart'); if(!box) return;
   const list = DB.exams.filter(e=>e.level===LV()); const n = list.length; if(!n) return;
-  const W = Math.max(280, box.clientWidth-36), H = 220, L = 38, R = 14, T = 16, B = 28;
+  const W = Math.max(280, box.clientWidth-36), H = 220, L = 38, R = 44, T = 16, B = 28;
   const X = i=>L + (n===1 ? (W-L-R)/2 : i*(W-L-R)/(n-1)), Y = v=>T + (1-v/100)*(H-T-B);
   let g = '';
   [0,25,50,75,100].forEach(v=>{ g += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L-8}" y="${Y(v)+4}" class="tick" text-anchor="end">${v}</text>`; });
-  g += `<line x1="${L}" x2="${W-R}" y1="${Y(70)}" y2="${Y(70)}" class="ref"/><text x="${W-R}" y="${Y(70)-6}" class="tick" text-anchor="end">70%</text>`;
+  g += `<line x1="${L}" x2="${W-R}" y1="${Y(70)}" y2="${Y(70)}" class="ref"/><text x="${W-R+8}" y="${Y(70)+4}" class="tick">70%</text>`;
   const pts = list.map((e,i)=>[X(i),Y(e.score)]);
   const line = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   if(n>1) g += `<path d="${line} L${pts[n-1][0].toFixed(1)} ${Y(0)} L${pts[0][0].toFixed(1)} ${Y(0)} Z" class="area"/><path d="${line}" class="line"/>`;
@@ -16024,7 +16027,7 @@ function drawChart(){
   });
 }
 let resizeT=null;
-window.addEventListener('resize',()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(S.view==='progress') drawChart(); placeStage(); fitColumns(); },120); });
+window.addEventListener('resize',()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(S.view==='progress') drawChart(); tidyQuestion(); },120); });
 
 /* daily reminder: checked every 30 seconds, when the tab comes back into view, and shortly after the app opens */
 setInterval(remindTick, 30000);
@@ -16191,6 +16194,59 @@ document.addEventListener('visibilitychange', ()=> document.hidden ? saveExam() 
   if(o && (document.hidden || !o.idle) && o.level===LV() && (o.level===1 || LEVELS_READY)){ EXAM_ELSEWHERE = 2; if(!document.hidden) takeExam(); }
   else restoreExam(); }
 S.examRestored = !!S.exam || EXAM_ELSEWHERE===2;
+
+/* =========================== SCREEN LAYOUT ============================ */
+/* Runs after every screen is drawn. Keeps in view what is used every time and folds the rest, so each screen has one thing
+   to do. What the reader opened stays open while the app is open (S.*Open). */
+const dueNow = l=>SETS.filter(s=>s.level===l && s.questions.some(isDue)).length;
+function finishScreen(){
+  const c = $('#app > .content'); if(!c) return;
+  // small labels that only repeat the level and the screen's name
+  $$('.eyebrow').forEach(e=>{ if(/^Level I{1,3}( mock exam| · practice)?( · \d+ (curriculum|formulas).*)?$/.test(e.textContent.trim())) e.classList.add('dup'); });
+  subNav(c);
+  if(S.view==='practice' && !S.practice) foldSetup(c);
+  if(S.view==='home') foldPlan();
+  if(S.view==='exam') foldRules(c);
+  tidyQuestion();
+}
+/* the two screens behind Learn and behind Practice */
+function subNav(c){
+  const l = LV(), v = S.view;
+  const tabs = v==='learn' || v==='formulas' && !S.cards ? [['learn','Lessons',0],['formulas','Formulas',cardsDue(l)]]
+    : v==='practice' && (!S.practice || S.practice.pos>=S.practice.sets.length) || v==='review' && !S.review.open ? [['practice','New session',0],['review','Review',dueNow(l)]] : null;
+  if(tabs) c.insertAdjacentHTML('afterbegin', `<nav class="subnav" aria-label="${tabs[0][0]==='learn'?'Learn':'Practice'}">${tabs.map(([k,name,n])=>`<a href="${viewHref(k)}" data-v="${k}" class="${v===k?'on':''}" ${v===k?'aria-current="page"':''}>${name}${n?` <span class="cnt">${n} due</span>`:''}</a>`).join('')}</nav>`);
+}
+/* a closed section: title, a short value on the right, and the elements to put inside; key names the S field that remembers it */
+function fold(title, value, key, inside){
+  const d = document.createElement('details'); d.className = 'more'; d.open = !!(key && S[key]);
+  d.innerHTML = `<summary><span>${title}</span>${value?`<small>${value}</small>`:''}${icon('chevR','chev')}</summary>`;
+  d.append(...inside); if(key) d.ontoggle = ()=>{ S[key] = d.open; };
+  return d;
+}
+/* Practice setup: how many and from where stay in view; topics and the other choices open on request */
+function foldSetup(c){
+  const panels = $$(':scope > .panel', c), all = TOPICS[LV()], pick = S.pconf.topics; if(panels.length<2 || $('.fold-topics',c)) return;
+  c.classList.add('setup2');
+  const topics = fold('Topics', pick.length===all.length ? 'All '+all.length : pick.length && pick.length<3 ? pick.map(t=>esc(short(t))).join(', ') : `${pick.length} of ${all.length}`, 'topicsOpen', [...panels[0].children]);
+  topics.classList.add('fold-topics'); panels[0].remove();
+  const rows = $$('.srow', c), rest = rows.filter(r=>!$('[data-n],[data-s]', r));
+  if(rest.length) rows[0].parentNode.appendChild(fold('More options', rest.map(r=>{ const on = $('.seg .on', r); return on ? esc($('.lbl b', r).textContent)+': '+esc(on.textContent.toLowerCase()) : ''; }).filter(Boolean).join(' · '), 'moreOpen', rest));
+  panels[1].insertAdjacentElement('afterbegin', topics);
+}
+function foldRules(c){
+  const a = $('.setup-aside .panel', c); if(!a) return;
+  $('.panel-head',a).remove(); a.appendChild(fold('How it works', '', 'rulesOpen', [...a.children]));
+}
+function foldPlan(){
+  const p = $('.plan'), body = p && p.children[2]; if(!body || !body.children.length) return;
+  const d = fold('Full schedule', plural(body.children.length,'stage'), 'planOpen', []); p.replaceChild(d, body); d.appendChild(body);
+}
+/* question screens: one link to read more after an answer, the others behind "More reading"; the strip of steps gives way
+   to the plain progress bar when the session is too long for it */
+function tidyQuestion(){
+  $$('#setbox .learn').forEach(b=>{ const links = $$('.learn-link',b); if(links.length<2 || $('details',b)) return; b.appendChild(fold('More reading', plural(links.length-1,'page'), '', links.slice(1))); });
+  const rail = $('#prail'), p = S.practice; if(rail && p) rail.classList.toggle('many', p.sets.length > (innerWidth<821 ? 12 : 30));
+}
 
 /* ---------- boot ---------- */
 $$('.logo').forEach(el=>el.innerHTML=icon('logo'));
