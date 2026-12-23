@@ -1126,7 +1126,7 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .qm-key .k-ok{background:var(--q-ok)}.qm-key .k-bad{background:var(--q-bad)}.qm-key .k-held{background:none;box-shadow:inset 0 0 0 1.5px var(--q-new)}
   .qm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 36px}
   .qm-t > button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:32px;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-  .qm-t b{font-size:16px;font-weight:600;white-space:nowrap}.qm-t small{margin-left:auto;font-size:14px;color:var(--text-2);white-space:nowrap}.qm-p{font-size:14px;white-space:nowrap}.qm-p.ok{color:var(--ok)}.qm-p.warn{color:var(--warn)}.qm-p.bad{color:var(--bad)}
+  .qm-t b{font-size:16px;font-weight:600;white-space:nowrap}.qm-t small{margin-left:auto;font-size:14px;color:var(--text-2);white-space:nowrap}.qm-p{font-size:14px;white-space:nowrap}.qm-p{color:var(--text-2)}.qm-p.bad{color:var(--bad)}
   .qm{display:block;width:100%;height:auto;cursor:pointer}.qm path{stroke-width:3;stroke-linejoin:round}
   .q-ok{fill:var(--q-ok);stroke:var(--q-ok)}.q-bad{fill:var(--q-bad);stroke:var(--q-bad)}.q-new{fill:var(--q-new);stroke:var(--q-new)}
   .qm .q-held{fill:var(--bg);stroke:var(--q-new);stroke-width:1.4}.qm .q-at{fill:none;stroke:var(--text);stroke-width:2}
@@ -1136,8 +1136,9 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .hn-wk{display:flex;gap:4px;align-items:center}.hn-day .hn-wk i{order:0;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:500;color:var(--text-2);background:var(--surface-3)}
   .hn-day .hn-wk .ok{background:var(--accent-btn);color:#fff}.hn-day .hn-wk .now{background:none;box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent-text)}.hn-day .hn-wk .next{background:none;box-shadow:inset 0 0 0 1px var(--border-2)}.hn-day .hn-wk .rest{background:none;box-shadow:none;outline:1px dashed var(--border-2);outline-offset:-1px}
   /* the study plan: one line, the whole schedule on a click */
-  .content > .hn-plan{margin-top:4px;border:0!important}.hn-plan > summary{padding-inline:26px;min-height:44px;border:0}.hn-plan[open] > summary > small{visibility:visible}.hn-plan .panel-head h2{display:none}.hn-plan > summary > small{display:flex;flex:1;gap:4px 22px;text-align:left;font-size:15px;color:var(--text-2);visibility:visible}.hn-plan summary small b{font-weight:600;color:var(--text)}
-  .hn-plan .ok,.qm-sum .ok{color:var(--ok)}.hn-plan summary .warn,.qm-sum .warn{color:var(--warn)}.hn-plan summary .bad,.qm-sum .bad{color:var(--bad)}
+  .content > .hn-plan{margin-top:4px;border:0!important}.hn-plan > summary{padding-inline:26px;min-height:44px;border:0}.hn-plan[open] > summary > small{visibility:visible}.hn-plan .panel-head h2{display:none}.plan-status:has(.plan-mods) > p:first-child,.hn-plan .plan-mods .grow{display:none}
+  .hn-plan > .panel{position:relative}.hn-plan .plan-mods{position:absolute;top:8px;right:120px;margin:0}.hn-plan .plan-status{padding:0}.hn-plan > summary > small{display:flex;flex:1;gap:4px 22px;text-align:left;font-size:15px;color:var(--text-2);visibility:visible}.hn-plan summary small b{font-weight:600;color:var(--text)}
+  .hn-plan summary .warn{color:var(--warn)}.qm-sum b{color:var(--text)}.hn-plan summary .bad,.qm-sum .bad{color:var(--bad)}
   .hn-plan > .panel{padding:0 26px}.hn-plan .panel > :last-child{columns:2;column-gap:var(--gap)}.hn-plan .panel > :last-child > .trow{break-inside:avoid}
   .qm-sum{display:flex;align-items:center;gap:4px 16px}.qm-sum b{font-weight:600}
   .stage .qhead .tag.warn:has(svg){display:inline-flex;height:auto;padding:0;margin-right:8px;border:0;background:none;color:var(--text-2);font-size:15px;font-weight:400}.stage .qhead > :is(.grow ~ *,.tag){order:1}
@@ -1171,7 +1172,8 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .fold-topics > summary{pointer-events:none;min-height:36px;padding:4px 0}.fold-topics > summary .chev{display:none}.fold-topics[open] > summary small{visibility:visible}
   .setup-side{margin-top:22px;padding:10px 26px 22px;border-radius:14px;background:var(--surface-2)}.setup-side > .panel{margin:0}.setup-side .srow:first-child{border-top:0}
   .setup-side > .actionbar{position:static;margin:0;padding:12px 0 14px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none!important;box-shadow:none}
-  .setup-side .seg{background:var(--bg)}
+  .setup-side .seg{background:var(--bg)}.setup-side .srow{padding-top:7px;padding-bottom:7px}.setup-side .srow .lbl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.setup-side .srow .lbl span{font-size:14px;color:var(--text-2)}
+  .nt:active,.subnav a:active{color:var(--text)}.nt:active{background:var(--accent-soft)}
 
   /* Mock setup: the full mocks on the left, your own on the right */
   .content.exam-setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:var(--gap);align-items:start}
@@ -13923,8 +13925,10 @@ if(D.mockForms && D.mockForms[1]){
     const alt = SETS.find(x=>ok(x,s) && tierOfS(x)===tierOfS(s)) || SETS.find(x=>ok(x,s)); if(!alt) return null; used.add(alt.id); return alt.id; };
   D.mockForms[1].forEach(f=>{ f.s1 = f.s1.map(swap).filter(Boolean); f.s2 = f.s2.map(swap).filter(Boolean); });
 }
+let HELD = {}; // the same answer until a mock is taken, deleted or the setting changes
 function reservedMockSets(level){
-  const r = new Set();
+  const forms = (D.mockForms||{})[level]||[], key = [DB.settings.keepMocks, forms.length, ...DB.exams.map(e=>e.form)].join('|'); if(HELD[level] && HELD[level].key===key) return HELD[level].r;
+  const r = new Set(); HELD[level] = {key, r};
   if(DB.settings.keepMocks===false) return r;
   ((D.mockForms||{})[level]||[]).forEach(f=>{ if(!DB.exams.some(e=>e.form===f.id)) f.s1.concat(f.s2).forEach(id=>r.add(id)); });
   return r;
@@ -14411,11 +14415,16 @@ const ADAPT = {min:6, recent:10, up:0.7, down:0.4};
    (otherwise a level made only of mock questions could never be passed and the topic would stay stuck below it) */
 const ladderOf = (l, topic) => {
   const held = reservedMockSets(l), n = {};
-  SETS.forEach(s=>{ if(s.level===l && s.topic===topic && !s.beyond && !held.has(s.id)){ const t = tierOf(s); n[t] = (n[t]||0) + s.questions.length; } });
+  setsOf(l,topic).forEach(s=>{ if(!s.beyond && !held.has(s.id)){ const t = tierOf(s); n[t] = (n[t]||0) + s.questions.length; } });
   return Object.keys(n).map(Number).filter(t=>t>0 && n[t]>=ADAPT.min).sort((a,b)=>a-b);
 };
+const TOPIC_SETS = {n:0}; // the sets of each topic; built again when more questions are loaded
+function setsOf(l, topic){
+  if(TOPIC_SETS.n!==SETS.length){ TOPIC_SETS.n = SETS.length; TOPIC_SETS.by = {}; SETS.forEach(s=>{ const k = s.level+s.topic; (TOPIC_SETS.by[k] = TOPIC_SETS.by[k]||[]).push(s); }); }
+  return TOPIC_SETS.by[l+topic]||[];
+}
 function tierRecent(l, topic, t){
-  const hs = SETS.filter(s=>s.level===l && s.topic===topic && tierOf(s)===t).flatMap(s=>s.questions)
+  const hs = setsOf(l,topic).filter(s=>tierOf(s)===t).flatMap(s=>s.questions)
     .map(q=>DB.history[q.qid]).filter(h=>h && h.last!=null).sort((a,b)=>b.t-a.t).slice(0,ADAPT.recent);
   return {n:hs.length, acc:hs.length ? hs.reduce((a,h)=>a+h.last,0)/hs.length : 0};
 }
@@ -14689,7 +14698,7 @@ function vHome(app){
   TOPICS[l].forEach(t=>{ const v=ts[t], p=pct(v.score,v.attempted); by[v.attempted<READY_MIN?'none':p>=70?'ok':p>=60?'warn':'bad'].push([t,v,p]); });
   const row = ([t,v,p])=>`<button class="nt-row" data-topic="${esc(t)}" title="Practice ${esc(t)}"><span class="nt-n">${esc(t)}</span><b class="num">${v.attempted?p+'%':'–'}</b><small class="num">${v.attempted} of ${v.total} answered</small></button>`;
   const redoN = l===1 ? 40 : 10, wide = desk();
-  const redo = missedSets?`<div class="hn-more"><button class="btn ghost" id="redo">Redo ${missedSets>redoN?`${redoN} of ${missedSets}`:missedSets} missed</button><button class="btn ghost" data-goto="review" data-missed>Look through them</button></div>`:'';
+  const redo = missedSets?`<div class="hn-more"><button class="btn ghost" id="redo">Redo ${missedSets>redoN?`${redoN} of ${missedSets}`:missedSets} missed</button>${wide?'':`<button class="btn ghost" data-goto="review" data-missed>Look through them</button>`}</div>`:'';
   const plan = pl?`<details class="more hn-plan"><summary><span>Study plan</span>${wide?planLine(l, po, mk):''}${icon('chevR','chev')}</summary>${planPanel(l, ts)}</details>`:'';
   const run = streak.cur>1 ? `${streak.cur} days in a row${!wide?'':streak.best>streak.cur?`, best ${streak.best}`:', your best'}` : wide && streak.best>1 ? `Best: ${streak.best} days in a row` : '';
   app.innerHTML = `<div class="content home hn">
@@ -16201,7 +16210,7 @@ function vProgress(app){
       <div class="panel-body row"><button class="btn" id="exp">${icon('download')}Export progress</button><label class="btn">${icon('upload')}Import progress<input type="file" id="imp" accept="application/json" class="hidden"></label><span class="grow"></span><button class="btn danger" id="reset">${icon('trash')}Reset all progress</button></div>
     </div>
   </div>`;
-  if(exams.length) drawChart();
+  if(exams.length && !desk()) drawChart(); // on a wide screen finishScreen() draws it, once its column is known
   $$('[data-ptopic]',app).forEach(b=>b.onclick=()=>startQuick([b.dataset.ptopic]));
   $$('[data-goto]',app).forEach(b=>b.onclick=()=>go(b.dataset.goto));
   $('#exp').onclick=exportProgress;
@@ -16451,7 +16460,7 @@ function finishScreen(){
   const c = $('#app > .content'); if(!c) return;
   c.classList.toggle('prog', S.view==='progress');
   if(S.view==='progress'){ const long = $$(':scope > .panel', c).filter(p=>$$(':scope > .trow', p).length>5); if(long[0]) long[0].classList.add('pg-side'); $$(':scope > .panel', c).forEach(p=>{ if($('#chart,table,.empty,.erow', p)) p.classList.add('pg-half'); }); } // wide screens: scores and past exams on the left, topics on the right
-  if(S.view==='progress' && desk() && $('#chart')) drawChart(); // measured again: its column is narrower than the page
+  if(S.view==='progress' && desk() && $('#chart')) drawChart(); // here and not earlier: its column is narrower than the page
   // labels above a title: gone when they only repeat what the screen says already
   $$('.eyebrow').forEach(e=>{ if(/^Level I{1,3}( mock exam| · practice)?( · \d+ (curriculum|formulas).*)?$/.test(e.textContent.trim())) e.classList.add('dup');
     else if($('#lmBack',c) && !e.textContent.includes('·')) e.classList.add('dup'); // the link back to the topic says it already
@@ -16487,7 +16496,14 @@ function foldSetup(c){
   const rows = $$('.srow', c), rest = rows.filter(r=>!$('[data-n],[data-s]', r));
   if(rest.length && !desk()) rows[0].parentNode.appendChild(fold('More options', rest.map(r=>{ const on = $('.seg .on', r); return on ? esc($('.lbl b', r).textContent)+': '+esc(on.textContent.toLowerCase()) : ''; }).filter(Boolean).join(' · '), 'moreOpen', rest));
   if(!desk()) return panels[1].insertAdjacentElement('afterbegin', topics);
+  rows.forEach(shortRow);
   const side = document.createElement('div'); side.className = 'setup-side'; panels[1].before(topics, side); side.append($('.actionbar',c), panels[1]); // topics in one column, Start and the choices in the other
+}
+/* wide screens: every choice on one line, a few words about it; the full explanation shows when the mouse rests on it */
+function shortRow(r){
+  const say = $('.lbl span', r), on = k=>!!$(k+'.on', r); if(!say) return; r.title = say.textContent;
+  say.textContent = $('[data-km]',r) ? (on('[data-km=keep]') ? 'Held back until you sit the mock' : 'Mixed into practice') : $('[data-shuf]',r) ? (on('[data-shuf=on]') ? 'New order on each attempt' : 'Always the same order')
+    : $('[data-by]',r) ? 'Not on the exam' : $('[data-d]',r) ? (on('[data-d=adaptive]') ? 'Follows your level' : '') : $('[data-tm]',r) ? (on('[data-tm=off]') ? 'No clock' : LV()===1 ? '90 seconds a question' : 'Exam time per question') : '';
 }
 function foldRules(c){
   const a = $('.setup-aside .panel', c); if(!a) return;
@@ -16528,13 +16544,17 @@ matchMedia('(min-width:1100px)').addEventListener('change', ()=>{
 const MAP_COLS = 20, MAP_STEP = 12;
 const MAP_STATE = {ok:'You know this one', bad:'You missed this one', new:'Not seen yet', held:'Kept for a full mock'};
 let MAPS = [];
+const MAP_ORDER = {}; // the questions of a level in lesson order: worked out once, only their state changes
 function buildMaps(l){
-  const held = reservedMockSets(l), place = {};
+  const held = reservedMockSets(l), state = x=>{ x.st = isSeen(x.q) ? (isMissed(x.q)?'bad':'ok') : held.has(x.s.id) ? 'held' : 'new'; };
+  if(MAP_ORDER[l]){ MAPS = MAP_ORDER[l]; MAPS.forEach(m=>m.qs.forEach(state)); return MAPS; }
+  const place = {};
   if(l===1){ const mq = modQuestions(); (D.modules||[]).filter(m=>m.level===1).forEach((m,i)=>(mq[m.id]||[]).forEach(id=>{ if(!(id in place)) place[id] = i; })); }
   const mods = (D.modules||[]).filter(m=>m.level===1), at = s=>place[s.id] ?? 999;
   MAPS = TOPICS[l].map(t=>({topic:t, qs:SETS.filter(s=>s.level===l && s.topic===t).map((s,i)=>[s,i]).sort((a,b)=>at(a[0])-at(b[0]) || a[1]-b[1])
-    .flatMap(([s])=>s.questions.map(q=>({s, q, mod:mods[place[s.id]], st:isSeen(q) ? (isMissed(q)?'bad':'ok') : held.has(s.id) ? 'held' : 'new'})))}));
-  return MAPS;
+    .flatMap(([s])=>s.questions.map(q=>({s, q, mod:mods[place[s.id]]})))}));
+  if(MAPS.some(m=>m.qs.length)) MAP_ORDER[l] = MAPS;
+  MAPS.forEach(m=>m.qs.forEach(state)); return MAPS;
 }
 function mapDrawing(m, i){
   const d = {ok:'',bad:'',new:'',held:''};
