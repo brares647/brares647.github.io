@@ -1095,7 +1095,8 @@ html:has(.actionbar){scroll-padding-bottom:96px}
    From 1100px the page uses the whole window: two or three columns instead of one narrow strip. Phones and tablets keep
    the rules above. */
 @media (min-width:1100px){
-  :root{--page:1840px;--gap:64px}
+  :root{--page:1840px;--gap:64px;--q-ok:#3b7fc4;--q-bad:#d8434a;--q-new:#d8dee4}
+  html[data-theme="dark"]{--q-ok:#5fa3ea;--q-bad:#f0585c;--q-new:#2f363d}
   .mtop{padding-inline:max(40px,calc((100% - var(--page))/2 + 40px))}
   .content:not(.wide):not(.stage),.content.wide,.content.home.hn:not(.wide),.content.stage,.sess-in,.sess-in.stage,.sess-foot-in,.sess-foot-in.stage{max-width:var(--page);padding-left:40px;padding-right:40px}
   .content{padding-top:18px;padding-bottom:48px}
@@ -1109,16 +1110,33 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .content > .panel:has(> .trow ~ .trow ~ .trow ~ .trow ~ .trow) > .panel-head{column-span:all}
   .content > .panel > .trow{break-inside:avoid;border-top:0;border-bottom:1px solid var(--border)}
 
-  /* Today: what to do on the left, the topics on the right */
-  .content.home.hn:not(.wide){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,9fr);grid-template-rows:auto auto auto 1fr;column-gap:var(--gap);align-items:start}
-  .hn > *{grid-column:1}.hn > .hn-topics{grid-column:2;grid-row:1/span 4;margin-top:0;padding-top:16px}.hn > .notice{grid-column:1/-1;margin-top:20px!important}
-  .hn-top{padding-top:10px}.hn h1{font-size:34px}
-  .hn-then{flex-direction:column;align-items:flex-start;margin-left:-9px}.hn-then > span{display:none}
-  .hn-plan .plan .panel-head{flex-wrap:wrap}
+  /* Today: one strip with what to do now, then the map of all questions */
+  .hn-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:28px;align-items:center;margin-top:0;padding:20px 26px;border-radius:14px;background:var(--surface-2)}
+  .hn h1{font-size:28px;line-height:1.2}.hn-top > h1{grid-area:1/1;align-self:end}.hn-top > p:not(.hn-due){grid-area:2/1;align-self:start;margin-top:3px;max-width:46ch}
+  .hn-go{grid-area:1/2/span 2;margin:0;display:flex;gap:12px}.btn.second{background:var(--surface-3);color:var(--text);border-color:transparent}
+  .btn.second.qsplit .qsplit__n{background:var(--bg);border-color:transparent}
+  .hn-day{grid-area:1/4/span 2;margin:0;display:grid;grid-template-columns:auto auto;gap:0 22px;justify-content:end;font-size:15px}.hn-day button{min-height:32px}
+  .hn-day [data-goal]{grid-column:1/-1;gap:16px;justify-content:space-between}.hn-day i{order:1;width:150px}
+  .hn-then{grid-area:3/1/auto/-1;margin:12px 0 -8px;padding-top:6px;border-top:1px solid var(--border)}.hn-then > span{margin-right:0}
+  .hn-top > .hn-due{grid-area:4/1/auto/-1;margin-top:10px}
+  .content > .hn-map{position:relative;margin-top:24px}
+  .qm-head{display:flex;align-items:center;gap:4px 20px;min-height:44px;margin-bottom:8px;font-size:15px;color:var(--text-2)}.qm-head h2{font-size:20px;color:var(--text);white-space:nowrap}.qm-head .hn-more{margin:0}
+  .qm-key{display:flex;gap:18px;margin-left:auto;font-size:14px}.qm-key span{display:flex;align-items:center;gap:7px}.qm-key i{width:12px;height:12px;border-radius:3px;background:var(--q-new)}
+  .qm-key .k-ok{background:var(--q-ok)}.qm-key .k-bad{background:var(--q-bad)}.qm-key .k-held{background:none;box-shadow:inset 0 0 0 1.5px var(--q-new)}
+  .qm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 36px}
+  .qm-t > button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:36px;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  .qm-t b{font-size:16px;font-weight:600;white-space:nowrap}.qm-t small{margin-left:auto;font-size:14px;color:var(--text-2);white-space:nowrap}.qm-p{font-size:14px;white-space:nowrap}.qm-p.ok{color:var(--ok)}.qm-p.warn{color:var(--warn)}.qm-p.bad{color:var(--bad)}
+  .qm{display:block;width:100%;height:auto;cursor:pointer}.qm path{stroke-width:3;stroke-linejoin:round}
+  .q-ok{fill:var(--q-ok);stroke:var(--q-ok)}.q-bad{fill:var(--q-bad);stroke:var(--q-bad)}.q-new{fill:var(--q-new);stroke:var(--q-new)}
+  .qm .q-held{fill:var(--bg);stroke:var(--q-new);stroke-width:1.4}.qm .q-at{fill:none;stroke:var(--text);stroke-width:2}
+  .qm-tip{position:absolute;z-index:5;width:300px;padding:12px 14px;border-radius:10px;background:var(--text);color:var(--bg);font-size:14px;line-height:1.45;pointer-events:none}
+  .qm-tip > *{display:block}.qm-tip small{font-size:13px;opacity:.85}.qm-tip span{margin-top:6px}
+  .hn-plan,.content > .backup{margin-top:24px}.content.home > .notice{margin-top:24px}
 
-  /* Learn */
-  .lm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 48px}
-  .lm-card{padding:14px 0;font-size:17px}
+  /* Learn: the same map, one bar per lesson */
+  .lm-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 36px}
+  .lm-card{padding:8px 0;font-size:17px;align-content:start;border:0}.lm-sub + .lm-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .lm-bars{grid-column:1/-1;display:flex;gap:4px;margin-top:10px}.lm-bars i{flex:1;height:12px;border-radius:4px;background:var(--q-new)}.lm-bars .ok{background:var(--q-ok)}.lm-bars .bad{background:var(--q-bad)}.lm-bars .some{background:linear-gradient(var(--q-ok),var(--q-ok)) bottom/100% 4px no-repeat var(--q-new)}
   /* a lesson: the text on the left, key ideas, traps, formulas and reading beside it */
   .content:has(> .lm-lesson[open]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);align-items:start;grid-auto-rows:auto}
   .content:has(> .lm-lesson[open]) > *{grid-column:2}
@@ -1128,21 +1146,22 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .content > .lm-nav + .page-head{margin-top:2px;align-items:center}
   .lm-text{font-size:17px}.lm-text :is(p,li),.lm-traps li{max-width:74ch}
 
+  .content:has(> .lm-lesson[open]) > .panel:not(.lm-lesson):not(.lm-next){background:var(--surface-2);border-radius:14px;padding:20px 24px}
+
   /* Formulas */
-  .content:has(> #flist){align-items:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap)}
-  .content:has(> #flist) > *{grid-column:1/-1}.content:has(> #flist) > .page-head{grid-column:1}.content:has(> #flist) > .hero{grid-column:2;margin-top:0}
+  .content:has(> #flist) > .hero{margin:18px 0;padding:18px 26px;border-radius:14px;background:var(--surface-2)}
+  .content:has(> #flist) > .hero .hero-main{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 28px}.content:has(> #flist) > .hero .hero-main > *{margin:0}.content:has(> #flist) > .hero .row{grid-column:3;grid-row:1/span 2}
   #flist > .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);align-items:start}#flist > .panel > :not(.frow){grid-column:1/-1}
   .toolbar .search{flex:1;max-width:460px}.fnotes{max-width:none}
 
   /* Practice setup: topics on the left, the session and Start on the right */
-  .content.setup2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:var(--gap);align-items:start}
-  .setup2 > .panel{display:contents}
-  .setup2 > *,.setup2 > .panel > *{grid-column:2}.setup2 > :is(.subnav,.page-head){grid-column:1/-1}
-  .setup2 > .panel > .fold-topics{grid-column:1;grid-row:3/span 5;margin-top:16px}
+  .content.setup2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);align-items:start}
+  .setup2 > :is(.subnav,.page-head){grid-column:1/-1}.setup2 > .fold-topics{margin-top:22px;border-top:0}
   .fold-topics{position:relative}.setup2 .fold-topics .panel-head{position:absolute;top:0;right:0;padding:0}.fold-topics > summary small{flex:none;text-align:left}.fold-topics .check{min-height:0;padding-top:9px;padding-bottom:9px}
   .fold-topics > summary{pointer-events:none;min-height:36px;padding:4px 0}.fold-topics > summary .chev{display:none}.fold-topics[open] > summary small{visibility:visible}
-  .setup2 > .panel > .srow:first-of-type,.setup2 > .panel > .fold-topics + .srow{border-top:0;margin-top:16px}
-  .content.setup2 > .actionbar{margin-top:20px;position:sticky}
+  .setup-side{margin-top:22px;padding:10px 26px 22px;border-radius:14px;background:var(--surface-2)}.setup-side > .panel{margin:0}.setup-side .srow:first-child{border-top:0}
+  .setup-side > .actionbar{position:static;margin:14px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none!important;box-shadow:none}
+  .setup-side .seg{background:var(--bg)}
 
   /* Mock setup: the full mocks on the left, your own on the right */
   .content.exam-setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:var(--gap);align-items:start}
@@ -1150,13 +1169,15 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .exam-setup > .setup-grid,.exam-setup .setup-main,.exam-setup .setup-aside{display:contents}
   .exam-setup .setup-main > .panel{grid-column:1;grid-row:2/span 2;margin-top:26px}.exam-setup .panel-head p + *,.exam-setup .choices{margin-top:12px}.exam-setup .setup-main > .panel + .panel{grid-column:2;grid-row:2}
   .exam-setup .setup-aside > .panel{grid-column:1;grid-row:4;margin-top:20px}
-  .exam-setup > .actionbar{grid-column:2;grid-row:3;margin-top:20px}
+  .exam-setup .setup-main > .panel + .panel{padding:20px 26px 4px;border-radius:14px 14px 0 0;background:var(--surface-2)}.exam-setup .choice{background:var(--bg)}
+  .exam-setup > .actionbar{grid-column:2;grid-row:3;position:static;margin:0;padding:18px 26px 22px;border:0;border-radius:0 0 14px 14px;background:var(--surface-2)!important;box-shadow:none}
   .exam-setup .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
 
   /* results of a session or a mock */
-  .content:has(> .hero):has(> .tiles){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);align-items:center}
+  .content:has(> .hero):has(> .tiles){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .content:has(> .hero):has(> .tiles) > *{grid-column:1/-1}
-  .content:has(> .hero):has(> .tiles) > .hero{grid-column:1}.content:has(> .hero):has(> .tiles) > .tiles{grid-column:2}
+  .content:has(> .hero):has(> .tiles) > :is(.hero,.tiles){margin-top:18px;padding:22px 26px;background:var(--surface-2)}
+  .content:has(> .hero):has(> .tiles) > .hero{grid-column:1;border-radius:14px 0 0 14px}.content:has(> .hero):has(> .tiles) > .tiles{grid-column:2;align-content:center;border-radius:0 14px 14px 0}
 
   /* Review: one line per question */
   .lrow .lmain{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;gap:0 24px}.lrow .lmeta{margin-top:0;flex-wrap:nowrap;overflow:hidden}
@@ -1166,6 +1187,7 @@ html:has(.actionbar){scroll-padding-bottom:96px}
   .content.prog{grid-template-columns:minmax(0,11fr) minmax(0,9fr);grid-template-rows:auto auto auto auto 1fr}
   .split :is(.explain-body,.explain-body p){max-width:none}
   .content.prog > *{grid-column:1/-1;order:2}.content.prog > :is(.page-head,.tiles){order:0}
+  .content.prog > .tiles{padding:20px 26px;border-radius:14px;background:var(--surface-2)}
   .content.prog > .pg-half{grid-column:1;order:1}.content.prog > .pg-side{grid-column:2;grid-row:3/span 3;order:1}
 
   /* a question: the question on the left; the explanation and the list of questions on the right */
@@ -1184,10 +1206,10 @@ html:has(.actionbar){scroll-padding-bottom:96px}
 }
 @media (min-width:1100px) and (max-width:1339px){
   :root{--gap:40px}
-}
-@media (min-width:1700px){
-  .hn-groups{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
-  .lm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hn h1{font-size:23px}.hn-top{column-gap:20px}.hn-day i{width:90px}
+  .qm-head{flex-wrap:wrap}.qm-grid,.lm-grid{column-gap:24px}
+  .qm-t > button{flex-wrap:wrap;gap:0 10px;margin-bottom:6px}.qm-t b{width:100%;font-size:15px}.lm-card{font-size:15.5px}
+  .lm-sub + .lm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -14655,16 +14677,17 @@ function vHome(app){
   const GROUPS = [['bad','Needs work'],['warn','Close'],['none','Not rated yet'],['ok','Ready']], by = {bad:[],warn:[],none:[],ok:[]};
   TOPICS[l].forEach(t=>{ const v=ts[t], p=pct(v.score,v.attempted); by[v.attempted<READY_MIN?'none':p>=70?'ok':p>=60?'warn':'bad'].push([t,v,p]); });
   const row = ([t,v,p])=>`<button class="nt-row" data-topic="${esc(t)}" title="Practice ${esc(t)}"><span class="nt-n">${esc(t)}</span><b class="num">${v.attempted?p+'%':'–'}</b><small class="num">${v.attempted} of ${v.total} answered</small></button>`;
-  const redoN = l===1 ? 40 : 10;
+  const redoN = l===1 ? 40 : 10, wide = desk();
+  const redo = missedSets?`<div class="hn-more"><button class="btn ghost" id="redo">Redo ${missedSets>redoN?`${redoN} of ${missedSets}`:missedSets} missed</button><button class="btn ghost" data-goto="review" data-missed>Look through them</button></div>`:'';
   app.innerHTML = `<div class="content home hn">
     <section class="hn-top"><h1>${first.h}</h1><p>${first.s}</p>
-      <div class="hn-go">${first===quick ? quickBtn('primary lg') : `<button class="btn primary lg" ${first.a}>${first.b}</button>`}</div>
-      ${first===quick ? '' : `<div class="hn-then"><span>Or</span>${rest.map(r=>`<button class="btn ghost" ${r.a}>${r.t}</button>`).join('')}${quickBtn('ghost')}</div>`}
+      <div class="hn-go">${first===quick ? quickBtn('primary lg') : `<button class="btn primary lg" ${first.a}>${first.b}</button>${wide?quickBtn('second lg'):''}`}</div>
+      ${first===quick || wide && !rest.length ? '' : `<div class="hn-then"><span>Or</span>${rest.map(r=>`<button class="btn ghost" ${r.a}>${r.t}</button>`).join('')}${wide?'':quickBtn('ghost')}</div>`}
       <div class="hn-day"><button type="button" data-goal title="Change the daily target and reminder"><i style="--p:${Math.min(100,pct(n,g))}%"></i><span><b class="num">${n} of ${g}</b> today</span></button>${streak.cur>1?`<span>${streak.cur} days in a row</span>`:''}<button type="button" data-plan title="${pl?'Change your exam date':'Get a week-by-week topic plan'}">${exam==null?'Set your exam date':exam<0?'Set your next exam date':exam===0?'Exam today':`${plural(exam,'day')} to the exam`}</button></div>
       ${due?`<p class="hn-due">${icon('clock')}${nudgeText(due)}</p>`:''}</section>
-    <section class="hn-topics"><h2>Your topics</h2>
+    ${wide ? mapSection(l, ts, redo) : `<section class="hn-topics"><h2>Your topics</h2>
       <div class="hn-groups">${GROUPS.filter(([k])=>by[k].length).map(([k,name])=>`<div class="hn-g g-${k}"><h3>${name}</h3>${by[k].map(row).join('')}</div>`).join('')}</div>
-      ${missedSets?`<div class="hn-more"><button class="btn ghost" id="redo">Redo ${missedSets>redoN?`${redoN} of ${missedSets}`:missedSets} missed</button><button class="btn ghost" data-goto="review" data-missed>Look through them</button></div>`:''}</section>
+      ${redo}</section>`}
     ${pl?`<details class="more hn-plan"><summary><span>Study plan</span>${icon('chevR','chev')}</summary>${planPanel(l, ts)}</details>`:''}
     ${backupNotice()}
     <p class="notice">These questions were written independently for practice and are not official CFA Institute materials. CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute, which does not endorse or sponsor this app. Your progress is stored only in this browser. <a href="/">About CFA Practice</a></p>
@@ -16422,7 +16445,8 @@ function finishScreen(){
     else if(e.nextElementSibling && e.nextElementSibling.matches('h1')) e.nextElementSibling.after(e); }); // the title comes first, its details below
   subNav(c);
   if(S.view==='practice' && !S.practice) foldSetup(c);
-  if(S.view==='home') foldPlan();
+  if(S.view==='home'){ foldPlan(); bindMap(LV()); }
+  if(S.view==='learn' && desk() && $('.lm-grid',c)) lessonBars();
   if(S.view==='exam') foldRules(c);
   tidyQuestion();
 }
@@ -16449,7 +16473,8 @@ function foldSetup(c){
   if(desk()){ topics.ontoggle = null; topics.open = true; topics.firstElementChild.tabIndex = -1; } // in its own column: always open
   const rows = $$('.srow', c), rest = rows.filter(r=>!$('[data-n],[data-s]', r));
   if(rest.length) rows[0].parentNode.appendChild(fold('More options', rest.map(r=>{ const on = $('.seg .on', r); return on ? esc($('.lbl b', r).textContent)+': '+esc(on.textContent.toLowerCase()) : ''; }).filter(Boolean).join(' · '), 'moreOpen', rest));
-  panels[1].insertAdjacentElement('afterbegin', topics);
+  if(!desk()) return panels[1].insertAdjacentElement('afterbegin', topics);
+  const side = document.createElement('div'); side.className = 'setup-side'; panels[1].before(topics, side); side.append(panels[1], $('.actionbar',c)); // topics in one column, the session and Start in the other
 }
 function foldRules(c){
   const a = $('.setup-aside .panel', c); if(!a) return;
@@ -16479,9 +16504,76 @@ function sideColumn(){
 
 /* the window crosses the width where the page changes from one column to two: only move what is on screen, nothing typed is lost */
 matchMedia('(min-width:1100px)').addEventListener('change', ()=>{
+  if($('.content.home,.lm-grid,.content.setup2,.content.prog')) return render(); // drawn differently, and nothing is typed there
   tidyQuestion();
-  const t = $('.fold-topics'); if(t && desk()){ t.ontoggle = null; t.open = true; }
 });
+
+/* =========================== THE MAP (wide screens) ============================ */
+/* Today shows every question of the level as a small square, topic by topic and in the order of the lessons: known, missed, not seen
+   yet, or kept for a full mock. Each topic is one drawing with one shape per state, so 1,500 questions cost about forty elements.
+   The squares are for the mouse; the topic names above them are ordinary buttons, and Review lists the same questions. */
+const MAP_COLS = 20, MAP_STEP = 12;
+const MAP_STATE = {ok:'You know this one', bad:'You missed this one', new:'Not seen yet', held:'Kept for a full mock'};
+let MAPS = [];
+function buildMaps(l){
+  const held = reservedMockSets(l), place = {};
+  if(l===1){ const mq = modQuestions(); (D.modules||[]).filter(m=>m.level===1).forEach((m,i)=>(mq[m.id]||[]).forEach(id=>{ if(!(id in place)) place[id] = i; })); }
+  const mods = (D.modules||[]).filter(m=>m.level===1), at = s=>place[s.id] ?? 999;
+  MAPS = TOPICS[l].map(t=>({topic:t, qs:SETS.filter(s=>s.level===l && s.topic===t).map((s,i)=>[s,i]).sort((a,b)=>at(a[0])-at(b[0]) || a[1]-b[1])
+    .flatMap(([s])=>s.questions.map(q=>({s, q, mod:mods[place[s.id]], st:isSeen(q) ? (isMissed(q)?'bad':'ok') : held.has(s.id) ? 'held' : 'new'})))}));
+  return MAPS;
+}
+function mapDrawing(m, i){
+  const d = {ok:'',bad:'',new:'',held:''};
+  m.qs.forEach((x,k)=>{ d[x.st] += `M${k%MAP_COLS*MAP_STEP+2.5} ${Math.floor(k/MAP_COLS)*MAP_STEP+2.5}h6v6h-6z`; });
+  return `<svg class="qm" data-map="${i}" viewBox="0 0 ${MAP_COLS*MAP_STEP-1} ${Math.ceil(m.qs.length/MAP_COLS)*MAP_STEP}" aria-hidden="true">${Object.keys(d).map(k=>d[k]?`<path class="q-${k}" d="${d[k]}"/>`:'').join('')}<path class="q-at" d=""/></svg>`;
+}
+function mapSection(l, ts, redo){
+  const maps = buildMaps(l), all = maps.reduce((a,m)=>a+m.qs.length,0), seen = maps.reduce((a,m)=>a+m.qs.filter(x=>x.st==='ok'||x.st==='bad').length,0);
+  const has = k=>maps.some(m=>m.qs.some(x=>x.st===k));
+  return `<section class="hn-topics hn-map"><div class="qm-head"><h2>${LEVELS[l]}, question by question</h2><span class="num">${seen.toLocaleString('en')} of ${all.toLocaleString('en')} answered</span>${redo}
+      <div class="qm-key">${[['ok','known'],['bad','missed'],['new','not seen'],['held','kept for a mock']].filter(([k])=>k!=='held'||has(k)).map(([k,n])=>`<span><i class="k-${k}"></i>${n}</span>`).join('')}</div></div>
+    <div class="qm-grid">${maps.map((m,i)=>{ const v = ts[m.topic], p = pct(v.score,v.attempted), rated = v.attempted>=READY_MIN;
+      return `<div class="qm-t"><button type="button" data-topic="${esc(m.topic)}" title="Practice ${esc(m.topic)}"><b>${esc(short(m.topic))}</b>${rated?`<span class="qm-p ${p>=70?'ok':p>=60?'warn':'bad'}">${p}%</span>`:''}<small class="num">${v.attempted} / ${v.total}</small></button>${mapDrawing(m,i)}</div>`; }).join('')}</div>
+    <div class="qm-tip" hidden></div></section>`;
+}
+/* pointing at a square says what it is; a click opens it: a new question to answer, one you met to read again */
+function bindMap(l){
+  const box = $('.hn-map'); if(!box) return;
+  const tip = $('.qm-tip',box); let now = null;
+  const find = e=>{
+    const g = e.target.closest && e.target.closest('svg.qm'); if(!g) return null;
+    const r = g.getBoundingClientRect(), u = r.width/(MAP_COLS*MAP_STEP-1), c = Math.floor((e.clientX-r.left)/u/MAP_STEP), w = Math.floor((e.clientY-r.top)/u/MAP_STEP);
+    const x = c>=0 && c<MAP_COLS && w>=0 ? MAPS[+g.dataset.map].qs[w*MAP_COLS+c] : null;
+    return x ? {x, g, c, w, u, r} : null;
+  };
+  const off = ()=>{ if(now){ $('.q-at',now.g).setAttribute('d',''); now = null; tip.hidden = true; } };
+  box.onpointermove = e=>{
+    const f = find(e); if(!f) return off(); if(now && now.x===f.x) return; off(); now = f;
+    $('.q-at',f.g).setAttribute('d', `M${f.c*MAP_STEP+2.5} ${f.w*MAP_STEP+2.5}h6v6h-6z`);
+    const text = f.x.q.stem.replace(/\*\*|\|/g,'').replace(/\s+/g,' ').trim();
+    tip.innerHTML = `<b class="k-${f.x.st}">${MAP_STATE[f.x.st]}</b>${f.x.mod?`<small>${esc(f.x.mod.name)}</small>`:''}${f.x.st==='held'?'':`<span>${esc(text.length>120 ? text.slice(0,117).replace(/\s\S*$/,'')+'…' : text)}</span>`}`;
+    tip.hidden = false;
+    const b = box.getBoundingClientRect(), x = f.r.left-b.left+(f.c+.5)*MAP_STEP*f.u, top = f.r.top-b.top+f.w*MAP_STEP*f.u, below = f.r.top+f.w*MAP_STEP*f.u > innerHeight-tip.offsetHeight-60;
+    tip.style.left = Math.max(0, Math.min(b.width-tip.offsetWidth, x-tip.offsetWidth/2))+'px';
+    tip.style.top = (below ? top-tip.offsetHeight-8 : top+MAP_STEP*f.u+8)+'px';
+  };
+  box.onpointerleave = off;
+  box.addEventListener('click', e=>{
+    const f = find(e); if(!f) return; const {s, st} = f.x;
+    if(st==='held') return toast('Kept for a full mock you have not taken, so the mock stays new.');
+    if(st==='new') return startPractice({level:l}, [s.id]);
+    S.view = 'review'; S.review.open = s.id; render(true); window.scrollTo(0,0);
+  });
+}
+/* Learn: under each topic, one bar per lesson, filled once the lesson is learned */
+function lessonBars(){
+  const groups = learnGroups(), all = (D.modules||[]).filter(m=>m.level===1);
+  $$('.lm-card').forEach(b=>{
+    const g = groups[b.dataset.grp-1], ms = g && !g.books && !g.drill ? all.filter(m=>m.topic===g.name) : []; if(!ms.length) return;
+    b.insertAdjacentHTML('beforeend', `<span class="lm-bars" aria-hidden="true">${ms.map(m=>`<i class="${({learned:'ok',due:'ok',review:'bad'})[modState(m)]||(modStats(m).seen?'some':'')}"></i>`).join('')}</span>`);
+  });
+}
 
 /* ---------- boot ---------- */
 $$('.logo').forEach(el=>el.innerHTML=icon('logo'));
